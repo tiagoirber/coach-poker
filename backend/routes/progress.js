@@ -4,6 +4,7 @@
 // Endpoints:
 //   GET  /api/progress/me         → resumo do progresso do usuário logado
 //   POST /api/progress/complete   → marca uma lição como concluída e dá XP
+//   POST /api/progress/attempt    → registra acerto/erro de quiz, simulação ou treino
 //   GET  /api/progress/history    → histórico completo de lições concluídas
 //   GET  /api/progress/leaderboard → ranking global (top 10 por XP)
 // =============================================================
@@ -11,18 +12,11 @@
 import { Router } from 'express';
 import { db } from '../config/firebase.js';
 import { verifyToken, requireActiveAccess } from '../middleware/auth.js';
+import { XP_BY_CATEGORY, TOTAL_DAYS, parseDay, getTopic } from '../utils/curriculum.js';
+import { LEVELS, statsRef, recordAttempt, summarizeStats } from '../utils/lessonStats.js';
+import { upsertQuizCard } from './flashcards.js';
 
 const router = Router();
-
-// XP ganho por categoria de lição.
-// ATENÇÃO: cópia espelhada em frontend/js/config.js — manter em sincronia.
-const XP_BY_CATEGORY = {
-  MATH:     30,
-  PREFLOP:  25,
-  POSTFLOP: 25,
-  MENTAL:   20,
-  ICM:      30,
-};
 
 const DAY_MS    = 24 * 60 * 60 * 1000;
 const STREAK_TZ = 'America/Sao_Paulo';
@@ -53,7 +47,12 @@ router.get('/me', verifyToken, async (req, res) => {
       .get();
 
     const completedCount = completedSnap.data().count;
-    const totalLessons   = 91;
+    const totalLessons   = TOTAL_DAYS;
+
+    // O streak só é recalculado ao concluir; sem conclusão hoje nem ontem ele
+    // já está quebrado, mesmo que o documento ainda guarde o valor antigo.
+    const lastKey = data.lastLoginAt ? calendarDay(Date.parse(data.lastLoginAt)) : null;
+    const alive   = lastKey === calendarDay(Date.now()) || lastKey === calendarDay(Date.now() - DAY_MS);
     // Clampamos o numerador para nunca ultrapassar 100% na barra de progresso
     const percentComplete = Math.round((Math.min(completedCount, totalLessons) / totalLessons) * 100);
 
@@ -61,7 +60,7 @@ router.get('/me', verifyToken, async (req, res) => {
       progress: {
         currentDay:      data.currentDay      || 1,
         totalXP:         data.totalXP         || 0,
-        streak:          data.streak          || 0,
+        streak:          alive ? (data.streak || 0) : 0,
         completedLessons: completedCount,
         totalLessons,
         percentComplete,
@@ -75,25 +74,22 @@ router.get('/me', verifyToken, async (req, res) => {
 });
 
 // ── POST /api/progress/complete ───────────────────────────────
-// Marca uma lição como concluída.
+// Marca uma lição como concluída. Body: { day }.
+// Categoria, título e XP vêm do currículo no servidor (antes vinham do cliente,
+// que podia escolher a categoria de 30 XP ou mandar day=1.5 para XP infinito).
+// Exige a simulação difícil respondida (golden path #4: a progressão é real).
 // Atualiza: XP total, dia atual, streak, histórico.
 router.post('/complete', verifyToken, requireActiveAccess, async (req, res) => {
-  const { day, category, title } = req.body;
-
-  // Validação dos dados recebidos
-  if (!day || !category || !title) {
-    return res.status(400).json({ error: 'day, category e title são obrigatórios.' });
+  const day = parseDay(req.body.day);
+  if (!day) {
+    return res.status(400).json({ error: 'day deve ser um inteiro entre 1 e 91.' });
   }
-  if (day < 1 || day > 91) {
-    return res.status(400).json({ error: 'day deve ser entre 1 e 91.' });
-  }
-  if (!XP_BY_CATEGORY[category]) {
-    return res.status(400).json({ error: `Categoria inválida: ${category}` });
-  }
+  const { category, title } = getTopic(day);
 
   const uid       = req.user.uid;
   const userRef   = db.collection('users').doc(uid);
   const lessonRef = userRef.collection('completedLessons').doc(`day_${day}`);
+  const stRef     = statsRef(uid, day);
 
   try {
     // Transação garante idempotência contra cliques duplos / retries de rede:
@@ -110,6 +106,10 @@ router.post('/complete', verifyToken, requireActiveAccess, async (req, res) => {
 
       const userSnap = await tx.get(userRef);
       const userData = userSnap.data() || {};
+
+      const statsSnap = await tx.get(stRef);
+      const stats = statsSnap.exists ? statsSnap.data() : {};
+      if (!stats.sim?.hard) throw new Error('STEPS_INCOMPLETE');
 
       // Calcula o novo streak comparando dias-calendário no fuso do aluno
       // (a Cloud Function roda em UTC; "ontem" em UTC não é "ontem" no Brasil).
@@ -133,6 +133,7 @@ router.post('/complete', verifyToken, requireActiveAccess, async (req, res) => {
         title,
         xpGained,
         completedAt: now,
+        results:     summarizeStats(stats),
       });
 
       tx.update(userRef, {
@@ -153,6 +154,12 @@ router.post('/complete', verifyToken, requireActiveAccess, async (req, res) => {
       newTotalXP: result.newTotalXP,
     });
   } catch (err) {
+    if (err.message === 'STEPS_INCOMPLETE') {
+      return res.status(409).json({
+        error: 'Responda as simulações antes de concluir a lição.',
+        stepsIncomplete: true,
+      });
+    }
     if (err.message === 'ALREADY_COMPLETED') {
       return res.status(409).json({
         error: 'Esta lição já foi concluída.',
@@ -161,6 +168,37 @@ router.post('/complete', verifyToken, requireActiveAccess, async (req, res) => {
     }
     console.error('Erro ao salvar progresso:', err);
     res.status(500).json({ error: 'Erro ao salvar progresso.' });
+  }
+});
+
+// ── POST /api/progress/attempt ────────────────────────────────
+// Registra a resposta do aluno. Body:
+//   { day, kind: 'quiz'|'sim', level: 'easy'|'medium'|'hard', correct, card? }
+//   { day, kind: 'practice', correct }
+// card (só quiz) = { question, answer, explanation } → vira flashcard.
+const ATTEMPT_KINDS = ['quiz', 'sim', 'practice'];
+
+router.post('/attempt', verifyToken, requireActiveAccess, async (req, res) => {
+  const day = parseDay(req.body.day);
+  const { kind, level, correct, card } = req.body;
+  if (!day) return res.status(400).json({ error: 'day deve ser um inteiro entre 1 e 91.' });
+  if (!ATTEMPT_KINDS.includes(kind)) return res.status(400).json({ error: 'kind inválido.' });
+  if (kind !== 'practice' && !LEVELS.includes(level)) return res.status(400).json({ error: 'level inválido.' });
+  if (typeof correct !== 'boolean') return res.status(400).json({ error: 'correct deve ser boolean.' });
+
+  const uid = req.user.uid;
+  try {
+    await recordAttempt(uid, day, { kind, level, correct });
+    if (kind === 'quiz' && card && typeof card.question === 'string' && card.question.trim()) {
+      await upsertQuizCard(uid, {
+        day, level, correct,
+        question: card.question, answer: card.answer, explanation: card.explanation,
+      });
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Erro ao registrar tentativa:', err);
+    res.status(500).json({ error: 'Erro ao registrar resposta.' });
   }
 });
 

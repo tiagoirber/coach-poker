@@ -1,18 +1,29 @@
 // =============================================================
-// flashcards.js — Revisão com spaced repetition simplificada
-// Puxa perguntas do quiz de lições já geradas (localStorage)
-// Rating: Errei → 1min | Difícil → 10min | Bom → 1d | Fácil → 3d
+// flashcards.js — Revisão espaçada sincronizada no Firestore
+// Os cards nascem quando o aluno responde um quiz (errou → vence já).
+// A agenda é calculada no servidor (routes/flashcards.js):
+// Errei → 1min | Difícil → 10min | Bom → 1d+ | Fácil → 3d+
 // =============================================================
 
-import { fbAuth, CURRICULUM, LESSON_CACHE_VER } from './config.js';
-import { userApi } from './api.js';
+import { fbAuth } from './config.js';
+import { userApi, flashcardApi } from './api.js';
 
 // ── State ─────────────────────────────────────────────────────
-let deck          = [];    // Todas as cards carregadas
-let sessionQueue  = [];    // Cards a revisar nesta sessão
-let currentIndex  = 0;
-let isFlipped     = false;
-const DECK_KEY    = 'flashcard_deck';
+let sessionQueue = [];    // Cards desta sessão
+let currentIndex = 0;
+let isFlipped    = false;
+let cramMode     = false; // "Revisar novamente": sessão extra que não mexe na agenda
+let stats        = { total: 0, new: 0, learning: 0, mastered: 0 };
+
+const LEGACY_DECK_KEY = 'flashcard_deck';
+
+// Os textos vêm da lição já sanitizados (& < > como entidades). textContent
+// mostraria "&amp;" — decodifica sem interpretar HTML.
+function decodeEntities(s) {
+  const t = document.createElement('textarea');
+  t.innerHTML = s || '';
+  return t.value;
+}
 
 // ── Init ──────────────────────────────────────────────────────
 fbAuth.onAuthStateChanged(async (user) => {
@@ -23,76 +34,45 @@ fbAuth.onAuthStateChanged(async (user) => {
     el.textContent = `⚡ ${data.totalXP || 0} XP`;
     el.classList.remove('hidden');
   } catch {}
-  loadDeck();
-  buildSession();
-  renderUI();
+  await migrateLegacyDeck();
+  await loadSession(false);
 });
 
-// ── Build deck from cached lessons ───────────────────────────
-function loadDeck() {
-  const saved = localStorage.getItem(DECK_KEY);
-  if (saved) { try { deck = JSON.parse(saved); } catch {} }
+// Baralho antigo (só neste navegador) → Firestore, uma vez.
+async function migrateLegacyDeck() {
+  let legacy;
+  try { legacy = JSON.parse(localStorage.getItem(LEGACY_DECK_KEY) || 'null'); } catch { legacy = null; }
+  if (!Array.isArray(legacy) || !legacy.length) return;
+  try {
+    await flashcardApi.import(legacy);
+    localStorage.removeItem(LEGACY_DECK_KEY);
+  } catch (err) {
+    // Fica para a próxima visita
+    console.warn('Migração dos flashcards falhou:', err.message);
+  }
 }
 
-function saveDeck() {
-  localStorage.setItem(DECK_KEY, JSON.stringify(deck));
-}
-
-function buildDeckFromLessons() {
-  const newCards = [];
-  CURRICULUM.forEach(topic => {
-    const cacheKey = `lesson_${LESSON_CACHE_VER}_${topic.day}`;
-    const cached   = localStorage.getItem(cacheKey);
-    if (!cached) return;
-    try {
-      const lesson = JSON.parse(cached);
-      const allQ   = [
-        ...(lesson.quiz?.easy   || []),
-        ...(lesson.quiz?.medium || []),
-        ...(lesson.quiz?.hard   || []),
-      ];
-      allQ.forEach((q, i) => {
-        const id = `${topic.day}_${i}`;
-        if (deck.some(c => c.id === id)) return;
-        const correctText = (q.options?.[q.correct] || '').replace(/^[A-D]\)\s*/, '');
-        newCards.push({
-          id,
-          category: topic.category,
-          topic:    topic.title,
-          day:      topic.day,
-          question: q.question,
-          answer:   correctText,
-          explanation: q.explanation || '',
-          due:      Date.now(),
-          interval: 0,
-          easeFactor: 2.5,
-          status: 'new',
-        });
-      });
-    } catch {}
-  });
-  deck = [...deck, ...newCards];
-  saveDeck();
-}
-
-function buildSession() {
-  buildDeckFromLessons();
-  const now = Date.now();
-  sessionQueue = deck
-    .filter(c => c.due <= now)
-    .sort((a, b) => a.due - b.due)
-    .slice(0, 20);
+async function loadSession(all) {
+  cramMode = all;
+  try {
+    const data = await flashcardApi.list(all);
+    sessionQueue = data.cards || [];
+    stats = data.stats || stats;
+  } catch (err) {
+    console.error('Erro ao carregar flashcards:', err.message);
+    sessionQueue = [];
+  }
+  currentIndex = 0;
+  renderUI();
 }
 
 // ── UI ────────────────────────────────────────────────────────
 function renderUI() {
   updateStats();
+  ['empty-state', 'session-complete', 'card-container', 'progress-bar-wrap'].forEach(id =>
+    document.getElementById(id).classList.add('hidden'));
   if (!sessionQueue.length) {
-    if (!deck.length) {
-      document.getElementById('empty-state').classList.remove('hidden');
-    } else {
-      document.getElementById('session-complete').classList.remove('hidden');
-    }
+    document.getElementById(stats.total ? 'session-complete' : 'empty-state').classList.remove('hidden');
     return;
   }
   document.getElementById('stats-bar').classList.remove('hidden');
@@ -102,12 +82,9 @@ function renderUI() {
 }
 
 function updateStats() {
-  const newCount      = deck.filter(c => c.status === 'new').length;
-  const learningCount = deck.filter(c => c.status === 'learning').length;
-  const masteredCount = deck.filter(c => c.status === 'mastered').length;
-  document.getElementById('stat-new').textContent      = newCount;
-  document.getElementById('stat-learning').textContent = learningCount;
-  document.getElementById('stat-mastered').textContent = masteredCount;
+  document.getElementById('stat-new').textContent      = stats.new;
+  document.getElementById('stat-learning').textContent = stats.learning;
+  document.getElementById('stat-mastered').textContent = stats.mastered;
 }
 
 function showCard(index) {
@@ -118,21 +95,19 @@ function showCard(index) {
   currentIndex = index;
   isFlipped    = false;
   const card = sessionQueue[index];
-  document.getElementById('card-question').textContent    = card.question;
-  document.getElementById('card-answer').textContent      = card.answer;
-  document.getElementById('card-explanation').textContent = card.explanation;
-  document.getElementById('card-category').textContent    = card.category;
-  document.getElementById('card-topic').textContent       = `Dia ${card.day}: ${card.topic}`;
+  document.getElementById('card-question').textContent    = decodeEntities(card.question);
+  document.getElementById('card-answer').textContent      = decodeEntities(card.answer);
+  document.getElementById('card-explanation').textContent = decodeEntities(card.explanation);
+  document.getElementById('card-category').textContent    = card.category || '';
+  document.getElementById('card-topic').textContent       = `Dia ${card.day}: ${card.topic || ''}`;
 
-  const flipEl = document.getElementById('flip-card');
-  flipEl.classList.remove('flipped');
+  document.getElementById('flip-card').classList.remove('flipped');
   document.getElementById('rating-buttons').classList.add('hidden');
 
   const total = sessionQueue.length;
-  const done  = index;
-  document.getElementById('progress-text').textContent = `Card ${done + 1} de ${total}`;
-  document.getElementById('progress-pct').textContent  = `${Math.round((done / total) * 100)}%`;
-  document.getElementById('progress-fill').style.width = `${(done / total) * 100}%`;
+  document.getElementById('progress-text').textContent = `Card ${index + 1} de ${total}${cramMode ? ' (revisão extra)' : ''}`;
+  document.getElementById('progress-pct').textContent  = `${Math.round((index / total) * 100)}%`;
+  document.getElementById('progress-fill').style.width = `${(index / total) * 100}%`;
 }
 
 window.flipCard = function() {
@@ -142,35 +117,26 @@ window.flipCard = function() {
   document.getElementById('rating-buttons').classList.remove('hidden');
 };
 
-window.rateCard = function(rating) {
+window.rateCard = async function(rating) {
   const card = sessionQueue[currentIndex];
-  const deckCard = deck.find(c => c.id === card.id);
-  if (!deckCard) return;
-  const now = Date.now();
-  const MINUTE = 60 * 1000, DAY = 86400 * 1000;
+  if (!card) return;
+  // "Errei" volta 3 cards depois, dentro desta mesma sessão
+  if (rating === 'again') sessionQueue.splice(currentIndex + 3, 0, card);
 
-  if (rating === 'again') {
-    deckCard.interval   = 0;
-    deckCard.due        = now + MINUTE;
-    deckCard.status     = 'learning';
-    sessionQueue.splice(currentIndex + 3, 0, { ...deckCard });
-  } else if (rating === 'hard') {
-    deckCard.interval   = Math.max(1, deckCard.interval) * 1.2;
-    deckCard.due        = now + 10 * MINUTE;
-    deckCard.easeFactor = Math.max(1.3, (deckCard.easeFactor || 2.5) - 0.15);
-    deckCard.status     = 'learning';
-  } else if (rating === 'good') {
-    deckCard.interval   = deckCard.interval === 0 ? 1 : Math.round(deckCard.interval * (deckCard.easeFactor || 2.5));
-    deckCard.due        = now + deckCard.interval * DAY;
-    deckCard.status     = deckCard.interval >= 21 ? 'mastered' : 'learning';
-  } else if (rating === 'easy') {
-    deckCard.interval   = deckCard.interval === 0 ? 3 : Math.round(deckCard.interval * (deckCard.easeFactor || 2.5) * 1.3);
-    deckCard.due        = now + deckCard.interval * DAY;
-    deckCard.easeFactor = Math.min(3.5, (deckCard.easeFactor || 2.5) + 0.1);
-    deckCard.status     = deckCard.interval >= 21 ? 'mastered' : 'learning';
+  if (!cramMode) {
+    try {
+      const prev = card.status;
+      const { card: updated } = await flashcardApi.review(card.id, rating);
+      if (prev !== updated.status) {
+        if (stats[prev] !== undefined) stats[prev]--;
+        if (stats[updated.status] !== undefined) stats[updated.status]++;
+      }
+      Object.assign(card, updated);
+      updateStats();
+    } catch (err) {
+      console.warn('Falha ao salvar revisão:', err.message);
+    }
   }
-  saveDeck();
-  updateStats();
   showCard(currentIndex + 1);
 };
 
@@ -180,15 +146,8 @@ function finishSession() {
   document.getElementById('session-complete').classList.remove('hidden');
 }
 
+// Sessão extra com todos os cards, sem alterar a agenda de nenhum
+// (antes isto zerava o vencimento do baralho inteiro).
 window.restartSession = function() {
-  deck.forEach(c => { c.due = Date.now(); });
-  saveDeck();
-  sessionQueue = [];
-  buildSession();
-  document.getElementById('session-complete').classList.add('hidden');
-  if (sessionQueue.length) {
-    document.getElementById('card-container').classList.remove('hidden');
-    document.getElementById('progress-bar-wrap').classList.remove('hidden');
-    showCard(0);
-  }
+  loadSession(true);
 };

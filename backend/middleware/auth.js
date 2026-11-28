@@ -28,8 +28,10 @@ export async function verifyToken(req, res, next) {
   const idToken = authHeader.split('Bearer ')[1];
 
   try {
-    // O Firebase verifica assinatura, expiração e revogação do token
-    const decoded = await auth.verifyIdToken(idToken);
+    // checkRevoked=true: token de conta bloqueada ou com tokens revogados
+    // (bloqueio, troca de role ou de prazo no admin) é recusado na hora,
+    // em vez de valer até expirar (~1h). Custa 1 leitura no Auth por requisição.
+    const decoded = await auth.verifyIdToken(idToken, true);
 
     if (decoded.role !== undefined) {
       // Fast path: role está no custom claim do token — sem GET no Firestore
@@ -51,9 +53,15 @@ export async function verifyToken(req, res, next) {
         name:            userData.name || decoded.email,
         accessExpiresAt: userData.accessExpiresAt ? Date.parse(userData.accessExpiresAt) : null,
       };
-      // Migração gradual: popula o claim para o próximo refresh do token
-      auth.setCustomUserClaims(decoded.uid, { role: req.user.role })
-        .catch(e => console.warn('setCustomUserClaims (migração) falhou:', e.message));
+      // Migração gradual: popula os claims para o próximo refresh do token.
+      // Só com perfil existente — senão sobrescreveria os claims (com prazo)
+      // que o auto-create de /users/me acabou de gravar.
+      if (userDoc.exists) {
+        const claims = { role: req.user.role };
+        if (req.user.accessExpiresAt) claims.accessExpiresAt = req.user.accessExpiresAt;
+        auth.setCustomUserClaims(decoded.uid, claims)
+          .catch(e => console.warn('setCustomUserClaims (migração) falhou:', e.message));
+      }
     }
 
     next(); // Passa para a próxima função (a rota em si)
@@ -78,8 +86,8 @@ export function requireAdmin(req, res, next) {
 // ── requireActiveAccess ────────────────────────────────────────
 // Middleware adicional: bloqueia usuários com acesso expirado (accessExpiresAt no passado).
 // Admins sempre passam. Use APÓS verifyToken nas rotas de conteúdo (lições, progresso).
-// Nota: propagação via custom claims pode levar até ~1h em sessão ativa (mesmo modelo do role).
-// Para bloqueio imediato, use o botão "Bloquear" no painel admin (disables Firebase Auth).
+// Mudar o prazo no admin revoga os tokens do usuário (users.js), então o
+// novo prazo vale no próximo login em vez de esperar o refresh do claim.
 export function requireActiveAccess(req, res, next) {
   if (req.user?.role === 'admin') return next();
   const exp = req.user?.accessExpiresAt;

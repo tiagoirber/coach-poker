@@ -9,6 +9,7 @@ import { dirname, join } from 'path';
 import usersRouter    from './routes/users.js';
 import progressRouter from './routes/progress.js';
 import claudeRouter   from './routes/claude.js';
+import flashcardsRouter from './routes/flashcards.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -17,10 +18,22 @@ const app = express();
 
 // Atrás do Firebase Hosting + Cloud Run o IP real vem em X-Forwarded-For.
 // Sem isso o rate limiter global usa o IP do proxy e vira um bucket coletivo.
+// TODO(produção): trocar `true` pelo número de saltos visto em req.ips (log
+// abaixo) — com `true` o primeiro IP do X-Forwarded-For, que o cliente
+// escreve, vira a chave do rate limit global.
 app.set('trust proxy', true);
 
-// Esta CSP só vale quando o Express serve o frontend (dev local) — em produção
-// o Firebase Hosting serve os HTMLs direto e esta política não é aplicada.
+let loggedProxyChain = false;
+app.use((req, _res, next) => {
+  if (process.env.CLAUDE_DEBUG === 'true' && !loggedProxyChain) {
+    loggedProxyChain = true;
+    console.log('[proxy] req.ips:', JSON.stringify(req.ips), 'xff:', req.headers['x-forwarded-for']);
+  }
+  next();
+});
+
+// Esta CSP só vale quando o Express serve o frontend (dev local). Em produção
+// o Firebase Hosting serve os HTMLs com a política espelhada em firebase.json.
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -28,10 +41,11 @@ app.use(helmet({
       scriptSrc:   ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://www.gstatic.com", "https://apis.google.com", "https://cdnjs.cloudflare.com"],
       // O default do helmet é 'none', o que bloqueia todos os onclick inline do frontend.
       scriptSrcAttr: ["'unsafe-inline'"],
-      styleSrc:    ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com"],
-      connectSrc:  ["'self'", "https://api.anthropic.com", "https://*.googleapis.com", "https://*.firebaseio.com", "wss://*.firebaseio.com", "https://securetoken.googleapis.com"],
+      styleSrc:    ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://fonts.googleapis.com"],
+      // O browser só fala com a nossa API e com o Firebase Auth — nunca com a Anthropic.
+      connectSrc:  ["'self'", "http://127.0.0.1:3001", "https://*.googleapis.com", "https://securetoken.googleapis.com"],
       imgSrc:      ["'self'", "data:", "https:"],
-      fontSrc:     ["'self'", "https:"],
+      fontSrc:     ["'self'", "https://fonts.gstatic.com"],
       frameSrc:    ["'self'", "https://*.firebaseapp.com", "https://accounts.google.com", "https://*.google.com"],
     },
   },
@@ -80,6 +94,7 @@ app.get('/', (req, res) => res.redirect('/frontend/index.html'));
 app.use('/api/users',    usersRouter);
 app.use('/api/progress', progressRouter);
 app.use('/api/claude',   claudeRouter);
+app.use('/api/flashcards', flashcardsRouter);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

@@ -70,6 +70,10 @@ export function stateAt(sim, i) {
     st.stacks[seat.pos] = Number(seat.stack) || 0;
     st.bets[seat.pos] = 0;
   }
+  // Big blind ante (MTT): o BB paga o ante antes de tudo. O pote de cada
+  // passo já vem do servidor incluindo o ante.
+  const ante = Number(sim.table.ante) || 0;
+  if (ante > 0 && 'BB' in st.stacks) st.stacks.BB = Math.max(0, st.stacks.BB - ante);
   for (let k = 0; k <= i; k++) {
     const step = sim.replay[k];
     const changed = step.street !== st.street;

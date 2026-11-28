@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Epilogue:wght@900&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
       theme: { extend: {
@@ -19,9 +19,8 @@
       }}
     }
   </script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" integrity="sha384-ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" integrity="sha384-xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="../css/glass.css">
   <style>
     @keyframes rise { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
@@ -51,7 +50,7 @@
     <div id="empty-state" class="hidden text-center py-20 rise">
       <p class="text-5xl mb-4">📚</p>
       <p class="text-xl font-bold text-white mb-2">Nenhum card disponível</p>
-      <p class="text-gray-400 text-sm mb-6">Conclua ao menos uma lição para desbloquear os flashcards.</p>
+      <p class="text-gray-400 text-sm mb-6">Responda os quizzes das lições para criar seus flashcards — as perguntas que você errar aparecem primeiro.</p>
       <a href="/pages/dashboard.html"
          class="px-6 py-3 rounded-xl font-bold text-black text-sm inline-block"
          style="background:linear-gradient(135deg,#c8a045,#e8c065);">Ver Currículo</a>
@@ -61,7 +60,7 @@
     <div id="stats-bar" class="hidden mb-6 grid grid-cols-3 gap-3 text-center rise">
       <div class="rounded-xl p-3 gp" style="border:1px solid rgba(239,68,68,0.2);">
         <p class="text-2xl font-black text-red-400" id="stat-new">0</p>
-        <p class="text-xs text-gray-500 mt-1">Para revisar</p>
+        <p class="text-xs text-gray-500 mt-1">Novas</p>
       </div>
       <div class="rounded-xl p-3 gp" style="border:1px solid rgba(251,191,36,0.2);">
         <p class="text-2xl font-black text-yellow-400" id="stat-learning">0</p>

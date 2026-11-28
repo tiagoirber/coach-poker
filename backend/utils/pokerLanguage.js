@@ -43,70 +43,42 @@ export function normalizePokerLanguage(text) {
   return result;
 }
 
+// ── POKER_VOCAB_RULES ────────────────────────────────────────────────────────
+// Regra ÚNICA de vocabulário, usada por todos os prompts (teoria, quiz,
+// simulações, treino, chat, Feynman). Antes havia três listas que se
+// contradiziam (ex.: "nunca 'aumentar'" num lugar e "aumentou" no outro).
+export const POKER_VOCAB_RULES = `
+VOCABULÁRIO DE POKER (português do Brasil, como jogadores brasileiros falam):
+- Substantivos e jargão técnico SEMPRE em inglês: call, fold, raise, check, bet, all-in, bluff, range, equity, pot odds, EV, GTO, MDF, ICM, c-bet, barrel, float, squeeze, 3-bet, 4-bet, overbet, check-raise, value bet, draw, outs, blocker, kicker, nuts, showdown, stack, blinds, ante, board, flop, turn, river, small blind, big blind, button, BTN, CO, HJ, UTG, SB, BB, straight, flush, full house, set (par na mão + carta do board), trips (par no board + carta na mão).
+- Verbos podem ser em português: pagou / deu call, aumentou / deu raise / relançou, desistiu / foldou, checou / deu check, apostou.
+- "trinca" é o nome genérico em português para three of a kind; quando a diferença importar, diga set ou trips.
+- NUNCA use traduções literais: "fracasso" (flop), "virada" (turn), "rio" (river), "grande/pequeno cego", "botão do negociante", "tábua", "verificar" (check), "chamar" (call), "mão cheia", "reta" ou "sequência" como nome da mão (straight), "cor" (flush), "ruas" (streets).
+- Evite "dobrar": é ambíguo (fold ou raise). Diga a ação pelo nome.
+- Use "board" para as cartas comunitárias e "mesa" só para a mesa física.
+- Naipes no texto: Espadas (♠), Copas (♥), Ouros (♦), Paus (♣) — nunca "corações".
+- Mãos borderline = "mãos marginais". Não invente compostos híbridos ("3-bet-happy", "call feliz").
+`.trim();
+
 // ── POKER_BR_NARRATIVE_PROMPT ────────────────────────────────────────────────
-// Injetado no system prompt de geração de narrativas (lesson-exercises,
-// practice-hand). Complementa as regras gerais de JSON/contexto já existentes.
+// Complemento para narrativas de mão (lesson-exercises, practice-hand).
 export const POKER_BR_NARRATIVE_PROMPT = `
-LINGUAGEM POKER BRASILEIRO — REGRAS OBRIGATÓRIAS PARA NARRATIVAS:
-Escreva como alguém que joga e ensina poker no Brasil, nunca como tradutor automático.
-
-PROIBIDO em narrativas:
-- "fracasso" para flop — use "flop"
-- "virada" para turn — use "turn"
-- "rio" para river — use "river"
-- "grande cego" para big blind — use "big blind"
-- "pequeno cego" para small blind — use "small blind"
-- "verificar/verificou" para check — use "deu check", "checou" ou "dá check"
-- "chamar/chamou" para call — use "pagou", "deu call" ou "pagou a aposta"
-- "tábua" para board — use "board" ou "mesa"
-- "botão do negociante" para button — use "button" ou "botão"
-- "mão cheia" para full house — use "full house"
-- "reta" ou "sequência reta" para straight — use SEMPRE "straight"
-- "dobrar" como sinônimo de raise — use "deu raise", "aumentou" ou "relançou"
-- "cor" para flush — use "flush"
-- "set" ou "sets" para trinca com pocket pair — use SEMPRE "trinca"
-- "mãos margem" — use "mãos marginais"
-- "call feliz" — não é termo do poker; use "call", "call especulativo" ou descreva a situação
-
-VERBOS CORRETOS em português brasileiro para ações de poker:
-- call: "paga", "pagou", "dá call", "deu call"
-- raise: "aumenta", "aumentou", "dá raise", "deu raise", "relança", "relançou"
-- fold: "desiste", "desistiu", "folda", "foldou"
-- check: "dá check", "deu check", "checa", "checou"
-- bet: "aposta", "apostou"
-
-USE "Hero" para o jogador principal e "Vilão" para o adversário.
-USE "board" ou "mesa" para cartas comunitárias. Seja consistente dentro da mesma narrativa.
+NARRATIVAS DE MÃO:
+- Tom de comentarista de poker ao vivo, como quem joga e ensina poker no Brasil.
+- "Hero" é o jogador principal (você) e "Vilão" o adversário.
+- Siga o VOCABULÁRIO DE POKER acima à risca.
 `.trim();
 
 // ── POKER_BR_REVIEW_PROMPT_TEMPLATE ─────────────────────────────────────────
-// Template para revisão por IA (usado apenas quando strictPokerLanguageMode=true
-// e ainda houver issues de severity high após a normalização automática).
-// Substitua {{NARRATIVE}} pelo texto a revisar antes de enviar.
+// Revisão por IA (só com strictPokerLanguageMode=true e issues high após a
+// normalização). Substitua {{NARRATIVE}} pelo texto antes de enviar.
 export const POKER_BR_REVIEW_PROMPT_TEMPLATE = `Revise a narrativa abaixo como editor de poker brasileiro.
 
 Tarefas:
-1. Identifique termos traduzidos literalmente do inglês.
-2. Substitua por vocabulário natural usado por jogadores brasileiros.
-3. Preserve o sentido técnico da mão — não altere cartas, posições, stacks, tamanhos de aposta nem sequência de ação.
-4. Retorne apenas a versão revisada, sem comentários.
+1. Troque traduções literais do inglês pelo vocabulário que jogadores brasileiros usam.
+2. Preserve o sentido técnico da mão — não altere cartas, posições, stacks, tamanhos de aposta nem a sequência de ações.
+3. Retorne apenas a versão revisada, sem comentários.
 
-Termos proibidos (substitua pelos indicados):
-- "fracasso" → "flop"
-- "virada" → "turn"
-- "rio" (street) → "river"
-- "grande cego" → "big blind"
-- "pequeno cego" → "small blind"
-- "verificou/verificar" → "deu check" / "dar check"
-- "chamou/chamar" (call) → "pagou" / "pagar" / "deu call"
-- "tábua" (board) → "board"
-- "botão do negociante" → "button"
-- "mão cheia" → "full house"
-- "reta" / "sequência reta" → "straight"
-- "dobrar a aposta" (raise) → "deu raise" / "aumentou"
-- "set" / "sets" (trinca com pocket pair) → "trinca"
-- "mãos margem" → "mãos marginais"
-- "call feliz" → "call" ou "call especulativo"
+${POKER_VOCAB_RULES}
 
 Narrativa:
 {{NARRATIVE}}`;

@@ -4,8 +4,9 @@ export function makeValidSim() {
     heroHand: 'A♠K♦',
     narrative: 'Narrativa corrida da mão.',
     question: 'Qual é sua ação?',
-    options: ['Fold', 'Check', 'Bet 3bb'],
+    options: ['Check', 'Bet 2bb', 'Bet 3bb'],
     correct: 2,
+    analysis: { explanation: 'Bet pequeno para valor.', ev: 'conta', gto: 'qualitativo' },
     table: {
       seats: [
         { pos: 'UTG', stack: 98 }, { pos: 'HJ', stack: 120 }, { pos: 'CO', stack: 75 },

@@ -80,7 +80,8 @@ frontend/
     api.js                → wrapper fetch (userApi, progressApi, claudeApi, flashcardApi)
     auth.js               → guard de autenticação
     lesson.js             → lógica completa da lição (quiz, sim, Feynman, stepper)
-    handReplay.js         → player do replay animado 6-max (canReplay, stateAt, mountReplay)
+    handReplay.js         → player do replay animado 6-max (canReplay, stateAt, mountReplay) + narração por voz
+    speech.js             → voz do navegador: toSpeech (cartas/valores falados), pickVoice, getNarrator (mudo e voz salvos no localStorage)
     dashboard.js          → currículo, progresso, XP, streak
     flashcards.js         → revisão de flashcards (dados no servidor; migra o baralho antigo do localStorage)
     glossary.js           → tooltips de termos de poker
@@ -186,6 +187,8 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 
 ## 12. Estado atual e próximos passos
 
+**Narração por voz no replay (28 nov 2026, depois da sessão 6)**: `speech.js` usa `speechSynthesis` (grátis, sem backend); escolhe a melhor voz pt-BR (Natural > Premium > Google; feminina), o passo seguinte vem quando a fala termina (temporizador de reserva se o `onend` não vier), botão 🔊/🔇 e tecla M silenciam sem parar a mão, seletor de voz quando há 2+, e a voz cala ao sair da etapa. Sem voz pt-BR/sem suporte/mudo → replay por temporizador como antes. `frontend/js/**/*.test.js` entrou no Vitest. Qualidade da voz depende do aparelho; `speak()` é o ponto de troca por voz neural na nuvem (Google Chirp/ElevenLabs).
+
 **Última sessão (28 nov 2026 — sessão 6): UX, visual e conteúdo, publicada.** PR #6 (auditoria) mesclado e no ar; depois, branch `feat/ux-fundacao` (tudo em um PR). 178 testes, lint 0/0, golden paths 31/31 no browser (Chrome headless), Lighthouse mobile 100/100/100 em login, dashboard, lição, flashcards e perfil (antes 81-89 de acessibilidade, 75-90 de SEO).
 - **Fundação**: `css/tokens.css` (cinzas de texto >= 4,5:1, mínimo 12px, alvo de toque 44px, `:focus-visible`, `prefers-reduced-motion` global); `.bot-nav-btn` só em `glass.css`; menu do avatar por clique (`.user-menu`).
 - **Decisão da simulação**: cartão `#sim-sit-*` (mão, board, posições, pote, valor a pagar, equity necessária, stack) junto dos botões; lido de `analysis.ev` ("Conta exata", do servidor). Mesa limitada a 560px e narração ao lado a partir de 900px; no toque os ticks do replay viram barra (`handReplay.js`, `coarsePointer`).
@@ -220,3 +223,4 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 - A aritmética de poker (pote, valor a pagar, equity necessária, stack) é do servidor, nunca da IA.
 - Firestore usa `set({...},{merge:true})` — docs antigos continuam compatíveis. `completedLessons` ganhou `results`; `lessonStats` e `flashcards` são subcoleções novas (cliente não lê direto; `firestore.rules` inalterado).
 - Progressão linear e bloqueada; Feynman avança mesmo se a avaliação da IA falhar.
+- O replay funciona sem voz (golden path): voz é um acréscimo, nunca condição para avançar.

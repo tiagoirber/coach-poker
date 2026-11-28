@@ -3,6 +3,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['backend/**/*.test.js'],
+    include: ['backend/**/*.test.js', 'frontend/js/**/*.test.js'],
   },
 });

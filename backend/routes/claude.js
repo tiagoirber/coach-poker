@@ -444,6 +444,25 @@ router.post('/lesson', verifyToken, requireActiveAccess, claudeLimiter, async (r
   }
 });
 
+// O schema não impõe "1 pergunta por nível": a IA às vezes põe 2 no fácil e deixa
+// o médio vazio. Nesse caso tenta de novo uma vez (mesmo orçamento de tempo das simulações).
+async function generateQuiz(topic, isCash, label) {
+  const t0 = Date.now();
+  for (let attempt = 1; ; attempt++) {
+    const text = await callClaude(buildSystemPrompt(isCash), buildQuizPrompt(topic, isCash), 6000, { schema: QUIZ_SCHEMA });
+    const data = extractJson(text);
+    const quiz = validateQuiz(data);
+    if (quiz) return quiz;
+
+    // Só o formato (sem o texto das perguntas): mostra qual nível/campo falhou
+    const shape = data ? JSON.stringify(Object.fromEntries(['easy', 'medium', 'hard'].map(l =>
+      [l, Array.isArray(data.quiz?.[l]) ? data.quiz[l].map(q => ({ n: q?.options?.length, c: q?.correct, ex: typeof q?.explanation, qu: typeof q?.question })) : typeof data.quiz?.[l]]))) : 'não é JSON';
+    console.warn(`[ia] quiz rejeitado ${label}:`, shape);
+    if (attempt >= 2 || Date.now() - t0 > 25000) throw new Error('JSON do quiz fora do formato');
+    console.warn(`[ia] nova tentativa ${label} quiz`);
+  }
+}
+
 // ── POST /api/claude/lesson-exercises ────────────────────────
 // Fase 2: quiz + 3 simulações em 4 chamadas paralelas (o tempo total é o da
 // mais lenta, não a soma — fica abaixo do corte de 60s do Hosting).
@@ -475,8 +494,7 @@ router.post('/lesson-exercises', verifyToken, requireActiveAccess, claudeLimiter
   const isCash = day === CASH_DAY;
   try {
     const [quizResult, ...simResults] = await Promise.allSettled([
-      callClaude(buildSystemPrompt(isCash), buildQuizPrompt(topic, isCash), 6000, { schema: QUIZ_SCHEMA })
-        .then(text => validateQuiz(extractJson(text)) || Promise.reject(new Error('JSON do quiz fora do formato'))),
+      generateQuiz(topic, isCash, `lesson-exercises day=${day}`),
       ...LEVELS.map(level => generateSim(level, topic, { label: `lesson-exercises day=${day} ${level}` })),
     ]);
     if (quizResult.status === 'rejected') throw quizResult.reason;

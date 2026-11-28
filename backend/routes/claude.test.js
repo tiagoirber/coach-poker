@@ -229,6 +229,22 @@ describe('POST /api/claude/lesson-exercises — paralelo + replay', () => {
     expect(res.status).toBe(502);
   });
 
+  it('quiz com nível vazio na 1ª resposta → tenta de novo e entrega o quiz válido', async () => {
+    let quizCalls = 0;
+    const fetchMock = stubClaude((body) => {
+      if (!prompt(body).startsWith('Crie o quiz')) return makeValidSim();
+      quizCalls++;
+      return quizCalls === 1
+        ? { quiz: { easy: [question, question], medium: [], hard: [question] }, infiniteTraining: quizPayload.infiniteTraining }
+        : quizPayload;
+    });
+    const res = await request(app).post('/api/claude/lesson-exercises').send({ day: 3 });
+    expect(res.status).toBe(200);
+    expect(quizCalls).toBe(2);
+    expect(res.body.exercises.quiz.medium).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
+
   it('pote do replay é recalculado no servidor', async () => {
     const sim = makeValidSim();
     sim.replay.forEach(s => { s.pot = 99; });

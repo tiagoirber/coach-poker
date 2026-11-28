@@ -2,12 +2,12 @@
 // routes/users.js — Rotas de gerenciamento de usuários
 //
 // Endpoints:
-//   POST   /api/users/register  → cria perfil após cadastro no Firebase Auth
-//   GET    /api/users/me        → retorna dados do usuário logado
+//   GET    /api/users/me        → retorna (e, na 1ª vez, cria) o perfil do usuário logado
 //   PUT    /api/users/me        → atualiza perfil do usuário logado
 //   GET    /api/users           → lista todos os usuários (só admin)
 //   PATCH  /api/users/:uid/role → muda role de um usuário (só admin)
 //   DELETE /api/users/:uid      → remove usuário (só admin)
+//   PATCH  /api/users/:uid/status|access → bloqueio e prazo (só admin)
 // =============================================================
 
 import { Router } from 'express';
@@ -28,57 +28,18 @@ async function syncClaims(uid) {
   await auth.setCustomUserClaims(uid, claims);
 }
 
-// ── POST /api/users/register ──────────────────────────────────
-// Chamado pelo frontend logo após o usuário se registrar no Firebase Auth.
-// Cria o documento do usuário no Firestore com dados iniciais.
-router.post('/register', verifyToken, async (req, res) => {
-  const rawName = typeof req.body.name === 'string' ? req.body.name : '';
-  const name = rawName.trim().slice(0, 80) || req.user.email?.split('@')[0] || 'Usuário';
+// Conta nova nasce com prazo: o cadastro é aberto e cada conta consome IA.
+// O admin estende ou remove o prazo no painel.
+const NEW_ACCOUNT_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-  if (name.length < 1) {
-    return res.status(400).json({ error: 'Nome inválido.' });
-  }
-
-  try {
-    const userRef = db.collection('users').doc(req.user.uid);
-    const existing = await userRef.get();
-
-    // Se o perfil já existe mas tem nome igual ao email (bug do race condition),
-    // atualiza o nome para o displayName correto do Google
-    if (existing.exists) {
-      const data = existing.data();
-      const looksLikeEmail = data.name?.includes('@') || data.name === data.email;
-      if (looksLikeEmail && name !== data.email) {
-        await userRef.update({ name, updatedAt: new Date().toISOString() });
-        return res.status(200).json({ message: 'Nome atualizado.', user: { ...data, name } });
-      }
-      return res.status(409).json({ error: 'Usuário já possui perfil cadastrado.' });
-    }
-
-    const now = new Date().toISOString();
-    const newUser = {
-      name:       name.trim(),
-      email:      req.user.email,
-      role:       'user',         // Padrão: usuário comum (não admin)
-      createdAt:  now,
-      updatedAt:  now,
-      // Dados de progresso iniciais
-      currentDay: 1,
-      totalXP:    0,
-      streak:     0,
-      lastLoginAt: now,
-    };
-
-    await userRef.set(newUser);
-    auth.setCustomUserClaims(req.user.uid, { role: 'user' })
-      .catch(e => console.warn('setCustomUserClaims (register) falhou:', e.message));
-
-    res.status(201).json({ message: 'Perfil criado com sucesso!', user: newUser });
-  } catch (err) {
-    console.error('Erro ao criar usuário:', err);
-    res.status(500).json({ error: 'Erro ao criar perfil.' });
-  }
-});
+// Revoga os refresh tokens: com verifyIdToken(token, true) o token atual
+// deixa de valer na hora e o usuário precisa entrar de novo (com claims novos).
+// Nunca revoga o próprio admin, para ele não se deslogar.
+async function revokeSessions(uid, req) {
+  if (uid === req.user.uid) return;
+  await auth.revokeRefreshTokens(uid);
+}
 
 // ── GET /api/users/me ─────────────────────────────────────────
 // Retorna os dados do usuário logado.
@@ -90,13 +51,15 @@ router.get('/me', verifyToken, async (req, res) => {
     const userDoc = await userRef.get();
 
     if (!userDoc.exists) {
-      // Busca o displayName do Firebase Auth (vem preenchido pelo Google)
+      // displayName vem do Google, ou do updateProfile feito no cadastro por email
       const authUser = await auth.getUser(req.user.uid);
-      const name = authUser.displayName
+      const name = (authUser.displayName || '').trim().slice(0, 80)
         || req.user.email?.split('@')[0]
         || 'Usuário';
 
-      const now = new Date().toISOString();
+      const nowMs = Date.now();
+      const now = new Date(nowMs).toISOString();
+      const accessExpiresAt = new Date(nowMs + NEW_ACCOUNT_DAYS * DAY_MS).toISOString();
       const newUser = {
         name,
         email:      req.user.email,
@@ -107,9 +70,10 @@ router.get('/me', verifyToken, async (req, res) => {
         totalXP:    0,
         streak:     0,
         lastLoginAt: now,
+        accessExpiresAt,
       };
       await userRef.set(newUser);
-      auth.setCustomUserClaims(req.user.uid, { role: 'user' })
+      auth.setCustomUserClaims(req.user.uid, { role: 'user', accessExpiresAt: Date.parse(accessExpiresAt) })
         .catch(e => console.warn('setCustomUserClaims (auto-create) falhou:', e.message));
       console.log(`Perfil auto-criado para ${req.user.uid} (${name})`);
       return res.json({ user: { uid: req.user.uid, ...newUser } });
@@ -197,6 +161,7 @@ router.patch('/:uid/role', verifyToken, requireAdmin, async (req, res) => {
   try {
     await db.collection('users').doc(uid).update({ role, updatedAt: new Date().toISOString() });
     await syncClaims(uid); // preserva accessExpiresAt no claim ao trocar role
+    await revokeSessions(uid, req); // rebaixamento vale na hora, não no próximo refresh
     res.json({ message: `Role do usuário ${uid} alterada para '${role}'.` });
   } catch (err) {
     console.error('Erro ao alterar role:', err);
@@ -205,7 +170,7 @@ router.patch('/:uid/role', verifyToken, requireAdmin, async (req, res) => {
 });
 
 // ── DELETE /api/users/:uid (admin only) ──────────────────────
-// Remove um usuário do Firestore E do Firebase Auth.
+// Remove um usuário do Firestore (com as subcoleções) E do Firebase Auth.
 router.delete('/:uid', verifyToken, requireAdmin, async (req, res) => {
   const { uid } = req.params;
 
@@ -214,9 +179,10 @@ router.delete('/:uid', verifyToken, requireAdmin, async (req, res) => {
   }
 
   try {
-    // Deleta em paralelo: documento no Firestore + conta no Auth
+    // recursiveDelete leva completedLessons, lessonStats e flashcards junto
+    // (delete() deixaria as subcoleções órfãs).
     await Promise.all([
-      db.collection('users').doc(uid).delete(),
+      db.recursiveDelete(db.collection('users').doc(uid)),
       auth.deleteUser(uid),
     ]);
 
@@ -277,6 +243,7 @@ router.patch('/:uid/status', verifyToken, requireAdmin, async (req, res) => {
       auth.updateUser(uid, { disabled }),
       db.collection('users').doc(uid).update({ disabled, updatedAt: new Date().toISOString() }),
     ]);
+    if (disabled) await revokeSessions(uid, req);
     res.json({ message: disabled ? 'Usuário bloqueado.' : 'Usuário desbloqueado.' });
   } catch (err) {
     console.error('Erro ao alterar status:', err);
@@ -286,8 +253,7 @@ router.patch('/:uid/status', verifyToken, requireAdmin, async (req, res) => {
 
 // ── PATCH /api/users/:uid/access (admin only) ─────────────────
 // Define ou remove o prazo de acesso de um usuário.
-// O limite é propagado via custom claims no próximo refresh do token (~1h).
-// Para bloqueio imediato, use /status em vez deste endpoint.
+// Revoga os tokens do usuário para o novo prazo valer no próximo login.
 router.patch('/:uid/access', verifyToken, requireAdmin, async (req, res) => {
   const { uid } = req.params;
   const { accessExpiresAt } = req.body; // ISO string ou null
@@ -304,6 +270,7 @@ router.patch('/:uid/access', verifyToken, requireAdmin, async (req, res) => {
       updatedAt: new Date().toISOString(),
     });
     await syncClaims(uid); // propaga para custom claims (role + accessExpiresAt)
+    await revokeSessions(uid, req);
     res.json({ message: accessExpiresAt ? `Acesso válido até ${accessExpiresAt}.` : 'Prazo de acesso removido.' });
   } catch (err) {
     console.error('Erro ao definir prazo de acesso:', err);

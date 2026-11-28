@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Epilogue:wght@900&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
       theme: { extend: {
@@ -19,9 +19,8 @@
       }}
     }
   </script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" integrity="sha384-ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" integrity="sha384-xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="../css/glass.css">
   <link rel="stylesheet" href="../css/replay.css">
   <style>
@@ -212,6 +211,11 @@
           <p class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:#c8a045;">⚡ Pontos-chave</p>
           <ul id="key-points" class="space-y-2"></ul>
         </div>
+        <button onclick="advanceStep('theory')"
+                class="w-full mt-5 py-3 rounded-xl text-sm font-bold transition-all hover:opacity-80"
+                style="background:rgba(147,197,253,0.15); border:1px solid rgba(147,197,253,0.3); color:#93c5fd;">
+          Entendi — explicar com minhas palavras →
+        </button>
       </section>
 
       <!-- ── 2. FEYNMAN ── -->
@@ -223,16 +227,17 @@
         <div class="space-y-4">
           <div>
             <label class="text-xs font-semibold text-blue-400 block mb-1">1. Explique o conceito em suas palavras</label>
-            <textarea id="feynman-1" class="feynman-ta" placeholder="Ex: Pot odds é a relação entre o que preciso pagar e o que posso ganhar..."></textarea>
+            <textarea id="feynman-1" class="feynman-ta" maxlength="1500" placeholder="Ex: Pot odds é a relação entre o que preciso pagar e o que posso ganhar..."></textarea>
           </div>
           <div>
             <label class="text-xs font-semibold text-blue-400 block mb-1">2. Crie um exemplo pessoal de uso</label>
-            <textarea id="feynman-2" class="feynman-ta" placeholder="Ex: Estou no BTN com 9-8 suited, o pote é 20bb e o oponente aposta 8bb..."></textarea>
+            <textarea id="feynman-2" class="feynman-ta" maxlength="1500" placeholder="Ex: Estou no BTN com 9-8 suited, o pote é 20bb e o oponente aposta 8bb..."></textarea>
           </div>
+          <p id="feynman-error" class="hidden text-xs text-red-400"></p>
           <button id="feynman-btn" onclick="submitFeynman()"
                   class="w-full py-3 rounded-xl text-sm font-bold transition-all hover:opacity-80"
                   style="background:rgba(147,197,253,0.15); border:1px solid rgba(147,197,253,0.3); color:#93c5fd;">
-            Continuar para o Quiz →
+            Enviar para o coach avaliar →
           </button>
         </div>
       </section>
@@ -336,8 +341,9 @@
 
       <!-- ── Botão Concluir ── -->
       <div class="pt-2 pb-4 text-center">
+        <!-- Só aparece depois da simulação difícil respondida (lesson.js → answerSim) -->
         <button id="btn-complete" onclick="completeLesson()"
-                class="px-10 py-4 rounded-xl font-bold text-black text-lg transition-all hover:opacity-90 hover:scale-105 disabled:opacity-40 disabled:scale-100"
+                class="hidden px-10 py-4 rounded-xl font-bold text-black text-lg transition-all hover:opacity-90 hover:scale-105 disabled:opacity-40 disabled:scale-100"
                 style="background:linear-gradient(135deg,#c8a045,#e8c065);">
           ✅ Concluir Lição (+<span id="xp-preview">25</span> XP)
         </button>
@@ -414,7 +420,7 @@
     </div>
   </nav>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.5/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.5.0/purify.min.js" integrity="sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc" crossorigin="anonymous"></script>
   <script type="module" src="../js/config.js"></script>
   <script type="module" src="../js/auth.js"></script>
   <script type="module" src="../js/api.js"></script>

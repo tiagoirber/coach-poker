@@ -20,9 +20,10 @@ let currentFilter = 'all';    // Filtro de semana ativo
 fbAuth.onAuthStateChanged(async (user) => {
   if (!user) return; // auth.js já redireciona se não logado
 
-  // Carrega tudo em paralelo (mais rápido que sequencial)
+  // /users/me primeiro: é ele que cria o perfil se o login não conseguiu criar,
+  // e sem perfil /progress/me responde 404. O resto vai em paralelo.
+  await loadUserData();
   await Promise.all([
-    loadUserData(),
     loadProgress(),
     loadLeaderboard(),
   ]);
@@ -61,9 +62,8 @@ async function loadProgress() {
 
     // Marca os dias concluídos no Set local
     completedDays = new Set(lessons.map(l => l.day));
-    // Sincroniza a cópia local usada pelo modo GERAL do treino infinito (lesson.js),
-    // senão um navegador novo nunca tem a lista até concluir uma lição nele.
-    try { localStorage.setItem('completedDays', JSON.stringify([...completedDays])); } catch {}
+    // Limpa a cópia local antiga (o modo GERAL do Treino ∞ agora sorteia no servidor)
+    try { localStorage.removeItem('completedDays'); } catch {}
 
     // Atualiza cards de estatísticas
     document.getElementById('current-day').textContent     = progress.currentDay;

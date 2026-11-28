@@ -30,9 +30,13 @@ async function apiFetch(path, options = {}) {
   // Sempre tenta parsear o JSON da resposta
   const data = await response.json().catch(() => ({}));
 
-  // Se o servidor retornou erro (4xx ou 5xx), lança uma exceção
+  // Se o servidor retornou erro (4xx ou 5xx), lança uma exceção.
+  // status e data acompanham o erro para quem precisa distinguir casos (ex.: 409).
   if (!response.ok) {
-    throw new Error(data.error || `Erro ${response.status}`);
+    const err = new Error(data.error || `Erro ${response.status}`);
+    err.status = response.status;
+    err.data = data;
+    throw err;
   }
 
   return data;
@@ -85,10 +89,16 @@ export const progressApi = {
   // Resumo de progresso do usuário logado
   getMe: () => apiFetch('/progress/me'),
 
-  // Marca uma lição como concluída
-  complete: (day, category, title) => apiFetch('/progress/complete', {
+  // Marca uma lição como concluída (categoria, título e XP vêm do servidor)
+  complete: (day) => apiFetch('/progress/complete', {
     method: 'POST',
-    body:   JSON.stringify({ day, category, title }),
+    body:   JSON.stringify({ day }),
+  }),
+
+  // Registra acerto/erro: { day, kind: 'quiz'|'sim'|'practice', level?, correct, card? }
+  attempt: (payload) => apiFetch('/progress/attempt', {
+    method: 'POST',
+    body:   JSON.stringify(payload),
   }),
 
   // Histórico de lições concluídas. Com `day`, retorna só esse dia (1 leitura).
@@ -103,18 +113,25 @@ export const progressApi = {
 // =============================================================
 
 export const claudeApi = {
-  // Gera a teoria da lição (fase 1 — rápida)
-  getLesson: (day, title, description, category, forceNew = false) =>
+  // Teoria da lição (fase 1). O servidor tira título/descrição do currículo.
+  getLesson: (day) =>
     apiFetch('/claude/lesson', {
       method: 'POST',
-      body:   JSON.stringify({ day, title, description, category, forceNew }),
+      body:   JSON.stringify({ day }),
     }),
 
-  // Gera quiz e simulações (fase 2 — background)
-  getLessonExercises: (day, title, description, category, forceNew = false) =>
+  // Quiz e simulações (fase 2). forceNew = gerar exercícios novos (revisita).
+  getLessonExercises: (day, forceNew = false) =>
     apiFetch('/claude/lesson-exercises', {
       method: 'POST',
-      body:   JSON.stringify({ day, title, description, category, forceNew }),
+      body:   JSON.stringify({ day, forceNew }),
+    }),
+
+  // Avalia a consolidação Feynman
+  feynman: (day, explanation, example) =>
+    apiFetch('/claude/feynman', {
+      method: 'POST',
+      body:   JSON.stringify({ day, explanation, example }),
     }),
 
   // Envia uma mensagem ao coach IA
@@ -125,12 +142,36 @@ export const claudeApi = {
     }),
 
   // Gera UMA mão de prática (Treinamento Infinito) no nível Difícil.
-  // Aceita um AbortSignal opcional para cancelar requisições obsoletas
+  // mode 'focado' usa o dia atual; 'geral' deixa o servidor sortear entre os
+  // dias concluídos (com peso para os de mais erros).
+  // Aceita um AbortSignal para cancelar requisições obsoletas
   // (ex: usuário clica FOCADO e GERAL em sequência rápida).
-  practiceHand: (topicTitle, context = 'tournament', signal) =>
+  // level (opcional): gera uma simulação daquele nível — usado pela lição
+  // para refazer só a simulação que não veio na fase 2.
+  practiceHand: (day, mode = 'focado', signal, level) =>
     apiFetch('/claude/practice-hand', {
       method: 'POST',
-      body:   JSON.stringify({ topicTitle, context }),
+      body:   JSON.stringify(mode === 'geral' ? { mode } : { day, level }),
       signal,
     }),
+};
+
+// =============================================================
+// FLASHCARDS
+// =============================================================
+
+export const flashcardApi = {
+  // Cards vencidos (all = true → todos, para uma sessão extra)
+  list: (all = false) => apiFetch(all ? '/flashcards?all=1' : '/flashcards'),
+
+  review: (id, rating) => apiFetch(`/flashcards/${encodeURIComponent(id)}/review`, {
+    method: 'POST',
+    body:   JSON.stringify({ rating }),
+  }),
+
+  // Migração única do baralho antigo do localStorage
+  import: (cards) => apiFetch('/flashcards/import', {
+    method: 'POST',
+    body:   JSON.stringify({ cards }),
+  }),
 };

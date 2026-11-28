@@ -31,8 +31,9 @@ describe('normalizePokerLanguage — casos obrigatórios', () => {
     expect(normalizePokerLanguage(input)).toBe(expected);
   });
 
-  it('substitui sets por trinca', () => {
-    expect(normalizePokerLanguage('Ele tem muitos sets no range.')).toBe('Ele tem muitos trinca no range.');
+  it('não substitui set/sets (set ≠ trips) nem "reta final"', () => {
+    expect(normalizePokerLanguage('Ele tem muitos sets no range.')).toBe('Ele tem muitos sets no range.');
+    expect(normalizePokerLanguage('Na reta final do torneio, fez uma reta.')).toBe('Na reta final do torneio, fez uma straight.');
   });
 
   it('preserva maiúscula inicial na substituição', () => {

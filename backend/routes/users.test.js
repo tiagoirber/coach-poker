@@ -15,6 +15,11 @@ const mocks = vi.hoisted(() => ({
   batchUpdate: vi.fn(),
   batchCommit: vi.fn(),
   userUpdate:  vi.fn(),
+  userGet:     vi.fn(),
+  userSet:     vi.fn(),
+  setClaims:   vi.fn(),
+  revoke:      vi.fn(),
+  recursiveDelete: vi.fn(),
 }));
 
 vi.mock('../config/firebase.js', () => ({
@@ -22,17 +27,21 @@ vi.mock('../config/firebase.js', () => ({
     collection: () => ({
       get: mocks.lessonsGet,
       doc: () => ({
-        get: vi.fn().mockResolvedValue({ exists: true, data: () => ({ name: 'X', email: 'x@x.com' }) }),
-        set: vi.fn().mockResolvedValue(undefined),
+        get: mocks.userGet,
+        set: mocks.userSet,
         update: mocks.userUpdate,
       }),
     }),
     batch: () => ({ update: mocks.batchUpdate, commit: mocks.batchCommit }),
+    recursiveDelete: mocks.recursiveDelete,
   },
   auth: {
     verifyIdToken: vi.fn(),
-    setCustomUserClaims: vi.fn().mockResolvedValue(undefined),
-    getUser: vi.fn().mockResolvedValue({ displayName: 'X' }),
+    setCustomUserClaims: mocks.setClaims,
+    getUser: vi.fn().mockResolvedValue({ displayName: 'Maria Silva' }),
+    revokeRefreshTokens: mocks.revoke,
+    deleteUser: vi.fn().mockResolvedValue(undefined),
+    updateUser: vi.fn().mockResolvedValue(undefined),
   },
   default: {},
 }));
@@ -44,6 +53,11 @@ beforeEach(() => {
   mocks.batchUpdate.mockReset();
   mocks.batchCommit.mockReset().mockResolvedValue(undefined);
   mocks.userUpdate.mockReset().mockResolvedValue(undefined);
+  mocks.userGet.mockReset().mockResolvedValue({ exists: true, data: () => ({ name: 'X', email: 'x@x.com', role: 'user' }) });
+  mocks.userSet.mockReset().mockResolvedValue(undefined);
+  mocks.setClaims.mockReset().mockResolvedValue(undefined);
+  mocks.revoke.mockReset().mockResolvedValue(undefined);
+  mocks.recursiveDelete.mockReset().mockResolvedValue(undefined);
 });
 
 describe('DELETE /api/users/lessons/cache', () => {
@@ -86,9 +100,46 @@ describe('PUT /api/users/me — validação', () => {
   });
 });
 
-describe('POST /api/users/register — validação', () => {
-  it('não estoura 500 com name não-string (perfil já existe → 409)', async () => {
-    const res = await request(app).post('/api/users/register').send({ name: { x: 1 } });
-    expect(res.status).toBe(409);
+describe('GET /api/users/me — auto-create', () => {
+  it('conta nova nasce com prazo de 7 dias, no doc e no claim', async () => {
+    mocks.userGet.mockResolvedValue({ exists: false });
+    const res = await request(app).get('/api/users/me');
+    expect(res.status).toBe(200);
+    const doc = mocks.userSet.mock.calls[0][0];
+    expect(doc.name).toBe('Maria Silva');
+    const days = (Date.parse(doc.accessExpiresAt) - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(6.9);
+    expect(days).toBeLessThan(7.1);
+    expect(mocks.setClaims).toHaveBeenCalledWith('admin-uid', { role: 'user', accessExpiresAt: Date.parse(doc.accessExpiresAt) });
+  });
+
+  it('a rota /register não existe mais', async () => {
+    const res = await request(app).post('/api/users/register').send({ name: 'x' });
+    expect(res.status).toBe(404);
+  });
+});
+
+describe('ações do admin revogam a sessão do usuário', () => {
+  it('bloquear revoga os tokens', async () => {
+    const res = await request(app).patch('/api/users/u2/status').send({ disabled: true });
+    expect(res.status).toBe(200);
+    expect(mocks.revoke).toHaveBeenCalledWith('u2');
+  });
+
+  it('desbloquear não revoga', async () => {
+    await request(app).patch('/api/users/u2/status').send({ disabled: false });
+    expect(mocks.revoke).not.toHaveBeenCalled();
+  });
+
+  it('trocar role e prazo revogam os tokens', async () => {
+    await request(app).patch('/api/users/u2/role').send({ role: 'user' });
+    await request(app).patch('/api/users/u2/access').send({ accessExpiresAt: '2027-01-01T00:00:00.000Z' });
+    expect(mocks.revoke).toHaveBeenCalledTimes(2);
+  });
+
+  it('remover usuário apaga o doc com as subcoleções', async () => {
+    const res = await request(app).delete('/api/users/u2');
+    expect(res.status).toBe(200);
+    expect(mocks.recursiveDelete).toHaveBeenCalledTimes(1);
   });
 });

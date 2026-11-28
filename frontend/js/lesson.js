@@ -4,7 +4,7 @@
 // infinite training FOCADO/GERAL, celebration screen, glossary
 // =============================================================
 
-import { fbAuth, CURRICULUM, CATEGORY_COLORS, XP_BY_CATEGORY, LESSON_CACHE_VER } from './config.js';
+import { fbAuth, CURRICULUM, CATEGORY_COLORS, XP_BY_CATEGORY } from './config.js';
 import { claudeApi, progressApi } from './api.js';
 import { applyGlossary } from './glossary.js';
 import { canReplay, mountReplay } from './handReplay.js';
@@ -66,6 +66,7 @@ let quizState = {
 };
 let simAnswered      = { easy:false, medium:false, hard:false };
 let infiniteAnswered = false;
+let infiniteDay      = null; // dia sorteado pelo servidor para a mão do Treino ∞
 let nextLesson     = null;
 // Cancela uma geração de mão em voo se o usuário disparar outra antes do
 // resultado chegar (ex: clica FOCADO depois GERAL). Sem isso, a resposta
@@ -86,6 +87,7 @@ const STEPS = [
   { id:'training',    label:'Treino ∞',   icon:'♾️' },
 ];
 const STEP_NEXT = {
+  'theory':     'feynman',
   'feynman':    'quiz-easy',
   'quiz-easy':  'quiz-medium',
   'quiz-medium':'quiz-hard',
@@ -209,48 +211,34 @@ async function checkIfCompleted() {
 }
 
 // ── Load lesson ───────────────────────────────────────────────
+// Teoria e exercícios saem juntos (são independentes). A teoria vem sempre
+// do cache global — a revisita relê o mesmo texto. Os exercícios são novos
+// a partir da 2ª visita deste navegador (forceNew).
+const EXERCISE_PANELS = ['quiz-easy', 'quiz-medium', 'quiz-hard', 'sim-easy', 'sim-medium', 'sim-hard'];
+const visitKey = () => `lesson_visits_${currentTopic.day}`;
+
+function setExercisePanels(html) {
+  EXERCISE_PANELS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+}
+
 async function loadLesson() {
-  const { day, title, description, category } = currentTopic;
-  const visitKey   = `lesson_visits_${day}`;
-  const visitCount = parseInt(localStorage.getItem(visitKey) || '0', 10);
-  const forceNew   = visitCount > 0;
-  const cacheKey   = `lesson_${LESSON_CACHE_VER}_${day}`;
+  const { day } = currentTopic;
+  const exercisesPromise = loadExercises();
 
-  // 1ª visita: tenta cache local (objeto completo com quiz+sims)
-  if (!forceNew) {
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-      try {
-        lessonData = sanitizeAiData(JSON.parse(cached));
-        localStorage.setItem(visitKey, visitCount + 1);
-        renderLesson();
-        return;
-      } catch {}
-    }
-  } else {
-    localStorage.removeItem(cacheKey);
-  }
-
-  // Fase 1: teoria rápida (~10s)
   try {
-    const { lesson } = await claudeApi.getLesson(day, title, description, category, forceNew);
-    lessonData = sanitizeAiData(lesson);
-    // A visita só conta quando a fase 2 também terminar (ver loadExercises):
-    // um reload após falha nos exercícios não deve virar forceNew e regenerar a teoria.
+    const { lesson } = await claudeApi.getLesson(day);
+    lessonData = { ...sanitizeAiData(lesson), ...(lessonData || {}) };
 
     document.getElementById('loading-state').classList.add('hidden');
     document.getElementById('lesson-content').classList.remove('hidden');
     renderTheory();
     document.getElementById('tip-text').innerHTML = applyGlossary(lessonData.tip || '');
-    // Placeholder nos painéis de exercício — bloqueados por Feynman de qualquer forma
-    ['quiz-easy', 'quiz-medium', 'quiz-hard', 'sim-easy', 'sim-medium', 'sim-hard'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = '<p class="text-gray-500 animate-pulse text-sm py-6 text-center">⏳ Gerando exercícios...</p>';
-    });
+    // Placeholder só se os exercícios ainda não chegaram
+    if (!lessonData.quiz) setExercisePanels('<p class="text-gray-500 animate-pulse text-sm py-6 text-center">⏳ Gerando exercícios...</p>');
     showStep(currentStep);
-
-    // Fase 2: exercícios em background
-    loadExercises(day, title, description, category, forceNew, cacheKey, visitKey, visitCount);
   } catch (err) {
     document.getElementById('loading-state').innerHTML = `
       <div class="text-center py-20">
@@ -264,14 +252,18 @@ async function loadLesson() {
         </button>
       </div>`;
   }
+  await exercisesPromise;
 }
 
-// ── Load exercises (fase 2, background) ──────────────────────
-async function loadExercises(day, title, description, category, forceNew, cacheKey, visitKey, visitCount) {
+// ── Load exercises (fase 2) ──────────────────────────────────
+async function loadExercises() {
+  const visitCount = parseInt(localStorage.getItem(visitKey()) || '0', 10);
   try {
-    const { exercises } = await claudeApi.getLessonExercises(day, title, description, category, forceNew);
-    lessonData = { ...lessonData, ...sanitizeAiData(exercises) };
-    localStorage.setItem(visitKey, visitCount + 1);
+    const { exercises } = await claudeApi.getLessonExercises(currentTopic.day, visitCount > 0);
+    lessonData = { ...(lessonData || {}), ...sanitizeAiData(exercises) };
+    // A visita só conta com os exercícios entregues: um reload após falha
+    // não deve virar forceNew.
+    localStorage.setItem(visitKey(), visitCount + 1);
 
     renderQuizCard('easy');
     renderQuizCard('medium');
@@ -281,15 +273,12 @@ async function loadExercises(day, title, description, category, forceNew, cacheK
     renderSimLevel('hard');
 
     // Se o usuário já avançou para um passo de exercício, re-popula o painel ativo
-    const exerciseSteps = new Set(['quiz-easy','quiz-medium','quiz-hard','sim-easy','sim-medium','sim-hard','training']);
+    const exerciseSteps = new Set([...EXERCISE_PANELS, 'training']);
     if (exerciseSteps.has(currentStep)) showStep(currentStep);
-
-    // Salva objeto completo (teoria + exercícios) no cache local
-    localStorage.setItem(cacheKey, JSON.stringify(lessonData));
   } catch (err) {
     console.error('Erro ao gerar exercícios:', err.message);
     ['easy', 'medium', 'hard'].forEach(stopReplay);
-    const errHtml = `
+    setExercisePanels(`
       <div class="text-center py-6">
         <p class="text-red-400 text-sm mb-3">⚠️ Erro ao gerar exercícios</p>
         <button onclick="window.loadExercisesRetry()"
@@ -297,40 +286,21 @@ async function loadExercises(day, title, description, category, forceNew, cacheK
                 style="background:#0e1c10; border:1px solid rgba(255,255,255,0.1); color:#9ca3af;">
           Tentar novamente
         </button>
-      </div>`;
-    ['quiz-easy', 'quiz-medium', 'quiz-hard', 'sim-easy', 'sim-medium', 'sim-hard'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = errHtml;
-    });
+      </div>`);
   }
 }
 
 window.loadExercisesRetry = function() {
   ['easy', 'medium', 'hard'].forEach(stopReplay);
-  const { day, title, description, category } = currentTopic;
-  const visitKey   = `lesson_visits_${day}`;
-  const visitCount = parseInt(localStorage.getItem(visitKey) || '0', 10);
-  const forceNew   = visitCount > 0;
-  const cacheKey   = `lesson_${LESSON_CACHE_VER}_${day}`;
-  ['quiz-easy', 'quiz-medium', 'quiz-hard', 'sim-easy', 'sim-medium', 'sim-hard'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = '<p class="text-gray-500 animate-pulse text-sm py-6 text-center">⏳ Gerando exercícios...</p>';
-  });
-  loadExercises(day, title, description, category, forceNew, cacheKey, visitKey, visitCount);
+  setExercisePanels('<p class="text-gray-500 animate-pulse text-sm py-6 text-center">⏳ Gerando exercícios...</p>');
+  loadExercises();
 };
 
-function renderLesson() {
-  document.getElementById('loading-state').classList.add('hidden');
-  document.getElementById('lesson-content').classList.remove('hidden');
-  renderTheory();
-  renderQuizCard('easy');
-  renderQuizCard('medium');
-  renderQuizCard('hard');
-  renderSimLevel('easy');
-  renderSimLevel('medium');
-  renderSimLevel('hard');
-  document.getElementById('tip-text').innerHTML = applyGlossary(lessonData.tip || '');
-  showStep(currentStep);
+// Registro de respostas: alimenta lessonStats, flashcards e o modo GERAL.
+// Falha de rede não pode travar a lição — só fica no console.
+function recordAttempt(payload) {
+  return progressApi.attempt({ day: currentTopic.day, ...payload })
+    .catch(err => console.warn('Falha ao registrar resposta:', err.message));
 }
 
 // ── POKER CARDS ───────────────────────────────────────────────
@@ -511,18 +481,18 @@ function simBodyHtml(sim, suffix, answerCall) {
       <div class="flex gap-1 mb-3 flex-wrap">
         <button onclick="setAnalysisTab('${suffix}','explanation')" id="ana-${suffix}-explanation" class="ana-tab active">📖 Explicação</button>
         <button onclick="setAnalysisTab('${suffix}','ev')"          id="ana-${suffix}-ev"          class="ana-tab">📊 EV</button>
-        <button onclick="setAnalysisTab('${suffix}','gto')"         id="ana-${suffix}-gto"         class="ana-tab">⚖️ GTO</button>
+        <button onclick="setAnalysisTab('${suffix}','gto')"         id="ana-${suffix}-gto"         class="ana-tab">⚖️ Solver</button>
       </div>
       <div class="rounded-xl p-4 text-sm" style="background:rgba(5,150,105,0.06); border:1px solid rgba(52,211,153,0.15);">
         <div id="ana-${suffix}-explanation-content" class="text-gray-300 leading-relaxed space-y-2">
           ${(analysis.explanation || '').split('\n').filter(Boolean).map(p => `<p>${applyGlossary(p)}</p>`).join('')}
         </div>
         <div id="ana-${suffix}-ev-content" class="hidden">
-          <p class="text-xs font-bold text-green-400 mb-2">VALOR ESPERADO (EV)</p>
+          <p class="text-xs font-bold text-green-400 mb-2">VALOR ESPERADO (EV) — contas e estimativas</p>
           <p class="text-gray-300 font-mono text-xs leading-relaxed">${analysis.ev || '—'}</p>
         </div>
         <div id="ana-${suffix}-gto-content" class="hidden">
-          <p class="text-xs font-bold text-blue-400 mb-2">FREQUÊNCIAS GTO</p>
+          <p class="text-xs font-bold text-blue-400 mb-2">COMO UM SOLVER JOGARIA (estimativa qualitativa)</p>
           <p class="text-gray-300 text-sm leading-relaxed">${applyGlossary(analysis.gto || '—')}</p>
         </div>
       </div>
@@ -576,17 +546,52 @@ function revealSimAnswer(sim, suffix, selected, correct) {
 function renderSimLevel(level) {
   const sim       = lessonData.handSimulations?.[level];
   const container = document.getElementById(`sim-${level}`);
-  if (!sim) { stopReplay(level); container.innerHTML = '<p class="text-gray-500 text-sm text-center py-4">Simulação não disponível.</p>'; return; }
+  if (!sim) {
+    // Sem esta simulação o aluno não avança (e a difícil é exigida para concluir):
+    // oferece gerar só ela de novo.
+    stopReplay(level);
+    container.innerHTML = `
+      <div class="text-center py-6">
+        <p class="text-gray-400 text-sm mb-3">Esta simulação não ficou pronta.</p>
+        <button onclick="regenerateSim('${level}', this)"
+                class="px-4 py-2 rounded-lg text-xs font-semibold"
+                style="background:#0e1c10; border:1px solid rgba(255,255,255,0.1); color:#9ca3af;">
+          🔄 Gerar esta simulação
+        </button>
+      </div>`;
+    return;
+  }
   container.innerHTML = simBodyHtml(sim, level, (oi) => `answerSim('${level}',${oi},${sim.correct})`);
   if (canReplay(sim)) startReplay(sim, level);
   else stopReplay(level);
 }
 
+window.regenerateSim = async function(level, btn) {
+  btn.disabled = true;
+  btn.textContent = '⏳ Gerando simulação...';
+  try {
+    const { sim } = await claudeApi.practiceHand(currentTopic.day, 'focado', undefined, level);
+    lessonData.handSimulations = { ...(lessonData.handSimulations || {}), [level]: sanitizeAiData(sim) };
+    simAnswered[level] = false;
+    renderSimLevel(level);
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = '🔄 Tentar de novo';
+    console.warn('Falha ao gerar simulação:', err.message);
+  }
+};
+
 window.answerSim = function(level, selected, correct) {
   if (simAnswered[level]) return;
   simAnswered[level] = true;
   const sim = lessonData.handSimulations?.[level] || {};
-  revealSimAnswer(sim, level, selected, correct);
+  const isCorrect = revealSimAnswer(sim, level, selected, correct);
+  const recorded = recordAttempt({ kind: 'sim', level, correct: isCorrect });
+  // Concluir só aparece depois da simulação difícil — e só depois de o servidor
+  // registrar a resposta, que é o que /progress/complete confere.
+  if (level === 'hard' && !alreadyDone) {
+    recorded.then(() => document.getElementById('btn-complete')?.classList.remove('hidden'));
+  }
 
   const nextStepId = STEP_NEXT[`sim-${level}`];
   if (nextStepId) {
@@ -722,8 +727,21 @@ function renderQuizCard(level) {
 
 window.answerQuizCard = function(level, qi, selected, correct) {
   if (quizState[level].answers[qi] !== undefined) return;
-  quizState[level].answers[qi] = { selected, isCorrect: selected === correct };
+  const isCorrect = selected === correct;
+  quizState[level].answers[qi] = { selected, isCorrect };
   renderQuizCard(level);
+
+  const q = lessonData.quiz?.[level]?.[qi];
+  if (q) {
+    recordAttempt({
+      kind: 'quiz', level, correct: isCorrect,
+      card: {
+        question:    q.question,
+        answer:      (q.options?.[q.correct] || '').replace(/^[A-F]\)\s*/, ''),
+        explanation: q.explanation || '',
+      },
+    });
+  }
 };
 
 window.nextQuizCard = function(level) {
@@ -753,20 +771,57 @@ function renderTheory() {
 }
 
 // ── FEYNMAN ───────────────────────────────────────────────────
-// Sem mínimos — o botão está sempre habilitado
-window.submitFeynman = function() {
+// A IA avalia as duas respostas. A etapa avança sempre: a nota é feedback,
+// não trava (e se a IA falhar, o aluno segue sem nota).
+const FEYNMAN_MIN = 40;
+
+window.submitFeynman = async function() {
+  const explanation = document.getElementById('feynman-1').value.trim();
+  const example     = document.getElementById('feynman-2').value.trim();
+  const errorEl     = document.getElementById('feynman-error');
+  const btn         = document.getElementById('feynman-btn');
+
+  if (explanation.length < FEYNMAN_MIN || example.length < FEYNMAN_MIN) {
+    errorEl.textContent = `Escreva pelo menos ${FEYNMAN_MIN} caracteres em cada resposta — explicar com suas palavras é o que fixa o conceito.`;
+    errorEl.classList.remove('hidden');
+    return;
+  }
+  errorEl.classList.add('hidden');
+  btn.disabled = true;
+  btn.textContent = '⏳ O coach está lendo sua explicação...';
+
+  let result = null;
+  try {
+    ({ result } = await claudeApi.feynman(currentTopic.day, explanation, example));
+    result = sanitizeAiData(result);
+  } catch (err) {
+    console.warn('Avaliação Feynman indisponível:', err.message);
+  }
+
   const section = document.getElementById('feynman-section');
+  const ok = result?.verdict === 'ok';
+  const color = !result ? '#9ca3af' : ok ? '#34d399' : '#fbbf24';
   section.innerHTML = `
-    <div class="flex items-center gap-3">
-      <span class="text-2xl">✅</span>
-      <div>
-        <p class="font-semibold text-green-400">Feynman concluído!</p>
-        <p class="text-xs text-gray-500">Sua compreensão foi registrada. Agora teste seus conhecimentos.</p>
+    <div class="flex items-start gap-3">
+      <span class="text-2xl">${!result ? '✅' : ok ? '✅' : '📝'}</span>
+      <div class="flex-1">
+        <p class="font-semibold" style="color:${color};">
+          ${!result ? 'Feynman registrado' : `Feynman: ${result.score}/10 — ${ok ? 'compreensão correta' : 'vale revisar'}`}
+        </p>
+        <p class="text-sm text-gray-300 mt-1 leading-relaxed">${result ? applyGlossary(result.feedback) : 'Não foi possível avaliar agora. Siga para o quiz.'}</p>
+        ${result?.misconception ? `<p class="text-xs mt-2" style="color:#fbbf24;">⚠️ Ponto de atenção: ${result.misconception}</p>` : ''}
+        <button onclick="advanceStep('feynman'); this.remove();"
+                class="w-full mt-4 py-3 rounded-xl text-sm font-bold transition-all hover:opacity-80"
+                style="background:rgba(147,197,253,0.15); border:1px solid rgba(147,197,253,0.3); color:#93c5fd;">
+          Continuar para o Quiz →
+        </button>
       </div>
     </div>`;
-  section.style.background = 'rgba(5,150,105,0.08)';
-  section.style.borderColor = 'rgba(52,211,153,0.2)';
-  window.advanceStep('feynman');
+  section.style.background = ok ? 'rgba(5,150,105,0.08)' : 'rgba(255,255,255,0.03)';
+  section.style.borderColor = ok ? 'rgba(52,211,153,0.2)' : 'rgba(251,191,36,0.2)';
+  // Libera o Quiz Fácil no stepper já agora; o botão leva até ele
+  completedSteps.add('feynman');
+  updateStepper();
 };
 
 // ── INFINITE TRAINING ─────────────────────────────────────────
@@ -787,28 +842,13 @@ window.startInfiniteHand = async function(mode) {
   exEl.innerHTML = '<p class="text-gray-500 animate-pulse text-sm py-6 text-center">⏳ Gerando uma nova mão difícil...</p>';
   infiniteAnswered = false;
 
-  let topicTitle = currentTopic.title;
-  let chosenTopic = currentTopic;
-  if (mode === 'geral') {
-    const completedStr = localStorage.getItem('completedDays');
-    const completedArr = completedStr ? JSON.parse(completedStr) : [];
-    if (completedArr.length) {
-      const randomDay = completedArr[Math.floor(Math.random() * completedArr.length)];
-      const randomTopic = CURRICULUM.find(t => t.day === randomDay);
-      if (randomTopic) { chosenTopic = randomTopic; topicTitle = randomTopic.title; }
-    } else {
-      chosenTopic = CURRICULUM[Math.floor(Math.random() * CURRICULUM.length)];
-      topicTitle = chosenTopic.title;
-    }
-  }
-
-  const handContext = chosenTopic.day === 91 ? 'cash' : 'tournament';
-
   try {
-    const { sim } = await claudeApi.practiceHand(topicTitle, handContext, controller.signal);
+    // No modo GERAL o servidor escolhe o dia (peso maior para onde você mais erra)
+    const { sim, day, topicTitle } = await claudeApi.practiceHand(currentTopic.day, mode, controller.signal);
     // Se outra chamada substituiu este controller, descarta a resposta tardia
     if (controller.signal.aborted) return;
-    renderInfiniteHand(sanitizeAiData(sim), topicTitle, mode);
+    infiniteDay = day;
+    renderInfiniteHand(sanitizeAiData(sim), sanitizeAiData(topicTitle || ''), mode);
   } catch (err) {
     // AbortError é cancelamento intencional — não mostrar erro
     if (err.name === 'AbortError' || controller.signal.aborted) return;
@@ -850,7 +890,11 @@ function renderInfiniteHand(sim, topicTitle, mode) {
 window.answerInfiniteHand = function(selected, correct) {
   if (infiniteAnswered) return;
   infiniteAnswered = true;
-  revealSimAnswer(window._infSim || {}, 'inf', selected, correct);
+  const isCorrect = revealSimAnswer(window._infSim || {}, 'inf', selected, correct);
+  if (infiniteDay) {
+    progressApi.attempt({ day: infiniteDay, kind: 'practice', correct: isCorrect })
+      .catch(err => console.warn('Falha ao registrar resposta:', err.message));
+  }
 };
 
 // ── COMPLETE LESSON ───────────────────────────────────────────
@@ -860,18 +904,17 @@ window.completeLesson = async function() {
   btn.disabled    = true;
   btn.textContent = 'Salvando...';
   try {
-    const result = await progressApi.complete(currentTopic.day, currentTopic.category, currentTopic.title);
+    const result = await progressApi.complete(currentTopic.day);
     alreadyDone = true;
     btn.classList.add('hidden');
     document.getElementById('already-done-badge').classList.remove('hidden');
-    localStorage.setItem('completedDays', JSON.stringify(
-      [...new Set([...(JSON.parse(localStorage.getItem('completedDays') || '[]')), currentTopic.day])]
-    ));
     showCelebration(result.xpGained, result.newStreak);
   } catch (err) {
     btn.disabled    = false;
     btn.textContent = `✅ Concluir Lição (+${XP_BY_CATEGORY[currentTopic.category]} XP)`;
-    if (err.message.includes('já foi concluída')) {
+    if (err.data?.stepsIncomplete) {
+      alert(err.message);
+    } else if (err.data?.completedAt || err.message.includes('já foi concluída')) {
       alreadyDone = true;
       btn.classList.add('hidden');
       document.getElementById('already-done-badge').classList.remove('hidden');

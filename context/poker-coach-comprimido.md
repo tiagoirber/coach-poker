@@ -1,77 +1,50 @@
 # Poker Coach 90d
-> Comprimido em: 2026-06-01 | Sessão: revisão crítica de engenharia (10 bugs/dívidas mapeados) + sistema de linguagem poker BR aguardando deploy
+> Comprimido em: 2026-11-28 | Sessão 5: auditoria completa + correção de tudo na branch `fix/auditoria-nov-2026` (commitada e no GitHub, PR a abrir, não deployada; teste no browser 31/31)
 
 ## Objetivo do projeto
-Plataforma web de coaching de poker com IA — currículo de 90 dias (teoria, Feynman, quizzes progressivos, simulação de mãos) gerado sob demanda pela API Claude. Projeto solo, deployado em `https://poker-coach-ia.web.app`.
+Plataforma web de coaching de poker com IA. Currículo de 91 dias (teoria, Feynman avaliado pela IA, quizzes, 3 simulações com replay animado, Treino ∞, flashcards) gerado sob demanda pela API Claude. Projeto solo em `https://poker-coach-ia.web.app`.
 
 ## Stack e configurações
-- **Frontend**: HTML puro + Tailwind CSS (CDN) + Firebase Client SDK (compat v9)
-- **Backend**: Node.js 22 + Express, Cloud Functions v2 (`us-central1`, 256MiB, timeout 60s)
-- **Banco**: Firestore (SDK direto, sem ORM)
-- **IA**: Haiku 4.5 (`claude-haiku-4-5-20251001`) p/ lições, Sonnet 4.6 p/ chat
-- **Hosting**: Firebase → `https://poker-coach-ia.web.app`
-- **Secrets**: Firebase Secret Manager (`CLAUDE_API_KEY`)
-- **Branch atual**: `feat/implementacao-maio-2026` (main em SHA `26db39a`)
+- **Frontend**: HTML puro + Tailwind Play CDN 3.4.17 + Firebase compat 9.23 (app/auth, com SRI) + DOMPurify 3.5.0 (SRI)
+- **Backend**: Node 22 + Express (ESM), Cloud Functions v2 `api` (`us-central1`, 256MiB, timeout 120s, `maxInstances: 3`); Hosting reescreve `/api/**` e corta em 60s
+- **Banco**: Firestore via Admin SDK. `users/{uid}` + subcoleções `completedLessons`, `lessonStats`, `flashcards`; `lessons/day_N` (cache global)
+- **IA**: `claude-haiku-5-5`, `effort: 'low'`, structured outputs (`output_config.format` json_schema) em todo JSON; simulações com `thinking: disabled`; timeout 55s
+- **Testes**: Vitest + supertest, 155 testes. Lint 0/0. CI roda lint + testes
 
-## Estrutura de arquivos relevante
+## Estrutura relevante
 ```
-.github/workflows/ci.yml      → CI: npm test em todo push/PR (Node 22)
 backend/
-  app.js                      → Express (helmet/CSP, CORS, rate limit global)
-  middleware/auth.js          → verifyToken + requireAdmin + requireActiveAccess (NÃO TOCAR)
-  routes/claude.js            → /lesson (fase 1), /lesson-exercises (fase 2), /chat, /practice-hand
-  routes/progress.js          → complete (transação), history, leaderboard, me
-  routes/users.js             → CRUD + roles + syncClaims + status/access + DELETE /lessons/cache
-  utils/pokerLanguage.js      → validate/normalize + prompts (NOVO, não deployado)
-  utils/poker-glossary.json   → glossário canônico 16 termos (NOVO)
-  utils/extractJson.js        → parse direto → fence → primeiro/último {}
-frontend/
-  js/config.js                → Firebase init + CURRICULUM (91 dias) + XP_BY_CATEGORY
-  js/api.js                   → userApi, progressApi, claudeApi
-  js/lesson.js                → lição completa (stepper, quiz, sim, Feynman, treino ∞)
-  js/dashboard.js             → currículo, XP, streak, leaderboard
-  js/admin.js                 → painel admin
-docs/poker-language-style-guide.md → guia de linguagem (NOVO)
-functions/index.js            → onRequest(app)
+  middleware/auth.js      → verifyIdToken(token, true), requireAdmin, requireActiveAccess
+  routes/claude.js        → lesson, lesson-exercises (4 chamadas paralelas), practice-hand ({day,level}|{mode:'geral'}), feynman, chat
+  routes/progress.js      → me (streak decai na leitura), complete ({day}; exige sim.hard), attempt, history, leaderboard
+  routes/users.js         → /me cria perfil (prazo 7 dias), admin revoga sessão ao bloquear/trocar role/prazo
+  routes/flashcards.js    → list, review (agenda no servidor), import (migração do localStorage)
+  utils/curriculum.js     → parseDay, getTopic, NO_REPLAY_DAYS {86,87}, CASH_DAY 91
+  utils/lessonSchema.js   → schemas + validadores; seatsToArray; normalizeAnalysis (valueReasoning → ev)
+  utils/lessonStats.js    → recordAttempt, summarizeStats, pickReviewDay
+  utils/replay.js         → validateReplay + checkBetting (legalidade) + recomputePots + decisionMath + optionsProblem
+  utils/pokerLanguage.js  → POKER_VOCAB_RULES (regra única) + normalize/validate
+frontend/js/curriculum.js → CURRICULUM + XP_BY_CATEGORY (dados puros, lidos pelo backend)
 ```
 
 ## Decisões tomadas
-- Cache 2 níveis: localStorage (por sessão/navegador) + Firestore `lessons/day_X` (global). 2ª visita do mesmo navegador sempre gera novo (`forceNew:true`, não lê nem grava cache).
-- Two-phase: fase 1 `max_tokens:1500` (~10s, teoria); fase 2 `max_tokens:6500` (~40s, exercícios). `set({merge:true})`.
-- Progressão linear bloqueada: Feynman → Quiz E/M/D → Sim E/M/D → Treino ∞.
-- `requireActiveAccess`: bloqueia expirados nas rotas de conteúdo; admins passam. Propagação via claims ~1h.
-- `syncClaims`: preserva role + accessExpiresAt juntos (setCustomUserClaims sobrescreve tudo).
-- Sistema de linguagem poker BR: `normalizePokerLanguage` (auto-replace seguro) + `validatePokerLanguage` (log) no pipeline das narrativas. Revisão por IA só com `STRICT_POKER_LANGUAGE=true`.
-- Conclusão idempotente via `db.runTransaction` (anti clique-duplo).
-- Sanitização de dados de IA via DOMPurify (ALLOWED_TAGS:[]) — `sanitizeAiData`.
+- Cliente manda só `day`; título/categoria/XP vêm do currículo no servidor.
+- Teoria sempre do cache global; exercícios novos (forceNew) a partir da 2ª visita do navegador.
+- Exercícios só vão ao cache com as 3 simulações válidas e com replay (exceto dias 86/87).
+- Aritmética de poker é do servidor: pote recalculado (com `table.ante`), stack do Hero e "Conta exata" prefixada em `analysis.ev`.
+- Replay rejeitado se ilegal (bet após check-check, check enfrentando aposta, call com valor errado, board errado); opções conferidas contra a decisão; 1 nova tentativa se houver tempo.
+- Sem conteúdo de fallback: sem saldo na Anthropic → 503.
+- Conta nova: 7 dias de acesso; admin estende.
+- Vocabulário: substantivos técnicos em inglês, verbos em português liberados; set ≠ trips.
 
-## Regras e restrições
-- NÃO TOCAR: `backend/middleware/auth.js`, `firestore.rules`, `firebase.json`, `.env*`, `firebase-service-account.json`
-- NÃO ALTERAR: campos Firestore (`lessons/day_X`, progresso), `CURRICULUM` em `config.js`, `CACHE_KEY_VER`/`LESSON_CACHE_VER` em `lesson.js`
-- Nunca push em main. Nunca commit automático. Não instalar deps sem perguntar.
-- Tarefas que tocam 3+ arquivos ou golden path: plan mode obrigatório.
+## Medições ao vivo (sessão 5)
+- Teoria 5-10s; fase 2 15-23s; Treino ∞ 12-23s. Última rodada: 6/6 simulações com replay legal.
+- Com raciocínio ligado as simulações passavam de 55s (por isso `noThinking`).
 
-## Estado atual
-- Produção: `https://poker-coach-ia.web.app` (main SHA `26db39a`) — SEM o sistema de linguagem poker BR ainda.
-- Painel admin funcional: bloqueio/desbloqueio, prazo de acesso, reset de senha.
-- CI configurado (aguardando push da branch para validar).
-- Sistema de linguagem poker BR: **código completo na branch, não deployado, testes não rodados** (npm indisponível no PC do trabalho).
-
-## Bugs conhecidos (da revisão de 2026-06-01)
-1. Streak reseta ao concluir 2+ lições/dia — `progress.js:108-113` (`lastLoginAt` sobrescrito).
-2. `practice-hand` não sanitiza o `sim` — `lesson.js:811-814` (innerHTML cru).
-3. Sanitização depende do CDN DOMPurify — `lesson.js:16-18` (fallback retorna cru).
-4. `max_tokens:6500` apertado na fase 2 → truncamento → 502 "formato inválido".
-5. `completedDays` localStorage dessincroniza — `lesson.js:796` (dashboard não escreve).
-6. `checkIfCompleted` lê histórico inteiro p/ 1 dia — `lesson.js:183`.
-7. Rate limiter global por IP sem `trust proxy` — `app.js:53` (bucket coletivo no Cloud Functions).
-8. Tailwind via CDN força `'unsafe-inline'` na CSP + FOUC.
-9. `goToStep` permite pular etapas com confirm — contradiz golden path #4.
-10. Duplicação: `renderSimLevel`≈`renderInfiniteHand`; system prompt repetido em 3 endpoints.
-
-## Pendências (em ordem de prioridade)
-1. **Deploy do sistema de linguagem poker BR** (em casa): `npm test` → `npm run lint` → `npx firebase deploy --only functions,hosting` → `DELETE /api/users/lessons/cache` (1x) → verificar narrativas limpas.
-2. Corrigir bugs conhecidos — priorizar #1 (streak), #2/#3 (sanitização), #7 (trust proxy).
-3. Push da branch p/ validar o CI no GitHub.
-4. Decidir regra do golden path #4 vs `goToStep` (bug #9).
-5. Melhorias futuras: build step de Tailwind (resolve #3/#8), Firestore emulator, perfil com foto Google, leaderboard com posição própria.
+## Pendências (em ordem)
+1. Revisar o diff, commitar, PR. Tirar o repo do OneDrive e rotacionar a chave da service account.
+2. Testar no browser os golden paths (login Google/email, lição completa, revisita, flashcards, admin, console sem CSP).
+3. Deploy; rodar `DELETE /api/users/lessons/cache` uma vez.
+4. Logs: `[replay] inválido`, `[ia] opções rejeitadas`, `[ia] nova tentativa`; `[proxy] req.ips` → ajustar `trust proxy`.
+5. CSP Report-Only → enforcing com console limpo.
+6. Futuro: `firebase-admin` 14 (7 moderadas restantes), build do Tailwind, emulator do Firestore.

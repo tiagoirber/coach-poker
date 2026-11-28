@@ -27,7 +27,7 @@ Plataforma web de coaching de poker com IA para um currículo estruturado de 90 
 - Frontend: HTML puro + Tailwind CSS (CDN) + Firebase Client SDK (compat v9)
 - Backend: Node.js 22 + Express, servido via Firebase Cloud Functions v2 (timeout 120s)
 - Banco: Firestore (sem ORM — SDK direto)
-- IA: Anthropic Claude — `claude-haiku-5-5` (`output_config.effort: 'low'`) para tudo: lições, chat e treino infinito. Um único `callClaude` em `backend/routes/claude.js`.
+- IA: Anthropic Claude — `claude-haiku-5-5` (`output_config.effort: 'low'`) para tudo: lições, chat, treino infinito e Feynman. Um único `callClaude` em `backend/routes/claude.js`, com structured outputs (`output_config.format` json_schema) em toda resposta JSON e raciocínio desligado nas simulações (`noThinking`).
 - Hosting: Firebase Hosting → `https://poker-coach-ia.web.app`
 - Secrets: Firebase Secret Manager (`CLAUDE_API_KEY`)
 
@@ -54,29 +54,41 @@ backend/
   app.js                  → Express app (montagem de rotas)
   server.js               → entry point local (dev)
   config/firebase.js      → Firebase Admin SDK
-  middleware/auth.js      → verificação de token Firebase (NÃO TOCAR)
+  middleware/auth.js      → verificação de token Firebase com checkRevoked (NÃO TOCAR)
   routes/
-    claude.js             → POST /api/claude/lesson e /api/claude/chat
-    progress.js           → complete, history, leaderboard
-    users.js              → CRUD de usuários e roles
+    claude.js             → /api/claude/lesson, /lesson-exercises, /chat, /practice-hand, /feynman
+    progress.js           → me, complete, attempt, history (?day=N), leaderboard
+    users.js              → perfil (/me cria na 1ª vez), CRUD admin, roles, bloqueio, prazo
+    flashcards.js         → revisão espaçada no Firestore (list, review, import)
+  utils/
+    curriculum.js         → parseDay/getTopic sobre frontend/js/curriculum.js (servidor é a fonte)
+    lessonSchema.js       → JSON Schemas da IA + validadores (correct no range etc.)
+    lessonStats.js        → acertos/erros por lição, pickReviewDay (modo GERAL)
+    replay.js             → validateReplay + applyReplay + recomputePots (pote recalculado, ante)
+    pokerLanguage.js      → POKER_VOCAB_RULES (regra única) + normalização/validação
+    extractJson.js        → parse robusto do JSON da IA
 frontend/
   index.html              → página de login/auth
   404.html                → redirect automático para /
   css/glass.css           → estilos customizados (glassmorphism)
+  css/replay.css          → visual da mesa animada (prefixo rp-)
   js/
-    config.js             → Firebase init + CURRICULUM (90 dias) + CATEGORY_COLORS
-    api.js                → wrapper fetch (userApi, progressApi, claudeApi)
+    curriculum.js         → CURRICULUM (91 dias) + XP_BY_CATEGORY — dados puros, lidos também pelo backend
+    config.js             → Firebase init + reexporta curriculum.js + CATEGORY_COLORS
+    api.js                → wrapper fetch (userApi, progressApi, claudeApi, flashcardApi)
     auth.js               → guard de autenticação
     lesson.js             → lógica completa da lição (quiz, sim, Feynman, stepper)
+    handReplay.js         → player do replay animado 6-max (canReplay, stateAt, mountReplay)
     dashboard.js          → currículo, progresso, XP, streak
-    flashcards.js         → revisão de flashcards
+    flashcards.js         → revisão de flashcards (dados no servidor; migra o baralho antigo do localStorage)
     glossary.js           → tooltips de termos de poker
     admin.js              → painel admin
   pages/                  → HTMLs das páginas internas
 functions/index.js        → entry point da Cloud Function
 firebase.json             → config hosting, functions, Firestore (NÃO TOCAR sem avisar)
 firestore.rules           → regras de segurança (NÃO TOCAR sem avisar)
-.github/workflows/ci.yml  → GitHub Actions CI: npm test em todo push/PR
+.github/workflows/ci.yml  → GitHub Actions CI: lint + npm test em todo push/PR
+.gitattributes            → normaliza fim de linha (LF) — evita diffs falsos de CRLF
 ```
 
 ## 4. Funcionalidades críticas (GOLDEN PATHS — não podem regredir)
@@ -84,10 +96,10 @@ firestore.rules           → regras de segurança (NÃO TOCAR sem avisar)
 | # | Funcionalidade | Como validar manualmente |
 |---|---------------|--------------------------|
 | 1 | **Login / autenticação Firebase** | Abrir `poker-coach-ia.web.app`, fazer login com Google → deve redirecionar para o dashboard. |
-| 2 | **Geração de lição pela IA** | Abrir qualquer lição → teoria, quiz e simulação aparecem em ≤ 15s, sem erro "formato inválido". |
-| 3 | **Cache de lições (2 níveis)** | 1ª visita: busca do Firestore ou gera via IA. 2ª visita: gera novo conteúdo (forceNew). Nenhuma visita exibe erro de rede. |
-| 4 | **Progressão vertical bloqueada** | Na lição: Quiz Fácil bloqueado até Feynman ser enviado; Quiz Médio bloqueado até Quiz Fácil respondido; e assim até Treinamento Infinito. |
-| 5 | **Marcar lição como concluída** | Clicar "Concluir Lição" → salva no Firestore, mostra celebração com XP, atualiza dashboard. |
+| 2 | **Geração de lição pela IA** | Abrir qualquer lição → teoria em ≤ 15s; quiz e simulações em ≤ 55s (corte do Hosting em 60s), sem erro "formato inválido". |
+| 3 | **Cache de lições** | Teoria: sempre do cache global `lessons/day_X` (revisita relê o mesmo texto). Exercícios: 1ª visita do navegador busca o cache ou gera; a partir da 2ª gera novos (forceNew). Nenhuma visita exibe erro de rede. |
+| 4 | **Progressão vertical bloqueada** | Feynman exige 40+ caracteres em cada resposta e mostra a avaliação da IA (avança mesmo se a IA falhar); Quiz Fácil bloqueado até Feynman; Quiz Médio até Quiz Fácil; e assim até Treinamento Infinito. |
+| 5 | **Marcar lição como concluída** | "Concluir Lição" só aparece depois da Simulação Difícil respondida (o servidor também exige, 409) → salva no Firestore com o resumo de acertos, mostra celebração com XP, atualiza dashboard. |
 | 6 | **Dashboard com currículo e progresso** | Acessar dashboard → 90 dias por semana, dias concluídos marcados, XP e streak corretos. |
 
 ## 5. Áreas intocáveis sem autorização
@@ -95,8 +107,8 @@ firestore.rules           → regras de segurança (NÃO TOCAR sem avisar)
 - **`backend/middleware/auth.js`** — qualquer bug aqui expõe a API sem autenticação.
 - **`firestore.rules`** — regras de segurança do banco.
 - **Campos dos documentos Firestore** — coleção `lessons/day_X` e coleção de progresso. Mudar chaves quebra cache e histórico existente.
-- **`CURRICULUM` em `frontend/js/config.js`** — alterar ordem ou IDs dos 90 dias quebra o progresso salvo.
-- **`CACHE_KEY_VER` em `frontend/js/lesson.js`** — bumpar só intencionalmente ao mudar o formato JSON da lição. Bumpar sem querer invalida o cache de todos.
+- **`CURRICULUM` em `frontend/js/curriculum.js`** — alterar ordem ou números dos dias quebra o progresso salvo. Título, categoria e XP do servidor saem daqui.
+- **`NO_REPLAY_DAYS` e `CASH_DAY` em `backend/utils/curriculum.js`** — dias 86/87 sem replay; dia 91 é cash.
 - **Arquivos `.env`, `.env.local`, `firebase-service-account.json`** — nunca ler em voz alta, nunca commitar, nunca logar conteúdo.
 
 ## 6. Convenções de código
@@ -172,35 +184,30 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 
 ## 12. Estado atual e próximos passos
 
-**Última sessão (16 nov 2026 — sessão 4): revisão geral + correção de todos os achados.** Código na branch `feat/implementacao-maio-2026`, **não commitado, não deployado**.
-- **Backend**: streak comparado por dia-calendário em `America/Sao_Paulo` (mesmo dia mantém, ontem +1, senão 1) — `progress.js`; `GET /progress/history?day=N` (1 leitura); `DELETE /users/lessons/cache` só atualiza docs existentes (antes abortava o batch inteiro); validação de `day` inteiro 1-91 + caps de `title`/`description`/`topicTitle`/`context` em `claude.js` (fechava envenenamento do cache global); `callClaude` migrado para `claude-haiku-5-5` com `effort: 'low'`, lê blocos por tipo, trata `stop_reason` `max_tokens`/`refusal`, 1 retry em 429/529, timeout 110s (função 120s); `max_tokens` fase 1 2500 / fase 2 12000 / practice 4500 / chat 1200; erros da IA nunca repassam texto da Anthropic (`sendClaudeError`); system prompt unificado (`buildSystemPrompt`); `app.set('trust proxy', true)` + CSP local liberando `cdnjs` e `onclick` (`scriptSrcAttr`); `firebase.json` → `functions.ignore` exclui `.env*`, `firebase-service-account.json`, `context/`, `docs/`; índice composto não usado removido de `firestore.indexes.json`.
-- **Glossário**: `rio`, `virada`, `chamou`, `chamaram`, `verificar` deixam de ser auto-substituídos (só sinalizados no log — falsos positivos tipo "Rio de Janeiro", "verificar as pot odds"); normalização preserva maiúscula inicial.
-- **Frontend**: `goToStep` não pula mais etapas (golden path #4 estrito); `practice-hand` passa por `sanitizeAiData`; fallback sem DOMPurify escapa HTML; `lesson_visits_X` só incrementa após a fase 2 terminar; dashboard escreve `completedDays`; picker de prazo do admin em data local (não drifta +1 dia); `renderSimLevel`/`renderInfiniteHand` compartilham `simBodyHtml` + `revealSimAnswer`; removidos `renderStreets`, `getToken`, `fbDb`, `window._currentUser`, modal morto do dashboard, `setAnalysisTabInf`.
-- **Testes**: 68 (streak, transação/409, `history?day`, cache clear, validações, robustez do `callClaude`). Lint: 0 erros, 0 warnings.
+**Última sessão (27–28 nov 2026 — sessão 5): auditoria completa + correção de tudo.** Branch `fix/auditoria-nov-2026` (a partir de `docs/fim-2026-11-17`), **commitada e no GitHub (PR para `main` a abrir), não deployada**. 157 testes, lint 0/0. Plano: `~/.claude/plans/linear-mapping-pnueli-of-734d1f93-2af4-4a6a-8641-1784b4369d86.md`.
+- **Ambiente**: `.gitattributes` (fim dos 51 arquivos "modificados" por CRLF); `node_modules` reinstalado no Mac (antes era do Windows e os testes não rodavam); `npm audit fix` sem major: produção de 21 vulnerabilidades (2 críticas) para 7 moderadas (`uuid` via `firebase-admin` 12 — só some no major 14); apagados `.github/workflows/index.html`, `deploy.yml`, `worker.js`, `test-api.mjs`; CI roda lint.
+- **Segurança**: `verifyIdToken(token, true)` (bloqueio, troca de role e de prazo revogam a sessão na hora via `revokeRefreshTokens`); migração de claims não apaga mais `accessExpiresAt`; conta nova nasce com prazo de 7 dias; `maxInstances: 3`; `/complete` só aceita `day` inteiro (antes `day: 1.5` dava XP infinito) e tira categoria/título/XP do currículo; remoção de usuário com `recursiveDelete`; guardas de tipo no chat; CSP em `firebase.json` como **Report-Only**; SRI no Firebase e no DOMPurify 3.5.0; Tailwind fixado em 3.4.17 (sem SRI: o CDN não manda CORS); Firestore compat removido das páginas.
+- **Servidor como fonte**: cliente manda só `{day}` para lesson, lesson-exercises, practice-hand e complete; `frontend/js/curriculum.js` compartilhado.
+- **IA**: structured outputs em todo JSON; validadores (`correct` no range, 2-6 opções); fase 2 = 4 chamadas paralelas (quiz + 3 simulações com prompt único `buildSimPrompt`); `getFallbackLesson` removido (sem saldo → 503); timeout 55s (corte do Hosting em 60s).
+- **Replay**: legalidade da rodada de apostas (`checkBetting`: nada de bet depois de check-check, check enfrentando aposta, call com valor errado, board com cartas erradas); call do blind em incremento normalizado; pote recalculado + big blind ante (`table.ante`); stack do Hero e "Conta exata" (pote, quanto pagar, equity necessária) calculados no servidor e prefixados em `analysis.ev`; opções conferidas contra a decisão (`optionsProblem`); assentos como objeto de 6 posições no schema; até 30 passos; 1 nova tentativa por simulação se der tempo; dias 86/87 sem replay.
+- **Vocabulário**: `POKER_VOCAB_RULES` única (verbos em português liberados; set ≠ trips, sem auto-troca); "reta final" não vira straight; tooltips sem diferenciar maiúscula e definições corrigidas.
+- **Produto**: Feynman avaliado pela IA (`/claude/feynman`, 40+ caracteres); acertos/erros em `users/{uid}/lessonStats/day_N` (`/progress/attempt`); Concluir só depois da simulação difícil (servidor exige, 409 `stepsIncomplete`); `results` gravado em `completedLessons`; modo GERAL sorteado no servidor com peso para erros; flashcards no Firestore (`/api/flashcards`) com migração do baralho local; "revisar novamente" não zera mais a agenda; teoria fixa na revisita; streak mostra 0 se quebrou; simulação que falhar pode ser gerada de novo sozinha.
 
-**Bugs conhecidos:** nenhum aberto da lista de junho (todos corrigidos nesta sessão). A CSP de produção continua inexistente (Hosting não envia; só um build step do Tailwind resolveria) — decisão futura, não bug.
-
-**Sessão maio 2026 — sessão 2:**
-- **CI GitHub Actions**: criado `.github/workflows/ci.yml` — roda `npm test` (Vitest) em todo push e PR, Node 22, `npm ci`.
-
-**Sessão anterior (maio 2026 — sessão 1):**
-- **Painel admin completo**: bloqueio/desbloqueio de usuário (imediato via Firebase Auth), prazo de acesso com date picker (`accessExpiresAt`), reset de senha por email (`sendPasswordResetEmail`), link Firebase Console, badges Ativo/Bloqueado e data de expiração na tabela.
-- **Middleware `requireActiveAccess`**: bloqueia usuários expirados nas rotas de conteúdo (lições, chat, `/progress/complete`, `/progress/history`). Admins sempre passam.
-- **`syncClaims`** em `users.js`: preserva `role` + `accessExpiresAt` nos custom claims ao mudar qualquer um dos dois.
-- **Fix vocabulário**: naipe ♥ = Copas (nunca "corações"); proibidos termos híbridos como "3-bet-happy" nos prompts de geração de lições.
-- Merge PR #2 em `main` (SHA `26db39a`). Deploy realizado em `https://poker-coach-ia.web.app`.
+**Medido ao vivo (Haiku 5.5, rotas reais, Firestore simulado)**: teoria ~5-10s; fase 2 15-23s; Treino ∞ 12-23s. Última rodada: 6/6 simulações com replay legal (dias 1 e 26), uma opção ilegal corrigida pela nova tentativa. Com raciocínio ligado as simulações passavam de 55s — por isso `noThinking` nelas.
 
 **Próximos passos (em ordem):**
-1. **Revisar o diff e commitar** (inclui `.github/workflows/ci.yml`, ainda untracked) → push da branch para validar o CI.
-2. **Deploy**: `npx firebase deploy --only functions,hosting,firestore` (leva o timeout 120s, o `functions.ignore` novo e a remoção do índice — o CLI pergunta antes de apagar o índice).
-3. Pós-deploy: `DELETE /api/users/lessons/cache` uma vez; abrir 2-3 lições e conferir (a) fase 2 ≤ ~45s com Haiku 5.5 — se passar disso, subir `effort` não ajuda, reduzir `max_tokens` da fase 2 ou dividir o prompt; (b) narrativas sem "fracasso/grande cego"; (c) `[pokerLanguage]` no log para ver se `rio`/`virada`/`verificar` aparecem com frequência (se sim, voltar a auto-substituir só esses).
-4. **Não verificado nesta sessão**: se o rewrite do Firebase Hosting respeita respostas >60s da função; se bundles anteriores da função continham `.env`/service account (agora ignorados — considerar rotacionar a chave da service account por precaução).
-- Domínio customizado (configuração manual no Firebase Console, não é código).
-- Melhorias futuras: build step do Tailwind (CSP real em produção, sem FOUC), Firestore emulator para testes de integração, foto do Google no perfil, leaderboard com posição própria além do top 10.
+1. **Você**: abrir o PR (`gh` não está instalado no Mac); tirar o repositório do OneDrive (`.env` e `firebase-service-account.json` sincronizam) e rotacionar a chave da service account.
+2. **Teste no browser feito** (Chrome headless + CDP, usuário de teste temporário, login por custom token): 31/31 — perfil com prazo de 7 dias, lição completa, revisita, flashcards, bloqueio → 401. Achou e corrigiu: teoria sem caminho para o Feynman (bug em produção desde o PR #3), dashboard com 404 se o perfil não existisse, call com valor errado descartando a mão. Login Google e cadastro por email testados à mão no local (o popup falhava no dev local pelo COOP `same-origin` do helmet; agora `same-origin-allow-popups`).
+3. Deploy (`functions,hosting`); depois rodar `DELETE /api/users/lessons/cache` uma vez para regenerar os exercícios com os prompts novos.
+4. Nos logs de produção: `[replay] inválido`, `[ia] opções rejeitadas`, `[ia] nova tentativa`, tempo da fase 2; com `CLAUDE_DEBUG=true`, ler `[proxy] req.ips` e trocar `trust proxy` de `true` pelo número de saltos.
+5. Com o console limpo, trocar `Content-Security-Policy-Report-Only` por `Content-Security-Policy` em `firebase.json`.
+6. Limpeza: apagar branches já mescladas (`feat/hand-replay`, `fix/revisao-nov-2026`, `feat/implementacao-maio-2026`).
+- Melhorias futuras: `firebase-admin` 14 (zera as 7 moderadas), build step do Tailwind (CSP sem `unsafe-inline`, sem FOUC), Firestore emulator para testes de integração, conferir a qualidade de poker dos textos de análise em escala.
 
 **Decisões importantes:**
-- Cache em dois níveis: localStorage (`lesson_v8_X`) + Firestore `lessons/day_X` (global). Na lição, 1ª visita busca Firestore ou gera via IA; 2ª visita do mesmo navegador sempre gera conteúdo novo (`forceNew: true`). O cache localStorage é **escrito** pela lição mas só **lido** por `flashcards.js` (deck de revisão) — na lição ele nunca é alcançado.
-- Two-phase: fase 1 usa `max_tokens:2500` (~10s), fase 2 usa `max_tokens:12000` (~40s, Haiku 5.5). `callClaude` lança erro se `stop_reason === 'max_tokens'` em respostas JSON. Firestore usa `set({...},{merge:true})` — docs antigos continuam compatíveis sem invalidar cache.
-- Replay animado das simulações (spec `docs/superpowers/specs/2026-11-17-hand-replay-design.md`): cada simulação traz `table.seats` (6-max) + `replay[]` (lance a lance com `narration`), validados em `backend/utils/replay.js`. Replay inválido → simulação sai sem animação e a fase 2 NÃO é cacheada. Cache de exercícios só vale se `handSimulations.easy.replay` existir. Frontend: `frontend/js/handReplay.js` + `frontend/css/replay.css`; sem replay, mesa estática antiga. O player só toca quando aparece na tela e as opções ficam ocultas até a decisão.
-- Progressão é linear e bloqueada — não é possível pular etapas. Feynman é sempre o primeiro passo desbloqueado após a teoria.
-- Extração de JSON robusta no backend: tenta parse direto → markdown fence → primeiro/último `{ }`.
+- O servidor é a fonte da verdade do currículo: o cliente manda só o número do dia.
+- Cache: `lessons/day_X` global. Teoria sempre do cache. Exercícios: 1ª visita do navegador usa o cache; depois `forceNew` (gera e não grava). Exercícios só são cacheados com as 3 simulações válidas e com replay (exceto dias 86/87).
+- Toda saída JSON da IA passa por structured outputs + validador. Item inválido não vai para a tela nem para o cache.
+- A aritmética de poker (pote, valor a pagar, equity necessária, stack) é do servidor, nunca da IA.
+- Firestore usa `set({...},{merge:true})` — docs antigos continuam compatíveis. `completedLessons` ganhou `results`; `lessonStats` e `flashcards` são subcoleções novas (cliente não lê direto; `firestore.rules` inalterado).
+- Progressão linear e bloqueada; Feynman avança mesmo se a avaliação da IA falhar.

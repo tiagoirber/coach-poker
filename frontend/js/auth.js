@@ -11,10 +11,24 @@
 //   Authorization: Bearer <id_token>
 // =============================================================
 
-import { fbAuth, API_URL } from './config.js';
+import { fbAuth } from './config.js';
+import { userApi } from './api.js';
 
-// Flag: impede o redirect automático enquanto o cadastro Google está em andamento
-let _googleRegistering = false;
+// Impede o redirect automático enquanto o perfil está sendo criado
+// (/users/me cria na 1ª chamada). Sem isso o dashboard abriria antes do
+// perfil existir e /progress/me responderia 404.
+let _registering = false;
+
+// Garante o perfil no Firestore e vai para o dashboard.
+async function ensureProfileAndGo() {
+  try {
+    await userApi.getMe();
+  } catch (err) {
+    // Não bloqueia o login: o dashboard chama /users/me de novo
+    console.warn('Aviso ao criar perfil:', err.message);
+  }
+  window.location.href = '/pages/dashboard.html';
+}
 
 // ── Observador de estado de autenticação ─────────────────────
 fbAuth.onAuthStateChanged(async (user) => {
@@ -29,7 +43,7 @@ fbAuth.onAuthStateChanged(async (user) => {
   if (user) {
     // Só redireciona se NÃO estiver no meio do registro Google
     // (evita race condition onde o redirect acontece antes do perfil ser criado)
-    if (isAuthPage && !_googleRegistering) {
+    if (isAuthPage && !_registering) {
       window.location.href = '/pages/dashboard.html';
     }
   } else {
@@ -124,26 +138,16 @@ window.handleRegister = async function(event) {
   }
 
   setLoading('btn-register', true);
+  _registering = true;
 
   try {
-    // Passo 1: cria a conta no Firebase Auth
+    // 1) conta no Firebase Auth; 2) nome no perfil do Auth (o backend lê
+    // displayName ao criar o perfil); 3) /users/me cria o perfil e redireciona.
     const { user } = await fbAuth.createUserWithEmailAndPassword(email, password);
-
-    // Passo 2: pega o token e cria o perfil no backend (Firestore via API)
-    const token = await user.getIdToken();
-    const res   = await fetch(`${API_URL}/users/register`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body:    JSON.stringify({ name }),
-    });
-
-    if (!res.ok) {
-      const data = await res.json();
-      throw new Error(data.error || 'Erro ao criar perfil.');
-    }
-
-    // onAuthStateChanged detecta e redireciona automaticamente
+    await user.updateProfile({ displayName: name });
+    await ensureProfileAndGo();
   } catch (err) {
+    _registering = false;
     const messages = {
       'auth/email-already-in-use': 'Este e-mail já está cadastrado.',
       'auth/weak-password':        'Senha muito fraca. Use ao menos 6 caracteres.',
@@ -171,35 +175,16 @@ window.handleResetPassword = async function() {
 
 // ── handleGoogleLogin ─────────────────────────────────────────
 window.handleGoogleLogin = async function() {
-  // Bloqueia o redirect automático do onAuthStateChanged enquanto criamos o perfil
-  _googleRegistering = true;
+  _registering = true;
   const provider = new firebase.auth.GoogleAuthProvider();
   try {
-    const { user } = await fbAuth.signInWithPopup(provider);
-
-    // Usa displayName do Google; cai para a parte antes do @ no email como fallback
-    const name = user.displayName || user.email?.split('@')[0] || 'Usuário';
-
-    // Aguarda o perfil ser criado no Firestore ANTES de redirecionar
-    const token = await user.getIdToken();
-    await fetch(`${API_URL}/users/register`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body:    JSON.stringify({ name }),
-    });
-    // 409 = perfil já existe, tudo certo. Outros erros são ignorados (fallback no backend).
+    // O displayName do Google vira o nome do perfil no /users/me
+    await fbAuth.signInWithPopup(provider);
+    await ensureProfileAndGo();
   } catch (err) {
-    if (err.code === 'auth/popup-closed-by-user') {
-      _googleRegistering = false;
-      return;
-    }
-    // Não bloqueia o login por falha no registro — o backend tem fallback
-    console.warn('Aviso no registro Google:', err.message);
-  } finally {
-    _googleRegistering = false;
-    // Redireciona manualmente após garantir que o perfil foi criado
-    if (fbAuth.currentUser) {
-      window.location.href = '/pages/dashboard.html';
+    _registering = false;
+    if (err.code !== 'auth/popup-closed-by-user') {
+      console.warn('Aviso no login Google:', err.message);
     }
   }
 };

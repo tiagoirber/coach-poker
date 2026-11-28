@@ -22,8 +22,11 @@ export function buildFactReviewPrompt(what, content) {
 
 Para cada erro factual ou matemático, devolva uma correção:
 - "problem": o erro, em uma frase.
+- "realError": true SOMENTE se você tem certeza de que o texto está factual ou matematicamente errado. Se ao descrever você concluiu que está certo, não inclua o item.
 - "find": o trecho EXATO do texto errado, copiado caractere por caractere (o menor trecho que contém o erro, com pelo menos 4 caracteres).
 - "replace": o mesmo trecho corrigido, no mesmo estilo e idioma.
+
+Só no quiz: se a opção marcada em "correct" (índice a partir de 0) NÃO é a resposta certa segundo a conta e a explicação da própria pergunta, devolva em "correctFixes" {problem, level, question (índice da pergunta dentro do nível), correct (índice certo)}. Na teoria, "correctFixes" é sempre [].
 
 Se houver uma frase sem sentido numa conta, corrija o trecho. Se o texto está correto, devolva "fixes": [] — nunca inclua um item dizendo que não há erro.
 Não corrija estilo, vocabulário nem opinião de estratégia — só fatos e contas.
@@ -46,7 +49,8 @@ export function applyFixes(content, fixes) {
   const missedFinds = [];
 
   for (const fix of fixes) {
-    if (NO_ERROR.test(fix.find) || NO_ERROR.test(fix.problem)) continue;
+    // Sem erro real, sem trecho ou dizendo que não há erro: não é correção (nem falha)
+    if (fix.realError === false || !String(fix.find ?? '').trim() || NO_ERROR.test(fix.find) || NO_ERROR.test(fix.problem)) continue;
     if (typeof fix.find !== 'string' || fix.find.length < 4 || fix.find === fix.replace) { missed++; missedFinds.push(String(fix.find)); continue; }
     const pattern = new RegExp(escapeRegex(fix.find.trim()).replace(/\s+/g, '\\s+'), 'g');
     let hit = false;
@@ -65,4 +69,20 @@ export function applyFixes(content, fixes) {
     if (hit) applied++; else { missed++; missedFinds.push(fix.find); }
   }
   return { content: out, applied, missed, missedFinds };
+}
+
+// Quiz: corrige o índice da resposta certa quando a revisora aponta que "correct"
+// não bate com a conta/explicação. Só aceita índices que existem.
+export function applyCorrectFixes(quiz, correctFixes = []) {
+  let out = quiz;
+  let applied = 0;
+  let missed = 0;
+  for (const f of correctFixes) {
+    const q = out?.[f.level]?.[f.question];
+    if (!q || !Number.isInteger(f.correct) || f.correct < 0 || f.correct >= (q.options?.length ?? 0)) { missed++; continue; }
+    if (f.correct === q.correct) continue;
+    out = { ...out, [f.level]: out[f.level].map((x, i) => (i === f.question ? { ...x, correct: f.correct } : x)) };
+    applied++;
+  }
+  return { content: out, applied, missed };
 }

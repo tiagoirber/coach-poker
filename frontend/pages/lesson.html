@@ -139,6 +139,29 @@
       to   { opacity:1; transform:translateX(0); }
     }
 
+    /* Retorno por acerto/erro: só em resposta à ação do aluno (zerado em prefers-reduced-motion) */
+    @keyframes fxPulse { 0% { transform:scale(1); box-shadow:0 0 0 0 rgba(52,211,153,.55); } 40% { transform:scale(1.04); box-shadow:0 0 0 10px rgba(52,211,153,0); } 100% { transform:scale(1); box-shadow:0 0 0 0 rgba(52,211,153,0); } }
+    @keyframes fxShake { 0%, 100% { transform:translateX(0); } 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
+    @keyframes stepPop { 0% { transform:scale(.7); } 60% { transform:scale(1.18); } 100% { transform:scale(1); } }
+    .fx-correct { animation:fxPulse .5s ease-out; }
+    .fx-wrong { animation:fxShake .3s ease-in-out; }
+    .step-pop { animation:stepPop .4s ease-out; }
+    .kbd-hint { font-size:var(--fs-xs); color:var(--ink-3); margin:2px 0 10px; }
+    @media (hover:none) { .kbd-hint { display:none; } }
+
+    /* Teoria em blocos: ideia central, parágrafos curtos, exemplo em cartão */
+    .th-lead { font-size:19px; line-height:1.55; font-weight:500; color:var(--ink); max-width:62ch; }
+    .th-p { font-size:16px; line-height:1.7; color:#d1d5db; max-width:65ch; }
+    .th-example { max-width:65ch; padding:12px 16px; border-left:3px solid var(--gold); border-radius:0 12px 12px 0; background:rgba(200,160,69,.08); }
+    .th-example p { font-size:16px; line-height:1.65; color:var(--ink); }
+    .th-example .th-ex-label { font-size:var(--fs-sm); font-weight:700; color:var(--gold-soft); margin-bottom:2px; }
+    .th-point { display:flex; gap:8px; align-items:flex-start; padding:10px 12px; border-radius:10px; font-size:var(--fs-sm); line-height:1.5; color:#d1d5db;
+      background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); }
+    .th-point > span:first-child { color:var(--gold); flex-shrink:0; }
+    /* O botão acompanha a rolagem: o aluno não precisa rolar até o fim para avançar */
+    .th-next { position:sticky; bottom:76px; z-index:20; margin-top:20px; padding-top:12px;
+      background:linear-gradient(to top, #0d1f0f 70%, transparent); }
+
     /* Stepper fixo logo abaixo da navbar (h-14 = 56px) */
     #progress-stepper {
       position:sticky;
@@ -190,6 +213,8 @@
         <span id="lesson-category-badge" class="text-xs font-bold px-3 py-1 rounded-full"></span>
         <span id="already-done-badge" class="hidden text-xs font-bold px-3 py-1 rounded-full"
               style="background:rgba(5,150,105,0.15); color:#34d399;">✅ Concluída</span>
+        <span id="streak-pill" class="hidden text-xs font-bold px-3 py-1 rounded-full" role="status"
+              style="background:rgba(251,146,60,0.15); color:#fdba74;"></span>
       </div>
       <h1 id="lesson-title" class="text-3xl font-bold mb-2">Carregando...</h1>
       <p id="lesson-description" class="text-gray-400"></p>
@@ -207,22 +232,25 @@
 
       <!-- ── Stepper de progressão ── -->
       <div id="progress-stepper" class="overflow-x-auto pb-1" style="scrollbar-width:none;-ms-overflow-style:none;"></div>
+      <p class="kbd-hint">Teclado: 1 a 6 escolhem a opção · Enter avança</p>
 
       <!-- ── 1. TEORIA ── -->
       <section id="step-theory" class="step-panel active rounded-xl p-6 rise gp" style="border:1px solid rgba(255,255,255,0.06);">
         <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
           <span class="text-xl">📖</span> Teoria
         </h2>
-        <div id="theory-text" class="text-gray-300 leading-relaxed space-y-3 text-sm"></div>
+        <div id="theory-text" class="space-y-4"></div>
         <div class="mt-5 pt-5 border-t border-white/5">
           <p class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:#c8a045;">⚡ Pontos-chave</p>
-          <ul id="key-points" class="space-y-2"></ul>
+          <ul id="key-points" class="grid gap-2 sm:grid-cols-2"></ul>
         </div>
-        <button onclick="advanceStep('theory')"
-                class="w-full mt-5 py-3 rounded-xl text-sm font-bold transition-all hover:opacity-80"
-                style="background:rgba(147,197,253,0.15); border:1px solid rgba(147,197,253,0.3); color:#93c5fd;">
-          Entendi — explicar com minhas palavras →
-        </button>
+        <div class="th-next">
+          <button onclick="advanceStep('theory')"
+                  class="w-full py-3 rounded-xl text-sm font-bold transition-all hover:opacity-80"
+                  style="min-height:var(--tap); background:#17304a; border:1px solid rgba(147,197,253,0.45); color:var(--blue);">
+            Entendi — explicar com minhas palavras →
+          </button>
+        </div>
       </section>
 
       <!-- ── 2. FEYNMAN ── -->

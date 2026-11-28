@@ -296,7 +296,7 @@ describe('revisão de fatos de poker', () => {
 
   it('teoria: aplica a correção e grava a versão corrigida no cache', async () => {
     const fetchMock = stubClaude(() => wrongTheory, 200, () => ({
-      fixes: [{ problem: 'flush draw tem 9 outs', find: '8 outs (9 menos 1 pela ilusão)', replace: '9 outs' }],
+      fixes: [{ problem: 'flush draw tem 9 outs', realError: true, find: '8 outs (9 menos 1 pela ilusão)', replace: '9 outs' }],
     }));
     const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
     expect(res.status).toBe(200);
@@ -323,22 +323,32 @@ describe('revisão de fatos de poker', () => {
   });
 
   it('correção que não acha o trecho → entrega, mas NÃO grava no cache', async () => {
-    stubClaude(() => theory, 200, () => ({ fixes: [{ problem: 'x', find: 'trecho que não existe', replace: 'y' }] }));
+    stubClaude(() => theory, 200, () => ({ fixes: [{ problem: 'x', realError: true, find: 'trecho que não existe', replace: 'y' }] }));
     const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
     expect(res.status).toBe(200);
     expect(dbMocks.set).not.toHaveBeenCalled();
   });
 
   it('correção que deixa a teoria inválida é descartada', async () => {
-    stubClaude(() => theory, 200, () => ({ fixes: [{ problem: 'x', find: 'Texto da teoria.', replace: '    ' }] }));
+    stubClaude(() => theory, 200, () => ({ fixes: [{ problem: 'x', realError: true, find: 'Texto da teoria.', replace: '    ' }] }));
     const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
     expect(res.body.lesson.theory).toBe('Texto da teoria.');
     expect(dbMocks.set).not.toHaveBeenCalled();
   });
 
+  it('quiz: corrige o índice da resposta certa quando a revisora aponta o erro', async () => {
+    stubClaude(exercisesRouter({ easy: makeValidSim(), medium: makeValidSim(), hard: makeValidSim() }), 200, () => ({
+      fixes: [], correctFixes: [{ problem: 'a conta dá a opção B', level: 'easy', question: 0, correct: 1 }],
+    }));
+    const res = await request(app).post('/api/claude/lesson-exercises').send({ day: 3 });
+    expect(res.body.exercises.quiz.easy[0].correct).toBe(1);
+    expect(res.body.exercises.quiz.medium[0].correct).toBe(0);
+    expect(dbMocks.set).toHaveBeenCalledTimes(1);
+  });
+
   it('quiz: aplica a correção nas perguntas', async () => {
     stubClaude(exercisesRouter({ easy: makeValidSim(), medium: makeValidSim(), hard: makeValidSim() }), 200, () => ({
-      fixes: [{ problem: 'texto errado', find: 'Pergunta de teste', replace: 'Pergunta corrigida' }],
+      fixes: [{ problem: 'texto errado', realError: true, find: 'Pergunta de teste', replace: 'Pergunta corrigida' }],
     }));
     // a pergunta padrão dos testes é 'q': ajusta o payload para conter o trecho
     quizPayload.quiz.easy = [{ ...question, question: 'Pergunta de teste' }];

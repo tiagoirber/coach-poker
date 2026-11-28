@@ -31,7 +31,7 @@ import {
   THEORY_SCHEMA, QUIZ_SCHEMA, FEYNMAN_SCHEMA, FACT_REVIEW_SCHEMA, simSchema,
   validateTheory, validateQuiz, validateSim, validateFeynman, validateFactReview, seatsToArray, normalizeAnalysis,
 } from '../utils/lessonSchema.js';
-import { POKER_FACTS_RULES, FACT_REVIEW_SYSTEM, buildFactReviewPrompt, applyFixes } from '../utils/pokerFacts.js';
+import { POKER_FACTS_RULES, FACT_REVIEW_SYSTEM, buildFactReviewPrompt, applyFixes, applyCorrectFixes } from '../utils/pokerFacts.js';
 import {
   CURRICULUM, CASH_DAY, NO_REPLAY_DAYS, parseDay, getTopic, isReviewDay, weekTopics,
 } from '../utils/curriculum.js';
@@ -322,7 +322,7 @@ function buildTheoryPrompt(topic, isCash) {
 ${topicBlock(topic)}
 ${ctx}
 
-- "theory": 3-4 parágrafos detalhados (separados por \\n), com um exemplo numérico quando o tema permitir.
+- "theory": 4 a 6 parágrafos CURTOS (no máximo 3 frases cada), separados por \\n. O 1º parágrafo é a ideia central em UMA frase. Quando o tema permitir, o exemplo numérico vai em um parágrafo próprio que começa exatamente com "Exemplo:".
 - "keyPoints": 4 pontos-chave curtos.
 - "tip": 1-2 frases para aplicar o conceito imediatamente.
 - Só cite números que saiam de conta; o que for estimativa, diga que é estimativa.`;
@@ -462,11 +462,17 @@ async function reviewFacts(content, what, label, validator) {
       { schema: FACT_REVIEW_SCHEMA, noThinking: true, timeoutMs: FACT_REVIEW_TIMEOUT_MS });
     const review = extractJson(text);
     if (!validateFactReview(review)) throw new Error('revisão fora do formato');
-    if (!review.fixes.length) return { content, reviewed: true };
+    const correctFixes = review.correctFixes || [];
+    if (!review.fixes.length && !correctFixes.length) return { content, reviewed: true };
 
-    const { content: fixed, applied, missed, missedFinds } = applyFixes(content, review.fixes);
+    const textFix = applyFixes(content, review.fixes);
+    const idxFix = applyCorrectFixes(textFix.content, correctFixes);
+    const fixed = idxFix.content;
+    const applied = textFix.applied + idxFix.applied;
+    const missed = textFix.missed + idxFix.missed;
+    const missedFinds = textFix.missedFinds;
     console.warn(`[fatos] ${label}: ${applied} correção(ões) aplicada(s), ${missed} sem trecho correspondente —`,
-      review.fixes.map(f => f.problem).join(' | ').slice(0, 400));
+      [...review.fixes, ...correctFixes].map(f => f.problem).join(' | ').slice(0, 400));
     if (missed) console.warn(`[fatos] ${label} trechos não encontrados:`, JSON.stringify(missedFinds).slice(0, 500));
     if (!validator(fixed)) throw new Error('conteúdo corrigido ficou inválido');
     return { content: fixed, reviewed: missed === 0 };

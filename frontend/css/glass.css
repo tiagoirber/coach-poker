@@ -144,12 +144,12 @@ button[id^="quiz-btn-"]:hover:not(:disabled) {
 }
 
 /* ── Cards do currículo (gerados pelo JS) ─────────────────── */
-#lessons-list > div {
+#lessons-list .lesson-row {
   background: rgba(14, 30, 16, 0.60) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
-#lessons-list > div:hover {
+#lessons-list .lesson-row:hover {
   background: rgba(255, 255, 255, 0.055) !important;
 }
 
@@ -276,3 +276,41 @@ button[type="submit"]:hover { background: #3a8a3a !important; }
 /* ── Navegação inferior (única definição; antes copiada em 3 páginas) ── */
 .bot-nav-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:var(--tap); padding:8px 16px; color:var(--ink-3); font-size:var(--fs-xs); font-weight:600; text-decoration:none; transition:color .15s; border-top:2px solid transparent; }
 .bot-nav-btn.active, .bot-nav-btn:hover { color:var(--gold); border-top-color:var(--gold); }
+
+/* ── Dashboard: próxima lição em destaque ─────────────────── */
+.continue-card { display:flex; flex-direction:column; gap:16px; padding:20px; border-radius:16px;
+  background:linear-gradient(135deg, rgba(200,160,69,.16), rgba(17,36,19,.9) 60%); border:1px solid rgba(200,160,69,.35); }
+.continue-kicker { font-size:var(--fs-sm); color:var(--gold-soft); font-weight:600; margin-bottom:4px; }
+.continue-title { font-family:'Epilogue',sans-serif; font-weight:900; font-size:clamp(24px,5vw,34px); line-height:1.1; color:var(--ink); }
+.continue-desc { margin-top:6px; font-size:var(--fs-md); color:var(--ink-2); max-width:56ch; }
+.continue-meta { display:flex; align-items:center; gap:10px; margin-top:12px; font-size:var(--fs-sm); color:var(--ink-2); }
+.continue-cat { padding:2px 10px; border-radius:999px; font-size:var(--fs-xs); font-weight:700; }
+.continue-btn { min-height:52px; padding:0 28px; border-radius:12px; font-weight:800; font-size:var(--fs-md); color:#111;
+  background:linear-gradient(135deg,#c8a045,#e8c065); box-shadow:0 8px 28px rgba(200,160,69,.28); transition:transform .15s, box-shadow .15s; }
+.continue-btn:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 12px 34px rgba(200,160,69,.4); }
+.continue-btn:disabled { opacity:.5; }
+@media (min-width:768px) { .continue-card { flex-direction:row; align-items:center; justify-content:space-between; padding:24px 28px; } .continue-btn { flex-shrink:0; } }
+
+.stat-strip { display:grid; grid-template-columns:repeat(2,1fr); margin-top:12px; border-radius:14px; overflow:hidden;
+  background:rgba(14,30,16,.6); border:1px solid rgba(255,255,255,.07); }
+.stat-cell { padding:14px 16px; border-right:1px solid rgba(255,255,255,.06); border-bottom:1px solid rgba(255,255,255,.06); }
+.stat-cell:nth-child(2n) { border-right:0; }
+.stat-k { font-size:var(--fs-xs); color:var(--ink-2); margin-bottom:2px; }
+.stat-v { font-size:24px; font-weight:700; line-height:1.2; }
+.stat-progress { grid-column:1 / -1; padding:14px 16px; }
+@media (min-width:768px) {
+  .stat-strip { grid-template-columns:repeat(4,1fr); }
+  .stat-cell:nth-child(2n) { border-right:1px solid rgba(255,255,255,.06); }
+  .stat-cell:nth-child(4) { border-right:0; }
+}
+
+/* ── Currículo agrupado por semana ────────────────────────── */
+.week-group { border-radius:12px; border:1px solid rgba(255,255,255,.06); background:rgba(14,30,16,.35); overflow:hidden; }
+.week-group + .week-group { margin-top:10px; }
+.week-summary { display:flex; align-items:center; gap:12px; min-height:var(--tap); padding:10px 16px; cursor:pointer; list-style:none; font-weight:600; }
+.week-summary::-webkit-details-marker { display:none; }
+.week-summary::before { content:'▸'; color:var(--gold); transition:transform .15s; }
+.week-group[open] > .week-summary::before { transform:rotate(90deg); }
+.week-count { margin-left:auto; font-size:var(--fs-sm); font-weight:500; color:var(--ink-2); }
+.week-count.done { color:var(--green); }
+.week-lessons { padding:0 8px 8px; }

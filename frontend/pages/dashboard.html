@@ -69,8 +69,8 @@
 
   <main class="max-w-6xl mx-auto px-4 py-8">
 
-    <!-- Boas-vindas + progresso -->
-    <section class="mb-8">
+    <!-- Boas-vindas -->
+    <section class="mb-5">
       <h2 class="text-2xl font-bold mb-1">
         Olá, <span id="welcome-name">jogador</span>! 👋
       </h2>
@@ -78,37 +78,36 @@
         Dia <span id="current-day" class="text-white font-semibold">1</span> de 90 —
         Continue sua jornada
       </p>
-
-      <!-- Barra de progresso geral -->
-      <div class="mt-4 rounded-lg p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <div class="flex justify-between text-sm mb-2">
-          <span class="text-gray-400">Progresso geral</span>
-          <span id="progress-pct" class="font-semibold" style="color:#c8a045;">0%</span>
-        </div>
-        <div class="h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.08);">
-          <div id="progress-bar" class="h-full rounded-full transition-all duration-700"
-               style="width:0%; background:linear-gradient(90deg,#059669,#c8a045);"></div>
-        </div>
-      </div>
     </section>
 
-    <!-- Cards de estatísticas -->
-    <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-      <div class="rounded-xl p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <p class="text-xs text-gray-400 mb-1">XP Total</p>
-        <p id="stat-xp" class="text-2xl font-bold" style="color:#c8a045;">0</p>
+    <!-- Continue de onde parou -->
+    <section class="mb-8" aria-labelledby="continue-heading">
+      <div class="continue-card">
+        <div class="continue-main">
+          <p id="continue-heading" class="continue-kicker">Sua próxima lição</p>
+          <h3 id="continue-title" class="continue-title">Carregando…</h3>
+          <p id="continue-desc" class="continue-desc"></p>
+          <p class="continue-meta"><span id="continue-cat" class="continue-cat"></span><span id="continue-xp"></span></p>
+        </div>
+        <button id="continue-btn" type="button" class="continue-btn" disabled>Continuar</button>
       </div>
-      <div class="rounded-xl p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <p class="text-xs text-gray-400 mb-1">Sequência</p>
-        <p id="stat-streak" class="text-2xl font-bold text-orange-400">0 🔥</p>
-      </div>
-      <div class="rounded-xl p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <p class="text-xs text-gray-400 mb-1">Lições concluídas</p>
-        <p id="stat-completed" class="text-2xl font-bold text-green-400">0</p>
-      </div>
-      <div class="rounded-xl p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <p class="text-xs text-gray-400 mb-1">Dias restantes</p>
-        <p id="stat-remaining" class="text-2xl font-bold text-blue-400">90</p>
+
+      <!-- Estatísticas e progresso geral numa faixa só -->
+      <div class="stat-strip" role="group" aria-label="Seu progresso">
+        <div class="stat-cell"><p class="stat-k">XP total</p><p id="stat-xp" class="stat-v" style="color:var(--gold);">0</p></div>
+        <div class="stat-cell"><p class="stat-k">Sequência</p><p id="stat-streak" class="stat-v text-orange-400">0 🔥</p></div>
+        <div class="stat-cell"><p class="stat-k">Lições concluídas</p><p id="stat-completed" class="stat-v text-green-400">0</p></div>
+        <div class="stat-cell"><p class="stat-k">Dias restantes</p><p id="stat-remaining" class="stat-v text-blue-400">90</p></div>
+        <div class="stat-progress">
+          <div class="flex justify-between text-sm mb-2">
+            <span class="text-gray-400">Progresso geral</span>
+            <span id="progress-pct" class="font-semibold" style="color:var(--gold);">0%</span>
+          </div>
+          <div class="h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.08);">
+            <div id="progress-bar" class="h-full rounded-full transition-all duration-700"
+                 style="width:0%; background:linear-gradient(90deg,#059669,#c8a045);"></div>
+          </div>
+        </div>
       </div>
     </section>
 

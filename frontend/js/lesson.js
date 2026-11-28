@@ -120,6 +120,7 @@ function showStep(stepId) {
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
+let stepperPrevDone = new Set();
 function updateStepper() {
   const el = document.getElementById('progress-stepper');
   if (!el) return;
@@ -139,7 +140,7 @@ function updateStepper() {
       lColor = 'var(--ink-3)'; icon = '🔒';
     }
     html += `<button type="button" class="step-dot" onclick="goToStep('${step.id}')" aria-label="${step.label}"${current ? ' aria-current="step"' : ''}>
-      <div style="width:30px;height:30px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);flex-shrink:0;${cStyle}">${icon}</div>
+      <div class="${done && stepperPrevDone.size && !stepperPrevDone.has(step.id) ? 'step-pop' : ''}" style="width:30px;height:30px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);flex-shrink:0;${cStyle}">${icon}</div>
       <span style="font-size:var(--fs-xs);color:${lColor};text-align:center;margin-top:3px;line-height:1.2;max-width:60px;">${step.label}</span>
     </button>`;
     if (i < STEPS.length - 1) {
@@ -148,6 +149,7 @@ function updateStepper() {
     }
   });
   html += '</div>';
+  stepperPrevDone = new Set(completedSteps);
   el.innerHTML = html;
   // No celular o stepper rola na horizontal: mantém a etapa atual à vista
   el.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -535,6 +537,8 @@ function revealSimAnswer(sim, suffix, selected, correct) {
   const good  = { bg: 'rgba(5,150,105,0.3)', border: 'rgba(52,211,153,0.6)', color: '#34d399' };
   const bad   = { bg: 'rgba(239,68,68,0.3)', border: 'rgba(239,68,68,0.6)',  color: '#f87171' };
   const paint = (btn, c) => { btn.style.background = c.bg; btn.style.borderColor = c.border; btn.style.color = c.color; };
+  const chosen = document.getElementById(`sim-btn-${suffix}-${selected}`);
+  chosen?.classList.add(isCorrect ? 'fx-correct' : 'fx-wrong');
 
   (sim.options || []).forEach((_, oi) => {
     const btn = document.getElementById(`sim-btn-${suffix}-${oi}`);
@@ -616,6 +620,7 @@ window.answerSim = function(level, selected, correct) {
   simAnswered[level] = true;
   const sim = lessonData.handSimulations?.[level] || {};
   const isCorrect = revealSimAnswer(sim, level, selected, correct);
+  noteResult(isCorrect);
   const recorded = recordAttempt({ kind: 'sim', level, correct: isCorrect });
   // Concluir só aparece depois da simulação difícil — e só depois de o servidor
   // registrar a resposta, que é o que /progress/complete confere.
@@ -720,9 +725,10 @@ function renderQuizCard(level) {
             else if (oi === answered.selected)             { bg='rgba(239,68,68,0.12)'; br='rgba(239,68,68,0.4)';  cl='#f87171'; }
             else                                           { bg='rgba(255,255,255,0.02)'; br='rgba(255,255,255,0.04)'; cl='#4b5563'; }
           }
+          const fx = answered !== undefined && oi === answered.selected ? (answered.isCorrect ? 'fx-correct' : 'fx-wrong') : '';
           const click = answered !== undefined ? '' : `onclick="answerQuizCard('${level}',${qi},${oi},${q.correct})"`;
           return `<button ${click} ${answered !== undefined ? 'disabled' : ''}
-                    class="w-full text-left text-sm px-4 py-3 rounded-xl transition-all ${extra} ${answered === undefined ? 'hover:border-white/20 hover:bg-white/8' : ''}"
+                    class="w-full text-left text-sm px-4 py-3 rounded-xl transition-all ${extra} ${fx} ${answered === undefined ? 'hover:border-white/20 hover:bg-white/8' : ''}"
                     style="background:${bg}; border:1px solid ${br}; color:${cl}; cursor:${answered !== undefined ? 'default' : 'pointer'};">
             ${opt}
           </button>`;
@@ -759,6 +765,7 @@ window.answerQuizCard = function(level, qi, selected, correct) {
   if (quizState[level].answers[qi] !== undefined) return;
   const isCorrect = selected === correct;
   quizState[level].answers[qi] = { selected, isCorrect };
+  noteResult(isCorrect);
   renderQuizCard(level);
 
   const q = lessonData.quiz?.[level]?.[qi];
@@ -788,16 +795,19 @@ window.resetQuizLevel = function(level) {
 // ── THEORY ────────────────────────────────────────────────────
 function renderTheory() {
   const theoryEl = document.getElementById('theory-text');
-  const rawHtml  = (lessonData.theory || '').split('\n').filter(p => p.trim())
-    .map(p => `<p>${applyGlossary(p)}</p>`).join('');
-  theoryEl.innerHTML = rawHtml;
+  const paras = (lessonData.theory || '').split('\n').filter(p => p.trim());
+  // 1º parágrafo curto = ideia central em destaque; "Exemplo:" vira cartão.
+  // Teorias antigas (parágrafos longos) caem no estilo comum.
+  theoryEl.innerHTML = paras.map((p, i) => {
+    const ex = p.match(/^\s*Exemplo\s*:\s*(.*)$/is);
+    if (ex) return `<div class="th-example"><p class="th-ex-label">Exemplo</p><p>${applyGlossary(ex[1])}</p></div>`;
+    if (i === 0 && p.length <= 240) return `<p class="th-lead">${applyGlossary(p)}</p>`;
+    return `<p class="th-p">${applyGlossary(p)}</p>`;
+  }).join('');
 
   const kpEl = document.getElementById('key-points');
   kpEl.innerHTML = (lessonData.keyPoints || []).map(pt => `
-    <li class="flex items-start gap-2 text-sm text-gray-300">
-      <span style="color:#c8a045; flex-shrink:0; margin-top:2px;">▸</span>
-      <span>${applyGlossary(pt)}</span>
-    </li>`).join('');
+    <li class="th-point"><span aria-hidden="true">▸</span><span>${applyGlossary(pt)}</span></li>`).join('');
 }
 
 // ── FEYNMAN ───────────────────────────────────────────────────
@@ -853,6 +863,41 @@ window.submitFeynman = async function() {
   completedSteps.add('feynman');
   updateStepper();
 };
+
+// ── Acertos seguidos ───────────────────────────────────────────
+let correctRun = 0;
+function noteResult(isCorrect) {
+  correctRun = isCorrect ? correctRun + 1 : 0;
+  const pill = document.getElementById('streak-pill');
+  if (!pill) return;
+  pill.classList.toggle('hidden', correctRun < 3);
+  pill.textContent = `🔥 ${correctRun} acertos seguidos`;
+}
+
+// ── Atalhos de teclado ─────────────────────────────────────────
+// 1-6 escolhem a opção da etapa atual; Enter aciona o botão de avançar.
+function visibleOptionButtons() {
+  const step = currentStep || '';
+  const level = step.split('-')[1];
+  let sel = null;
+  if (step.startsWith('quiz-'))      sel = `#quiz-${level} button[onclick^="answerQuizCard"]`;
+  else if (step.startsWith('sim-'))  sel = `#sim-actions-${level}:not(.hidden) button`;
+  else if (step === 'training')      sel = '#infinite-hand button[onclick^="answerInfiniteHand"]';
+  return sel ? [...document.querySelectorAll(sel)].filter(b => !b.disabled && b.getClientRects().length) : [];
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  if (/^[1-6]$/.test(e.key)) {
+    visibleOptionButtons()[Number(e.key) - 1]?.click();
+  } else if (e.key === 'Enter') {
+    if (e.target.closest?.('button, a, summary')) return; // Enter já aciona o elemento focado
+    const next = [...document.querySelectorAll('.step-panel.active button')]
+      .find(b => /Próxima|Continuar|Ver resultado|Treinamento Infinito|Entendi/i.test(b.textContent) && b.getClientRects().length);
+    next?.click();
+  }
+});
 
 // ── INFINITE TRAINING ─────────────────────────────────────────
 window.startInfiniteHand = async function(mode) {
@@ -921,6 +966,7 @@ window.answerInfiniteHand = function(selected, correct) {
   if (infiniteAnswered) return;
   infiniteAnswered = true;
   const isCorrect = revealSimAnswer(window._infSim || {}, 'inf', selected, correct);
+  noteResult(isCorrect);
   if (infiniteDay) {
     progressApi.attempt({ day: infiniteDay, kind: 'practice', correct: isCorrect })
       .catch(err => console.warn('Falha ao registrar resposta:', err.message));

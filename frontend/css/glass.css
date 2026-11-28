@@ -192,11 +192,15 @@ button[id^="quiz-btn-"]:hover:not(:disabled) {
 }
 
 /* ── Dropdown menu do usuário ─────────────────────────────── */
-div[style*="background:#0e1c10"][class*="absolute"] {
+.user-menu {
   background: rgba(10, 24, 12, 0.94) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  opacity: 0; visibility: hidden; transition: opacity .15s;
 }
+.user-menu.open { opacity: 1; visibility: visible; }
+@media (hover: hover) { .group:hover > .user-menu { opacity: 1; visibility: visible; } }
+.user-menu a, .user-menu button { min-height: var(--tap); display: flex; align-items: center; }
 
 /* ── Flip card (flashcards) ───────────────────────────────── */
 .flip-card-front {
@@ -268,3 +272,7 @@ div[style*="background:#0e1c10"][class*="absolute"] {
 /* ── Mesa Verde — overrides de focus e hover ──────────────── */
 input:focus { border-color: #3a8a3a !important; outline: none; }
 button[type="submit"]:hover { background: #3a8a3a !important; }
+
+/* ── Navegação inferior (única definição; antes copiada em 3 páginas) ── */
+.bot-nav-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:var(--tap); padding:8px 16px; color:var(--ink-3); font-size:var(--fs-xs); font-weight:600; text-decoration:none; transition:color .15s; border-top:2px solid transparent; }
+.bot-nav-btn.active, .bot-nav-btn:hover { color:var(--gold); border-top-color:var(--gold); }

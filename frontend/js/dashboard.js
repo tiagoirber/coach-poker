@@ -147,14 +147,15 @@ function renderCurriculum() {
     const isNext  = !done && topic.day === firstIncompleteDay;
 
     return `
-      <div class="flex items-center gap-3 rounded-lg px-4 py-3 transition-colors cursor-pointer hover:bg-white/5"
-           style="background:#112413; border:1px solid ${done ? 'rgba(5,150,105,0.3)' : isNext ? 'rgba(200,160,69,0.2)' : 'rgba(255,255,255,0.04)'};"
-           onclick="openLesson(${topic.day})">
+      <div role="button" tabindex="0" class="flex items-center gap-3 rounded-lg px-4 py-3 transition-colors cursor-pointer hover:bg-white/5"
+           style="background:#112413; border:1px solid ${done ? 'rgba(5,150,105,0.3)' : isNext ? 'rgba(200,160,69,0.2)' : 'rgba(255,255,255,0.04)'}; min-height:var(--tap);"
+           onclick="openLesson(${topic.day})"
+           onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openLesson(${topic.day}); }">
 
         <!-- Ícone de status -->
         <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm"
              style="background:${done ? 'rgba(5,150,105,0.2)' : isNext ? 'rgba(200,160,69,0.15)' : 'rgba(255,255,255,0.05)'};">
-          ${done ? '✅' : isNext ? '▶' : `<span style="color:#4b5563;font-size:10px;">${topic.day}</span>`}
+          ${done ? '✅' : isNext ? '▶' : `<span style="color:var(--ink-3);font-size:var(--fs-xs);">${topic.day}</span>`}
         </div>
 
         <!-- Título e descrição -->
@@ -196,3 +197,16 @@ window.filterWeek = function(value) {
 window.openLesson = function(day) {
   window.location.href = `/pages/lesson.html?day=${day}`;
 };
+
+// ── Menu do usuário: abre por clique/toque/teclado (hover não existe no celular) ──
+window.toggleUserMenu = function() {
+  const menu = document.getElementById('user-menu');
+  const open = menu.classList.toggle('open');
+  document.getElementById('user-avatar').setAttribute('aria-expanded', String(open));
+};
+function closeUserMenu() {
+  document.getElementById('user-menu')?.classList.remove('open');
+  document.getElementById('user-avatar')?.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('#user-menu-wrap')) closeUserMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUserMenu(); });

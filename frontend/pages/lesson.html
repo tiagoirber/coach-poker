@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lição — Poker Coach</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230d1f0f%27/%3E%3Cpath d=%27M16 5c4 5 9 8 9 13a5 5 0 0 1-8.3 3.7L18 27h-4l1.3-5.3A5 5 0 0 1 7 18c0-5 5-8 9-13z%27 fill=%27%23c8a045%27/%3E%3C/svg%3E">
+  <meta name="description" content="Lição do Poker Coach: teoria, explicação com suas palavras, quizzes e simulações de mãos com replay animado.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Epilogue:wght@900&display=swap" rel="stylesheet">
@@ -21,6 +23,7 @@
   </script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" integrity="sha384-ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" integrity="sha384-xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/glass.css">
   <link rel="stylesheet" href="../css/replay.css">
   <style>
@@ -64,7 +67,7 @@
     .gl-term::after {
       content: attr(data-tip);
       position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
-      background:#1a1a2a; color:#e5e7eb; font-size:11px; padding:6px 10px; border-radius:6px;
+      background:#1a1a2a; color:#e5e7eb; font-size:var(--fs-xs); padding:6px 10px; border-radius:6px;
       white-space:normal; width:220px; text-align:left; line-height:1.4;
       border:1px solid rgba(200,160,69,0.3); pointer-events:none;
       opacity:0; transition:opacity .2s; z-index:100;
@@ -104,9 +107,9 @@
     }
 
     /* Analysis tabs */
-    .ana-tab { padding:6px 14px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid transparent; transition:all .15s; }
+    .ana-tab { padding:6px 14px; min-height:var(--tap); border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid transparent; transition:all .15s; }
     .ana-tab.active { background:rgba(200,160,69,0.2); border-color:rgba(200,160,69,0.4); color:#c8a045; }
-    .ana-tab:not(.active) { color:#6b7280; }
+    .ana-tab:not(.active) { color:var(--ink-3); }
     .ana-tab:not(.active):hover { color:#9ca3af; }
 
     /* Feynman */
@@ -124,8 +127,6 @@
     .street-item:last-child::before { display:none; }
 
     /* Bottom nav */
-    .bot-nav-btn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 16px; color:#6b7280; font-size:11px; font-weight:600; text-decoration:none; transition:color .15s; border-top:2px solid transparent; }
-    .bot-nav-btn.active, .bot-nav-btn:hover { color:#c8a045; border-top-color:#c8a045; }
 
     /* Wizard step panels — apenas o ativo é exibido */
     .step-panel { display:none; }
@@ -143,7 +144,13 @@
       position:sticky;
       top:56px;
       z-index:40;
-      background:#0d1f0f;
+      /* sombras nas bordas só aparecem quando há mais etapas para rolar */
+      background:
+        linear-gradient(90deg, #0d1f0f 30%, transparent) left / 28px 100% no-repeat local,
+        linear-gradient(270deg, #0d1f0f 30%, transparent) right / 28px 100% no-repeat local,
+        linear-gradient(90deg, rgba(0,0,0,.55), transparent) left / 16px 100% no-repeat scroll,
+        linear-gradient(270deg, rgba(0,0,0,.55), transparent) right / 16px 100% no-repeat scroll,
+        #0d1f0f;
       padding:10px 16px 8px;
       margin:0 -16px 8px;
       border-bottom:1px solid rgba(255,255,255,0.05);
@@ -152,7 +159,7 @@
     /* Cada bolinha do stepper é um botão clicável */
     .step-dot {
       background:none; border:none; padding:0; cursor:pointer;
-      display:flex; flex-direction:column; align-items:center; min-width:44px;
+      display:flex; flex-direction:column; align-items:center; min-width:56px; min-height:44px;
       transition:transform .12s;
     }
     .step-dot:hover { transform:scale(1.06); }

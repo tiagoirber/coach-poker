@@ -1,0 +1,47 @@
+/* Fonte única de cores, tipo e movimento. Páginas e JS usam var(--...) em vez de hex.
+   Contraste medido sobre --bg / --surface / --card (e o feltro #133320 do replay):
+   --ink-2 ≈ 6:1, --ink-3 ≈ 5:1, --ink-green ≈ 6:1 — todos acima de 4,5:1. */
+:root {
+  --bg: #0d1f0f;
+  --surface: #112413;
+  --card: #0e1c10;
+  --border: #1e3d1e;
+
+  --ink: #e8f5e8;
+  --ink-2: #9ca3af;       /* texto secundário */
+  --ink-3: #8fa08f;       /* texto terciário (rótulos, legendas) */
+  --ink-green: #6fae6f;   /* rótulos verdes da marca */
+
+  --gold: #c8a045;
+  --gold-soft: #e8c065;
+  --green: #34d399;
+  --blue: #93c5fd;
+  --warn: #fbbf24;
+  --danger: #f87171;
+
+  --fs-xs: 12px;          /* mínimo para qualquer texto lido */
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --tap: 44px;            /* alvo de toque mínimo */
+}
+
+/* Cinzas do Tailwind usados como texto ficam abaixo de 4,5:1 sobre o fundo escuro.
+   :root sobe a especificidade para vencer o CSS que o Tailwind injeta depois. */
+:root .text-gray-500,
+:root .text-gray-600 { color: var(--ink-3); }
+
+/* Foco visível e consistente em tudo que é interativo */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Movimento só quando a pessoa aceita movimento */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -197,7 +197,7 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 
 **Próximos passos (em ordem):**
 1. **Você**: abrir o PR (`gh` não está instalado no Mac); tirar o repositório do OneDrive (`.env` e `firebase-service-account.json` sincronizam) e rotacionar a chave da service account.
-2. **Teste no browser feito** (Chrome headless + CDP, usuário de teste temporário, login por custom token): 31/31 — perfil com prazo de 7 dias, lição completa, revisita, flashcards, bloqueio → 401. Achou e corrigiu: teoria sem caminho para o Feynman (bug em produção desde o PR #3), dashboard com 404 se o perfil não existisse, call com valor errado descartando a mão. **Falta só o popup do Google e o cadastro por email**, que exigem pessoa.
+2. **Teste no browser feito** (Chrome headless + CDP, usuário de teste temporário, login por custom token): 31/31 — perfil com prazo de 7 dias, lição completa, revisita, flashcards, bloqueio → 401. Achou e corrigiu: teoria sem caminho para o Feynman (bug em produção desde o PR #3), dashboard com 404 se o perfil não existisse, call com valor errado descartando a mão. Login Google e cadastro por email testados à mão no local (o popup falhava no dev local pelo COOP `same-origin` do helmet; agora `same-origin-allow-popups`).
 3. Deploy (`functions,hosting`); depois rodar `DELETE /api/users/lessons/cache` uma vez para regenerar os exercícios com os prompts novos.
 4. Nos logs de produção: `[replay] inválido`, `[ia] opções rejeitadas`, `[ia] nova tentativa`, tempo da fase 2; com `CLAUDE_DEBUG=true`, ler `[proxy] req.ips` e trocar `trust proxy` de `true` pelo número de saltos.
 5. Com o console limpo, trocar `Content-Security-Policy-Report-Only` por `Content-Security-Policy` em `firebase.json`.

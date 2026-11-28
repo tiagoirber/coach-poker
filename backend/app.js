@@ -49,6 +49,8 @@ app.use(helmet({
       frameSrc:    ["'self'", "https://*.firebaseapp.com", "https://accounts.google.com", "https://*.google.com"],
     },
   },
+  // O default (same-origin) isola a janela do popup do Google e o login nunca volta.
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
 }));
 
 const allowedOrigins = [

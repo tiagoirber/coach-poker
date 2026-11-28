@@ -9,7 +9,7 @@
 // =============================================================
 
 import { userApi, progressApi } from './api.js';
-import { fbAuth, CURRICULUM, CATEGORY_COLORS } from './config.js';
+import { fbAuth, CURRICULUM, CATEGORY_COLORS, XP_BY_CATEGORY } from './config.js';
 
 // Estado local da página
 let completedDays = new Set(); // Dias já concluídos pelo usuário
@@ -28,6 +28,7 @@ fbAuth.onAuthStateChanged(async (user) => {
     loadLeaderboard(),
   ]);
 
+  renderContinue();
   renderCurriculum();
   buildWeekFilter();
 });
@@ -132,29 +133,20 @@ async function loadLeaderboard() {
 }
 
 // ── Renderiza a lista de lições ───────────────────────────────
-function renderCurriculum() {
-  const container = document.getElementById('lessons-list');
-  const filtered  = currentFilter === 'all'
-    ? CURRICULUM
-    : CURRICULUM.filter(t => t.week === parseInt(currentFilter));
-
-  // Pré-calcula o primeiro dia não concluído em O(n) — evita O(n²) dentro do map
-  const firstIncompleteDay = (filtered.find(t => !completedDays.has(t.day)) || {}).day;
-
-  container.innerHTML = filtered.map(topic => {
+function lessonRow(topic, isNext) {
     const done    = completedDays.has(topic.day);
     const colors  = CATEGORY_COLORS[topic.category];
-    const isNext  = !done && topic.day === firstIncompleteDay;
 
     return `
-      <div class="flex items-center gap-3 rounded-lg px-4 py-3 transition-colors cursor-pointer hover:bg-white/5"
-           style="background:#112413; border:1px solid ${done ? 'rgba(5,150,105,0.3)' : isNext ? 'rgba(200,160,69,0.2)' : 'rgba(255,255,255,0.04)'};"
-           onclick="openLesson(${topic.day})">
+      <div role="button" tabindex="0" class="lesson-row flex items-center gap-3 rounded-lg px-4 py-3 transition-colors cursor-pointer hover:bg-white/5"
+           style="background:#112413; border:1px solid ${done ? 'rgba(5,150,105,0.3)' : isNext ? 'rgba(200,160,69,0.2)' : 'rgba(255,255,255,0.04)'}; min-height:var(--tap);"
+           onclick="openLesson(${topic.day})"
+           onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openLesson(${topic.day}); }">
 
         <!-- Ícone de status -->
         <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm"
              style="background:${done ? 'rgba(5,150,105,0.2)' : isNext ? 'rgba(200,160,69,0.15)' : 'rgba(255,255,255,0.05)'};">
-          ${done ? '✅' : isNext ? '▶' : `<span style="color:#4b5563;font-size:10px;">${topic.day}</span>`}
+          ${done ? '✅' : isNext ? '▶' : `<span style="color:var(--ink-3);font-size:var(--fs-xs);">${topic.day}</span>`}
         </div>
 
         <!-- Título e descrição -->
@@ -171,7 +163,66 @@ function renderCurriculum() {
           ${topic.category}
         </span>
       </div>`;
+}
+
+function renderCurriculum() {
+  const container = document.getElementById('lessons-list');
+  const filtered  = currentFilter === 'all'
+    ? CURRICULUM
+    : CURRICULUM.filter(t => t.week === parseInt(currentFilter));
+
+  // Pré-calcula o primeiro dia não concluído em O(n)
+  const nextTopic = filtered.find(t => !completedDays.has(t.day));
+  const firstIncompleteDay = nextTopic?.day;
+
+  const byWeek = new Map();
+  filtered.forEach(t => { if (!byWeek.has(t.week)) byWeek.set(t.week, []); byWeek.get(t.week).push(t); });
+
+  // Só a semana da próxima lição abre sozinha; com filtro, a semana filtrada abre
+  container.innerHTML = [...byWeek].map(([week, topics]) => {
+    const doneCount = topics.filter(t => completedDays.has(t.day)).length;
+    const open = currentFilter !== 'all' || week === nextTopic?.week;
+    return `
+      <details class="week-group" ${open ? 'open' : ''}>
+        <summary class="week-summary">
+          <span>Semana ${week}</span>
+          <span class="week-count ${doneCount === topics.length ? 'done' : ''}">${doneCount}/${topics.length} concluídas</span>
+        </summary>
+        <div class="week-lessons space-y-2">
+          ${topics.map(t => lessonRow(t, !completedDays.has(t.day) && t.day === firstIncompleteDay)).join('')}
+        </div>
+      </details>`;
   }).join('');
+}
+
+// ── Próxima lição em destaque ─────────────────────────────────
+function renderContinue() {
+  const next = CURRICULUM.find(t => !completedDays.has(t.day));
+  const btn  = document.getElementById('continue-btn');
+  const set  = (id, text) => { document.getElementById(id).textContent = text; };
+
+  if (!next) {
+    set('continue-heading', 'Currículo concluído');
+    set('continue-title', 'Você terminou os 90 dias');
+    set('continue-desc', 'Revise qualquer lição quando quiser, ou use o Treinamento Infinito para manter o ritmo.');
+    set('continue-cat', '');
+    set('continue-xp', '');
+    btn.textContent = 'Revisar lições';
+    btn.onclick = () => document.getElementById('lessons-list').scrollIntoView({ behavior: 'smooth' });
+    btn.disabled = false;
+    return;
+  }
+
+  const colors = CATEGORY_COLORS[next.category];
+  set('continue-title', `Dia ${next.day}: ${next.title}`);
+  set('continue-desc', next.description);
+  const cat = document.getElementById('continue-cat');
+  cat.textContent = next.category;
+  if (colors) { cat.style.background = colors.bg; cat.style.color = colors.text; }
+  set('continue-xp', `+${XP_BY_CATEGORY[next.category] ?? 25} XP ao concluir`);
+  btn.textContent = completedDays.size === 0 ? 'Começar' : 'Continuar';
+  btn.onclick = () => window.openLesson(next.day);
+  btn.disabled = false;
 }
 
 // ── Filtro por semana ─────────────────────────────────────────
@@ -196,3 +247,16 @@ window.filterWeek = function(value) {
 window.openLesson = function(day) {
   window.location.href = `/pages/lesson.html?day=${day}`;
 };
+
+// ── Menu do usuário: abre por clique/toque/teclado (hover não existe no celular) ──
+window.toggleUserMenu = function() {
+  const menu = document.getElementById('user-menu');
+  const open = menu.classList.toggle('open');
+  document.getElementById('user-avatar').setAttribute('aria-expanded', String(open));
+};
+function closeUserMenu() {
+  document.getElementById('user-menu')?.classList.remove('open');
+  document.getElementById('user-avatar')?.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('#user-menu-wrap')) closeUserMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUserMenu(); });

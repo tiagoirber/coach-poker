@@ -28,6 +28,7 @@ function startReplay(sim, suffix) {
     onDecision: () => {
       document.getElementById(`sim-actions-${suffix}`)?.classList.remove('hidden');
       document.getElementById(`sim-q-${suffix}`)?.classList.remove('hidden');
+      document.getElementById(`sim-sit-${suffix}`)?.classList.remove('hidden');
     },
   });
 }
@@ -80,10 +81,10 @@ const STEPS = [
   { id:'feynman',     label:'Feynman',    icon:'🧬' },
   { id:'quiz-easy',   label:'Quiz Fácil', icon:'🧠' },
   { id:'quiz-medium', label:'Quiz Médio', icon:'🧠' },
-  { id:'quiz-hard',   label:'Quiz Difíc', icon:'🧠' },
+  { id:'quiz-hard',   label:'Quiz Difícil', icon:'🧠' },
   { id:'sim-easy',    label:'Sim Fácil',  icon:'🎯' },
   { id:'sim-medium',  label:'Sim Médio',  icon:'🎯' },
-  { id:'sim-hard',    label:'Sim Difíc',  icon:'🎯' },
+  { id:'sim-hard',    label:'Sim Difícil',  icon:'🎯' },
   { id:'training',    label:'Treino ∞',   icon:'♾️' },
 ];
 const STEP_NEXT = {
@@ -119,6 +120,7 @@ function showStep(stepId) {
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
+let stepperPrevDone = new Set();
 function updateStepper() {
   const el = document.getElementById('progress-stepper');
   if (!el) return;
@@ -135,11 +137,11 @@ function updateStepper() {
       lColor = '#34d399'; icon = '✓';
     } else {
       cStyle = 'background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.1);';
-      lColor = '#4b5563'; icon = '🔒';
+      lColor = 'var(--ink-3)'; icon = '🔒';
     }
-    html += `<button type="button" class="step-dot" onclick="goToStep('${step.id}')" aria-label="${step.label}">
-      <div style="width:30px;height:30px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;${cStyle}">${icon}</div>
-      <span style="font-size:8px;color:${lColor};text-align:center;margin-top:3px;line-height:1.2;max-width:44px;">${step.label}</span>
+    html += `<button type="button" class="step-dot" onclick="goToStep('${step.id}')" aria-label="${step.label}"${current ? ' aria-current="step"' : ''}>
+      <div class="${done && stepperPrevDone.size && !stepperPrevDone.has(step.id) ? 'step-pop' : ''}" style="width:30px;height:30px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:var(--fs-xs);flex-shrink:0;${cStyle}">${icon}</div>
+      <span style="font-size:var(--fs-xs);color:${lColor};text-align:center;margin-top:3px;line-height:1.2;max-width:60px;">${step.label}</span>
     </button>`;
     if (i < STEPS.length - 1) {
       const lineColor = done ? 'rgba(52,211,153,0.35)' : 'rgba(255,255,255,0.07)';
@@ -147,7 +149,10 @@ function updateStepper() {
     }
   });
   html += '</div>';
+  stepperPrevDone = new Set(completedSteps);
   el.innerHTML = html;
+  // No celular o stepper rola na horizontal: mantém a etapa atual à vista
+  el.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 
 window.advanceStep = function(fromStepId) {
@@ -411,6 +416,32 @@ function actionClass(label) {
   return 'act-btn act-bet';
 }
 
+// Resumo da situação na hora da decisão: mão, board, pote e quanto pagar ficam
+// ao lado dos botões. Pote e valor a pagar vêm da linha "Conta exata" que o
+// servidor prefixa em analysis.ev — nunca da IA.
+function situationHtml(sim) {
+  const hero = parseCards(sim.heroHand);
+  if (!hero.length) return '';
+  const board = parseCards(sim.board);
+  const ev = sim.analysis?.ev || '';
+  const pay = ev.match(/([\d.]+)bb para pagar/);
+  const eq  = ev.match(/precisa de ([\d.]+)% de equity/);
+  const mini = (cs) => cs.map(c => `<span class="rp-card sit ${c.suit === '♥' || c.suit === '♦' ? 'red' : ''}"><span class="c-tl">${c.rank}<small>${c.suit}</small></span><span class="c-mid">${c.suit}</span></span>`).join('');
+  const stats = [
+    ['Pote', sim.pot],
+    ['A pagar', pay ? `${pay[1]}bb` : null, 'pay'],
+    ['Equity necessária', eq ? `${eq[1]}%` : null],
+    ['Seu stack', sim.stack],
+  ].filter(s => s[1]).map(([k, v, cls]) => `<div class="sit-stat ${cls || ''}"><span>${k}</span><b>${v}</b></div>`).join('');
+  const vs = [sim.position, sim.villainPosition].filter(Boolean).join(' vs ');
+  return `
+    <div class="sit-cards" aria-label="Sua mão${board.length ? ' e o board' : ''}">
+      <div class="sit-hand">${mini(hero)}</div>
+      ${board.length ? `<div class="sit-board">${mini(board)}</div>` : ''}
+    </div>
+    <div class="sit-stats">${vs ? `<div class="sit-stat"><span>Posições</span><b>${vs}</b></div>` : ''}${stats}</div>`;
+}
+
 // ── SIMULATION RENDERING ──────────────────────────────────────
 // Compartilhado pelas simulações da lição (suffix = 'easy'|'medium'|'hard') e
 // pelo treino infinito (suffix = 'inf'). answerCall(oi) devolve o onclick da opção.
@@ -429,6 +460,7 @@ function simBodyHtml(sim, suffix, answerCall) {
   const hasReplay = canReplay(sim);
   const topHtml = hasReplay ? `
     <div id="replay-${suffix}" class="mb-4"></div>
+    <div id="sim-sit-${suffix}" class="sit-card hidden">${situationHtml(sim)}</div>
     <div id="sim-q-${suffix}" class="hidden rounded-xl p-4 mb-3" style="background:rgba(200,160,69,0.07); border:1px solid rgba(200,160,69,0.25);">
       <p class="text-xs font-bold uppercase tracking-widest mb-2" style="color:#c8a045;">Sua Decisão</p>
       <p class="text-white font-semibold text-sm leading-relaxed">👉 ${sim.question || 'Qual é sua ação?'}</p>
@@ -447,7 +479,7 @@ function simBodyHtml(sim, suffix, answerCall) {
           ${streetsSummary ? `
           <details class="mt-4">
             <summary class="text-xs cursor-pointer select-none transition-colors hover:text-gray-300"
-                     style="color:#4b5563;">📋 Ver resumo das streets</summary>
+                     style="color:var(--ink-3);">📋 Ver resumo das streets</summary>
             <div class="mt-3 space-y-2 pl-3" style="border-left:2px solid rgba(255,255,255,0.07);">
               ${streetsSummary}
             </div>
@@ -505,6 +537,8 @@ function revealSimAnswer(sim, suffix, selected, correct) {
   const good  = { bg: 'rgba(5,150,105,0.3)', border: 'rgba(52,211,153,0.6)', color: '#34d399' };
   const bad   = { bg: 'rgba(239,68,68,0.3)', border: 'rgba(239,68,68,0.6)',  color: '#f87171' };
   const paint = (btn, c) => { btn.style.background = c.bg; btn.style.borderColor = c.border; btn.style.color = c.color; };
+  const chosen = document.getElementById(`sim-btn-${suffix}-${selected}`);
+  chosen?.classList.add(isCorrect ? 'fx-correct' : 'fx-wrong');
 
   (sim.options || []).forEach((_, oi) => {
     const btn = document.getElementById(`sim-btn-${suffix}-${oi}`);
@@ -586,6 +620,7 @@ window.answerSim = function(level, selected, correct) {
   simAnswered[level] = true;
   const sim = lessonData.handSimulations?.[level] || {};
   const isCorrect = revealSimAnswer(sim, level, selected, correct);
+  noteResult(isCorrect);
   const recorded = recordAttempt({ kind: 'sim', level, correct: isCorrect });
   // Concluir só aparece depois da simulação difícil — e só depois de o servidor
   // registrar a resposta, que é o que /progress/complete confere.
@@ -675,7 +710,7 @@ function renderQuizCard(level) {
   container.innerHTML = `
     <div class="rise" style="animation:rise .3s ease forwards;">
       <div class="flex justify-between items-center mb-5">
-        <span class="text-xs font-semibold" style="color:#6b7280;">Pergunta ${qi+1} de ${questions.length}</span>
+        <span class="text-xs font-semibold" style="color:var(--ink-3);">Pergunta ${qi+1} de ${questions.length}</span>
         <div class="flex gap-1.5">${dots}</div>
       </div>
 
@@ -690,9 +725,10 @@ function renderQuizCard(level) {
             else if (oi === answered.selected)             { bg='rgba(239,68,68,0.12)'; br='rgba(239,68,68,0.4)';  cl='#f87171'; }
             else                                           { bg='rgba(255,255,255,0.02)'; br='rgba(255,255,255,0.04)'; cl='#4b5563'; }
           }
+          const fx = answered !== undefined && oi === answered.selected ? (answered.isCorrect ? 'fx-correct' : 'fx-wrong') : '';
           const click = answered !== undefined ? '' : `onclick="answerQuizCard('${level}',${qi},${oi},${q.correct})"`;
           return `<button ${click} ${answered !== undefined ? 'disabled' : ''}
-                    class="w-full text-left text-sm px-4 py-3 rounded-xl transition-all ${extra} ${answered === undefined ? 'hover:border-white/20 hover:bg-white/8' : ''}"
+                    class="w-full text-left text-sm px-4 py-3 rounded-xl transition-all ${extra} ${fx} ${answered === undefined ? 'hover:border-white/20 hover:bg-white/8' : ''}"
                     style="background:${bg}; border:1px solid ${br}; color:${cl}; cursor:${answered !== undefined ? 'default' : 'pointer'};">
             ${opt}
           </button>`;
@@ -729,6 +765,7 @@ window.answerQuizCard = function(level, qi, selected, correct) {
   if (quizState[level].answers[qi] !== undefined) return;
   const isCorrect = selected === correct;
   quizState[level].answers[qi] = { selected, isCorrect };
+  noteResult(isCorrect);
   renderQuizCard(level);
 
   const q = lessonData.quiz?.[level]?.[qi];
@@ -758,16 +795,19 @@ window.resetQuizLevel = function(level) {
 // ── THEORY ────────────────────────────────────────────────────
 function renderTheory() {
   const theoryEl = document.getElementById('theory-text');
-  const rawHtml  = (lessonData.theory || '').split('\n').filter(p => p.trim())
-    .map(p => `<p>${applyGlossary(p)}</p>`).join('');
-  theoryEl.innerHTML = rawHtml;
+  const paras = (lessonData.theory || '').split('\n').filter(p => p.trim());
+  // 1º parágrafo curto = ideia central em destaque; "Exemplo:" vira cartão.
+  // Teorias antigas (parágrafos longos) caem no estilo comum.
+  theoryEl.innerHTML = paras.map((p, i) => {
+    const ex = p.match(/^\s*Exemplo\s*:\s*(.*)$/is);
+    if (ex) return `<div class="th-example"><p class="th-ex-label">Exemplo</p><p>${applyGlossary(ex[1])}</p></div>`;
+    if (i === 0 && p.length <= 240) return `<p class="th-lead">${applyGlossary(p)}</p>`;
+    return `<p class="th-p">${applyGlossary(p)}</p>`;
+  }).join('');
 
   const kpEl = document.getElementById('key-points');
   kpEl.innerHTML = (lessonData.keyPoints || []).map(pt => `
-    <li class="flex items-start gap-2 text-sm text-gray-300">
-      <span style="color:#c8a045; flex-shrink:0; margin-top:2px;">▸</span>
-      <span>${applyGlossary(pt)}</span>
-    </li>`).join('');
+    <li class="th-point"><span aria-hidden="true">▸</span><span>${applyGlossary(pt)}</span></li>`).join('');
 }
 
 // ── FEYNMAN ───────────────────────────────────────────────────
@@ -823,6 +863,41 @@ window.submitFeynman = async function() {
   completedSteps.add('feynman');
   updateStepper();
 };
+
+// ── Acertos seguidos ───────────────────────────────────────────
+let correctRun = 0;
+function noteResult(isCorrect) {
+  correctRun = isCorrect ? correctRun + 1 : 0;
+  const pill = document.getElementById('streak-pill');
+  if (!pill) return;
+  pill.classList.toggle('hidden', correctRun < 3);
+  pill.textContent = `🔥 ${correctRun} acertos seguidos`;
+}
+
+// ── Atalhos de teclado ─────────────────────────────────────────
+// 1-6 escolhem a opção da etapa atual; Enter aciona o botão de avançar.
+function visibleOptionButtons() {
+  const step = currentStep || '';
+  const level = step.split('-')[1];
+  let sel = null;
+  if (step.startsWith('quiz-'))      sel = `#quiz-${level} button[onclick^="answerQuizCard"]`;
+  else if (step.startsWith('sim-'))  sel = `#sim-actions-${level}:not(.hidden) button`;
+  else if (step === 'training')      sel = '#infinite-hand button[onclick^="answerInfiniteHand"]';
+  return sel ? [...document.querySelectorAll(sel)].filter(b => !b.disabled && b.getClientRects().length) : [];
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  if (/^[1-6]$/.test(e.key)) {
+    visibleOptionButtons()[Number(e.key) - 1]?.click();
+  } else if (e.key === 'Enter') {
+    if (e.target.closest?.('button, a, summary')) return; // Enter já aciona o elemento focado
+    const next = [...document.querySelectorAll('.step-panel.active button')]
+      .find(b => /Próxima|Continuar|Ver resultado|Treinamento Infinito|Entendi/i.test(b.textContent) && b.getClientRects().length);
+    next?.click();
+  }
+});
 
 // ── INFINITE TRAINING ─────────────────────────────────────────
 window.startInfiniteHand = async function(mode) {
@@ -891,6 +966,7 @@ window.answerInfiniteHand = function(selected, correct) {
   if (infiniteAnswered) return;
   infiniteAnswered = true;
   const isCorrect = revealSimAnswer(window._infSim || {}, 'inf', selected, correct);
+  noteResult(isCorrect);
   if (infiniteDay) {
     progressApi.attempt({ day: infiniteDay, kind: 'practice', correct: isCorrect })
       .catch(err => console.warn('Falha ao registrar resposta:', err.message));

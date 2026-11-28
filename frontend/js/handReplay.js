@@ -100,6 +100,7 @@ export function stateAt(sim, i) {
 
 export function mountReplay(container, sim, { onDecision } = {}) {
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
   container.innerHTML = `
     <div class="rp">
@@ -116,7 +117,7 @@ export function mountReplay(container, sim, { onDecision } = {}) {
           <button type="button" class="rp-btn" data-act="play" aria-label="Tocar">▶</button>
           <button type="button" class="rp-btn" data-act="next" aria-label="Próximo lance">⏭</button>
           <div class="rp-prog"></div>
-          <button type="button" class="rp-btn" data-act="speed" aria-label="Velocidade">1x</button>
+          <button type="button" class="rp-btn" data-act="speed" aria-label="1x, velocidade">1x</button>
         </div>
         <button type="button" class="rp-skip" data-act="skip">⏩ Ir para a decisão</button>
       </div>
@@ -175,11 +176,17 @@ export function mountReplay(container, sim, { onDecision } = {}) {
     line.append(tag, text);
     narr.appendChild(line);
 
-    const tick = document.createElement('button');
-    tick.type = 'button';
+    // No toque cada tick tem poucos px de largura (30 lances em ~230px): vira só
+    // barra de progresso; ⏮ ⏭ e "Ir para a decisão" cobrem a navegação.
+    const tick = document.createElement(coarsePointer ? 'span' : 'button');
     tick.className = 'rp-tick';
-    tick.setAttribute('aria-label', `Ir para o lance ${i + 1}`);
-    tick.addEventListener('click', () => go(i, true));
+    if (coarsePointer) {
+      tick.setAttribute('aria-hidden', 'true');
+    } else {
+      tick.type = 'button';
+      tick.setAttribute('aria-label', `Ir para o lance ${i + 1}`);
+      tick.addEventListener('click', () => go(i, true));
+    }
     prog.appendChild(tick);
     return line;
   });
@@ -296,6 +303,7 @@ export function mountReplay(container, sim, { onDecision } = {}) {
     else if (act === 'speed') {
       speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1;
       e.target.textContent = `${speed}x`;
+      e.target.setAttribute('aria-label', `${speed}x, velocidade`);
       schedule();
     }
   };

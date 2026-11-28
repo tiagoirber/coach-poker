@@ -66,10 +66,10 @@ window.switchTab = function(tab) {
 
   if (isLogin) {
     tabLogin.style.cssText    = 'background:#1a3a1a; color:#7ec87e; font-size:12px; letter-spacing:1px; text-transform:uppercase;';
-    tabRegister.style.cssText = 'background:transparent; color:#3d6b3d; font-size:12px; letter-spacing:1px; text-transform:uppercase;';
+    tabRegister.style.cssText = 'background:transparent; color:var(--ink-green); font-size:12px; letter-spacing:1px; text-transform:uppercase;';
   } else {
     tabRegister.style.cssText = 'background:#1a3a1a; color:#7ec87e; font-size:12px; letter-spacing:1px; text-transform:uppercase;';
-    tabLogin.style.cssText    = 'background:transparent; color:#3d6b3d; font-size:12px; letter-spacing:1px; text-transform:uppercase;';
+    tabLogin.style.cssText    = 'background:transparent; color:var(--ink-green); font-size:12px; letter-spacing:1px; text-transform:uppercase;';
   }
 };
 

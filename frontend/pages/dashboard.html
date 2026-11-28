@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard — Poker Coach</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230d1f0f%27/%3E%3Cpath d=%27M16 5c4 5 9 8 9 13a5 5 0 0 1-8.3 3.7L18 27h-4l1.3-5.3A5 5 0 0 1 7 18c0-5 5-8 9-13z%27 fill=%27%23c8a045%27/%3E%3C/svg%3E">
+  <meta name="description" content="Seu progresso no plano de 90 dias do Poker Coach: próxima lição, sequência de estudo, XP e ranking.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Epilogue:wght@900&display=swap" rel="stylesheet">
@@ -21,13 +23,10 @@
   </script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" integrity="sha384-ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" integrity="sha384-xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/glass.css">
 </head>
 
-<style>
-  .bot-nav-btn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 16px; color:#6b7280; font-size:11px; font-weight:600; text-decoration:none; transition:color .15s; border-top:2px solid transparent; }
-  .bot-nav-btn.active, .bot-nav-btn:hover { color:#c8a045; border-top-color:#c8a045; }
-</style>
 <body class="min-h-screen pb-20 text-white" style="background:#0d1f0f; font-family:'Space Grotesk',sans-serif;">
 
   <!-- NAVBAR -->
@@ -42,13 +41,14 @@
 
       <div class="flex items-center gap-3">
         <!-- Menu do usuário -->
-        <div class="relative group">
-          <button class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
+        <div class="relative group" id="user-menu-wrap">
+          <button class="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold"
                   style="background:#c8a045; color:#000;"
-                  id="user-avatar">?</button>
+                  id="user-avatar" aria-label="Menu do usuário" aria-haspopup="true" aria-expanded="false"
+                  aria-controls="user-menu" onclick="toggleUserMenu()">?</button>
 
           <!-- Dropdown -->
-          <div class="absolute right-0 mt-2 w-48 rounded-lg overflow-hidden shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all"
+          <div id="user-menu" class="user-menu absolute right-0 mt-2 w-48 rounded-lg overflow-hidden shadow-xl"
                style="background:#0e1c10; border:1px solid rgba(255,255,255,0.08);">
             <p id="nav-email" class="px-4 py-2 text-xs text-gray-400 border-b border-white/5 truncate"></p>
             <a href="/pages/profile.html"
@@ -69,8 +69,8 @@
 
   <main class="max-w-6xl mx-auto px-4 py-8">
 
-    <!-- Boas-vindas + progresso -->
-    <section class="mb-8">
+    <!-- Boas-vindas -->
+    <section class="mb-5">
       <h2 class="text-2xl font-bold mb-1">
         Olá, <span id="welcome-name">jogador</span>! 👋
       </h2>
@@ -78,37 +78,36 @@
         Dia <span id="current-day" class="text-white font-semibold">1</span> de 90 —
         Continue sua jornada
       </p>
-
-      <!-- Barra de progresso geral -->
-      <div class="mt-4 rounded-lg p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <div class="flex justify-between text-sm mb-2">
-          <span class="text-gray-400">Progresso geral</span>
-          <span id="progress-pct" class="font-semibold" style="color:#c8a045;">0%</span>
-        </div>
-        <div class="h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.08);">
-          <div id="progress-bar" class="h-full rounded-full transition-all duration-700"
-               style="width:0%; background:linear-gradient(90deg,#059669,#c8a045);"></div>
-        </div>
-      </div>
     </section>
 
-    <!-- Cards de estatísticas -->
-    <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-      <div class="rounded-xl p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <p class="text-xs text-gray-400 mb-1">XP Total</p>
-        <p id="stat-xp" class="text-2xl font-bold" style="color:#c8a045;">0</p>
+    <!-- Continue de onde parou -->
+    <section class="mb-8" aria-labelledby="continue-heading">
+      <div class="continue-card">
+        <div class="continue-main">
+          <p id="continue-heading" class="continue-kicker">Sua próxima lição</p>
+          <h3 id="continue-title" class="continue-title">Carregando…</h3>
+          <p id="continue-desc" class="continue-desc"></p>
+          <p class="continue-meta"><span id="continue-cat" class="continue-cat"></span><span id="continue-xp"></span></p>
+        </div>
+        <button id="continue-btn" type="button" class="continue-btn" disabled>Continuar</button>
       </div>
-      <div class="rounded-xl p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <p class="text-xs text-gray-400 mb-1">Sequência</p>
-        <p id="stat-streak" class="text-2xl font-bold text-orange-400">0 🔥</p>
-      </div>
-      <div class="rounded-xl p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <p class="text-xs text-gray-400 mb-1">Lições concluídas</p>
-        <p id="stat-completed" class="text-2xl font-bold text-green-400">0</p>
-      </div>
-      <div class="rounded-xl p-4 gp" style="border:1px solid rgba(255,255,255,0.06);">
-        <p class="text-xs text-gray-400 mb-1">Dias restantes</p>
-        <p id="stat-remaining" class="text-2xl font-bold text-blue-400">90</p>
+
+      <!-- Estatísticas e progresso geral numa faixa só -->
+      <div class="stat-strip" role="group" aria-label="Seu progresso">
+        <div class="stat-cell"><p class="stat-k">XP total</p><p id="stat-xp" class="stat-v" style="color:var(--gold);">0</p></div>
+        <div class="stat-cell"><p class="stat-k">Sequência</p><p id="stat-streak" class="stat-v text-orange-400">0 🔥</p></div>
+        <div class="stat-cell"><p class="stat-k">Lições concluídas</p><p id="stat-completed" class="stat-v text-green-400">0</p></div>
+        <div class="stat-cell"><p class="stat-k">Dias restantes</p><p id="stat-remaining" class="stat-v text-blue-400">90</p></div>
+        <div class="stat-progress">
+          <div class="flex justify-between text-sm mb-2">
+            <span class="text-gray-400">Progresso geral</span>
+            <span id="progress-pct" class="font-semibold" style="color:var(--gold);">0%</span>
+          </div>
+          <div class="h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.08);">
+            <div id="progress-bar" class="h-full rounded-full transition-all duration-700"
+                 style="width:0%; background:linear-gradient(90deg,#059669,#c8a045);"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -120,7 +119,7 @@
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-semibold">Currículo — 90 Dias</h3>
           <!-- Filtro por semana -->
-          <select id="week-filter" onchange="filterWeek(this.value)"
+          <select id="week-filter" aria-label="Filtrar currículo por semana" onchange="filterWeek(this.value)"
                   class="text-sm px-3 py-1.5 rounded-lg outline-none"
                   style="background:#0e1c10; border:1px solid rgba(255,255,255,0.08); color:#9ca3af;">
             <option value="all">Todas as semanas</option>

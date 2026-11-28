@@ -1,5 +1,5 @@
 # Poker Coach 90d
-> Comprimido em: 2026-11-28 | Sessão 5: auditoria completa + correção de tudo na branch `fix/auditoria-nov-2026` (commitada e no GitHub, PR a abrir, não deployada; teste no browser 31/31)
+> Comprimido em: 2026-11-28 | Sessão 6: UX, visual e conteúdo (tokens, cartão de decisão, teoria em blocos, dashboard, revisora de fatos) publicada; golden paths 31/31; Lighthouse mobile 100
 
 ## Objetivo do projeto
 Plataforma web de coaching de poker com IA. Currículo de 91 dias (teoria, Feynman avaliado pela IA, quizzes, 3 simulações com replay animado, Treino ∞, flashcards) gerado sob demanda pela API Claude. Projeto solo em `https://poker-coach-ia.web.app`.
@@ -48,3 +48,9 @@ frontend/js/curriculum.js → CURRICULUM + XP_BY_CATEGORY (dados puros, lidos pe
 4. Logs: `[replay] inválido`, `[ia] opções rejeitadas`, `[ia] nova tentativa`; `[proxy] req.ips` → ajustar `trust proxy`.
 5. CSP Report-Only → enforcing com console limpo.
 6. Futuro: `firebase-admin` 14 (7 moderadas restantes), build do Tailwind, emulator do Firestore.
+
+## Sessão 6 (resumo)
+- `css/tokens.css` único; cartão de situação na decisão; replay com mesa limitada e ticks viram barra no toque; teoria em blocos (`Exemplo:` vira cartão); dashboard com "próxima lição" e semanas em `<details>`; feedback por acerto, atalhos 1-6/Enter.
+- `reviewFacts` (claude.js) + `pokerFacts.js`: trechos exatos a trocar (`realError`) e `correctFixes` no quiz; sem revisão → entrega e não cacheia. Teoria 6-18s na 1ª geração.
+- Conserto: quiz com nível vazio agora tenta de novo; teoria tinha ficado sem botão para o Feynman desde o #3.
+- Pendências: testar em produção, tirar o repo do OneDrive + rotacionar chave, olhar logs `[fatos]`, CSP enforcing, limpar branches.

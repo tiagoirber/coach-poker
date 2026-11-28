@@ -25,6 +25,14 @@ const QUESTION = obj({ question: str, options: strArray, correct: int, explanati
 
 export const THEORY_SCHEMA = obj({ theory: str, keyPoints: strArray, tip: str });
 
+// Revisão de fatos: só trechos exatos a trocar (ver pokerFacts.js).
+export const FACT_REVIEW_SCHEMA = obj({
+  // realError vem antes de find/replace: a IA decide se é erro de verdade antes de propor a troca.
+  fixes: { type: 'array', items: obj({ problem: str, realError: { type: 'boolean' }, find: str, replace: str }) },
+  // Só quiz: a opção marcada em "correct" não é a resposta certa → índice certo (0-based).
+  correctFixes: { type: 'array', items: obj({ problem: str, level: { type: 'string', enum: ['easy', 'medium', 'hard'] }, question: int, correct: int }) },
+});
+
 export const QUIZ_SCHEMA = obj({
   quiz: obj({
     easy:   { type: 'array', items: QUESTION },
@@ -129,6 +137,11 @@ export function validateSim(sim) {
   if (!validOptions(sim.options, sim.correct)) return 'correct fora das opções';
   if (!filled(sim.analysis?.explanation)) return 'analysis.explanation vazia';
   return true;
+}
+
+export function validateFactReview(r) {
+  return !!r && Array.isArray(r.fixes) && (r.correctFixes === undefined || Array.isArray(r.correctFixes))
+    && r.fixes.every(f => f && typeof f.problem === 'string' && typeof f.realError === 'boolean' && typeof f.find === 'string' && typeof f.replace === 'string');
 }
 
 export function validateFeynman(f) {

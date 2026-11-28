@@ -27,7 +27,7 @@ Plataforma web de coaching de poker com IA para um currículo estruturado de 90 
 - Frontend: HTML puro + Tailwind CSS (CDN) + Firebase Client SDK (compat v9)
 - Backend: Node.js 22 + Express, servido via Firebase Cloud Functions v2 (timeout 120s)
 - Banco: Firestore (sem ORM — SDK direto)
-- IA: Anthropic Claude — `claude-haiku-5-5` (`output_config.effort: 'low'`) para tudo: lições, chat, treino infinito e Feynman. Um único `callClaude` em `backend/routes/claude.js`, com structured outputs (`output_config.format` json_schema) em toda resposta JSON e raciocínio desligado nas simulações (`noThinking`).
+- IA: Anthropic Claude — `claude-haiku-5-5` (`output_config.effort: 'low'`) para tudo: lições, chat, treino infinito e Feynman. Um único `callClaude` em `backend/routes/claude.js`, com structured outputs (`output_config.format` json_schema) em toda resposta JSON e raciocínio desligado nas simulações (`noThinking`). Uma **revisora de fatos** (2ª chamada curta, `reviewFacts` em `claude.js`) confere contas e fatos de poker na teoria e no quiz.
 - Hosting: Firebase Hosting → `https://poker-coach-ia.web.app`
 - Secrets: Firebase Secret Manager (`CLAUDE_API_KEY`)
 
@@ -66,10 +66,12 @@ backend/
     lessonStats.js        → acertos/erros por lição, pickReviewDay (modo GERAL)
     replay.js             → validateReplay + applyReplay + recomputePots (pote recalculado, ante)
     pokerLanguage.js      → POKER_VOCAB_RULES (regra única) + normalização/validação
+    pokerFacts.js         → POKER_FACTS_RULES (outs, pot odds) + applyFixes/applyCorrectFixes da revisora
     extractJson.js        → parse robusto do JSON da IA
 frontend/
   index.html              → página de login/auth
   404.html                → redirect automático para /
+  css/tokens.css          → cores, tipo, alvo de toque, foco e movimento reduzido (usar var(--...), nunca hex novo)
   css/glass.css           → estilos customizados (glassmorphism)
   css/replay.css          → visual da mesa animada (prefixo rp-)
   js/
@@ -96,7 +98,7 @@ firestore.rules           → regras de segurança (NÃO TOCAR sem avisar)
 | # | Funcionalidade | Como validar manualmente |
 |---|---------------|--------------------------|
 | 1 | **Login / autenticação Firebase** | Abrir `poker-coach-ia.web.app`, fazer login com Google → deve redirecionar para o dashboard. |
-| 2 | **Geração de lição pela IA** | Abrir qualquer lição → teoria em ≤ 15s; quiz e simulações em ≤ 55s (corte do Hosting em 60s), sem erro "formato inválido". |
+| 2 | **Geração de lição pela IA** | Abrir qualquer lição → teoria em ≤ 20s na 1ª geração do dia (inclui a revisora de fatos; depois vem do cache em ~1s); quiz e simulações em ≤ 55s (corte do Hosting em 60s), sem erro "formato inválido". |
 | 3 | **Cache de lições** | Teoria: sempre do cache global `lessons/day_X` (revisita relê o mesmo texto). Exercícios: 1ª visita do navegador busca o cache ou gera; a partir da 2ª gera novos (forceNew). Nenhuma visita exibe erro de rede. |
 | 4 | **Progressão vertical bloqueada** | Feynman exige 40+ caracteres em cada resposta e mostra a avaliação da IA (avança mesmo se a IA falhar); Quiz Fácil bloqueado até Feynman; Quiz Médio até Quiz Fácil; e assim até Treinamento Infinito. |
 | 5 | **Marcar lição como concluída** | "Concluir Lição" só aparece depois da Simulação Difícil respondida (o servidor também exige, 409) → salva no Firestore com o resumo de acertos, mostra celebração com XP, atualiza dashboard. |
@@ -184,7 +186,16 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 
 ## 12. Estado atual e próximos passos
 
-**Última sessão (27–28 nov 2026 — sessão 5): auditoria completa + correção de tudo.** Branch `fix/auditoria-nov-2026` (a partir de `docs/fim-2026-11-17`), **commitada e no GitHub (PR para `main` a abrir), não deployada**. 157 testes, lint 0/0. Plano: `~/.claude/plans/linear-mapping-pnueli-of-734d1f93-2af4-4a6a-8641-1784b4369d86.md`.
+**Última sessão (28 nov 2026 — sessão 6): UX, visual e conteúdo, publicada.** PR #6 (auditoria) mesclado e no ar; depois, branch `feat/ux-fundacao` (tudo em um PR). 178 testes, lint 0/0, golden paths 31/31 no browser (Chrome headless), Lighthouse mobile 100/100/100 em login, dashboard, lição, flashcards e perfil (antes 81-89 de acessibilidade, 75-90 de SEO).
+- **Fundação**: `css/tokens.css` (cinzas de texto >= 4,5:1, mínimo 12px, alvo de toque 44px, `:focus-visible`, `prefers-reduced-motion` global); `.bot-nav-btn` só em `glass.css`; menu do avatar por clique (`.user-menu`).
+- **Decisão da simulação**: cartão `#sim-sit-*` (mão, board, posições, pote, valor a pagar, equity necessária, stack) junto dos botões; lido de `analysis.ev` ("Conta exata", do servidor). Mesa limitada a 560px e narração ao lado a partir de 900px; no toque os ticks do replay viram barra (`handReplay.js`, `coarsePointer`).
+- **Lição**: teoria em blocos (1º parágrafo curto = destaque; parágrafo `Exemplo:` vira cartão; prompt pede 4-6 parágrafos curtos), botão "Entendi" fixo, pontos-chave em cartões; retorno por acerto/erro (`fx-correct`/`fx-wrong`), pílula de acertos seguidos, atalhos 1-6 e Enter, stepper com rótulos completos e sombras de rolagem.
+- **Dashboard**: cartão "Sua próxima lição" (`renderContinue`), faixa única de estatísticas, currículo agrupado por semana em `<details>` (só a semana atual abre).
+- **Revisora de fatos**: `reviewFacts` devolve só trechos exatos a trocar (`fixes` com `realError`) e, no quiz, `correctFixes` (índice da resposta certa); o servidor aplica e revalida. Falha, tempo (10s) ou trecho não encontrado → entrega sem revisão e **não grava no cache global**. Medido: achou erros numéricos em 5 de 5 teorias; teoria 6-18s na 1ª geração; quiz 21-27s. Modelo rápido sem raciocínio às vezes "inventa" erro: por isso `realError`, trecho vazio ignorado e correção só aplicada se o trecho existir.
+- **Conserto no ar desde o #3**: a teoria não tinha botão para o Feynman (lição travava); e o quiz dava 502 "formato inválido" quando a IA deixava o nível médio vazio (agora `generateQuiz` tenta de novo uma vez).
+- **Limitação**: o cache global só guarda conteúdo revisado; um dia cuja revisão falhar regenera a cada visita até passar.
+
+**Sessão 5 (27–28 nov 2026): auditoria completa + correção de tudo.** Mesclada (PR #6) e publicada. Plano: `~/.claude/plans/linear-mapping-pnueli-of-734d1f93-2af4-4a6a-8641-1784b4369d86.md`.
 - **Ambiente**: `.gitattributes` (fim dos 51 arquivos "modificados" por CRLF); `node_modules` reinstalado no Mac (antes era do Windows e os testes não rodavam); `npm audit fix` sem major: produção de 21 vulnerabilidades (2 críticas) para 7 moderadas (`uuid` via `firebase-admin` 12 — só some no major 14); apagados `.github/workflows/index.html`, `deploy.yml`, `worker.js`, `test-api.mjs`; CI roda lint.
 - **Segurança**: `verifyIdToken(token, true)` (bloqueio, troca de role e de prazo revogam a sessão na hora via `revokeRefreshTokens`); migração de claims não apaga mais `accessExpiresAt`; conta nova nasce com prazo de 7 dias; `maxInstances: 3`; `/complete` só aceita `day` inteiro (antes `day: 1.5` dava XP infinito) e tira categoria/título/XP do currículo; remoção de usuário com `recursiveDelete`; guardas de tipo no chat; CSP em `firebase.json` como **Report-Only**; SRI no Firebase e no DOMPurify 3.5.0; Tailwind fixado em 3.4.17 (sem SRI: o CDN não manda CORS); Firestore compat removido das páginas.
 - **Servidor como fonte**: cliente manda só `{day}` para lesson, lesson-exercises, practice-hand e complete; `frontend/js/curriculum.js` compartilhado.
@@ -196,13 +207,11 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 **Medido ao vivo (Haiku 5.5, rotas reais, Firestore simulado)**: teoria ~5-10s; fase 2 15-23s; Treino ∞ 12-23s. Última rodada: 6/6 simulações com replay legal (dias 1 e 26), uma opção ilegal corrigida pela nova tentativa. Com raciocínio ligado as simulações passavam de 55s — por isso `noThinking` nelas.
 
 **Próximos passos (em ordem):**
-1. **Você**: abrir o PR (`gh` não está instalado no Mac); tirar o repositório do OneDrive (`.env` e `firebase-service-account.json` sincronizam) e rotacionar a chave da service account.
-2. **Teste no browser feito** (Chrome headless + CDP, usuário de teste temporário, login por custom token): 31/31 — perfil com prazo de 7 dias, lição completa, revisita, flashcards, bloqueio → 401. Achou e corrigiu: teoria sem caminho para o Feynman (bug em produção desde o PR #3), dashboard com 404 se o perfil não existisse, call com valor errado descartando a mão. Login Google e cadastro por email testados à mão no local (o popup falhava no dev local pelo COOP `same-origin` do helmet; agora `same-origin-allow-popups`).
-3. Deploy (`functions,hosting`); depois rodar `DELETE /api/users/lessons/cache` uma vez para regenerar os exercícios com os prompts novos.
-4. Nos logs de produção: `[replay] inválido`, `[ia] opções rejeitadas`, `[ia] nova tentativa`, tempo da fase 2; com `CLAUDE_DEBUG=true`, ler `[proxy] req.ips` e trocar `trust proxy` de `true` pelo número de saltos.
-5. Com o console limpo, trocar `Content-Security-Policy-Report-Only` por `Content-Security-Policy` em `firebase.json`.
-6. Limpeza: apagar branches já mescladas (`feat/hand-replay`, `fix/revisao-nov-2026`, `feat/implementacao-maio-2026`).
-- Melhorias futuras: `firebase-admin` 14 (zera as 7 moderadas), build step do Tailwind (CSP sem `unsafe-inline`, sem FOUC), Firestore emulator para testes de integração, conferir a qualidade de poker dos textos de análise em escala.
+1. **Você**: testar em produção (login Google e cadastro por e-mail, uma lição completa, dashboard e flashcards no celular); tirar o repositório do OneDrive (`.env` e `firebase-service-account.json` sincronizam) e rotacionar a chave da service account.
+2. Nos logs de produção: `[fatos]` (quantas correções, quantos "trechos não encontrados"), `[ia] quiz rejeitado`, `[replay] inválido`, `[ia] opções rejeitadas`; com `CLAUDE_DEBUG=true`, ler `[proxy] req.ips` e trocar `trust proxy` de `true` pelo número de saltos.
+3. Com o console limpo, trocar `Content-Security-Policy-Report-Only` por `Content-Security-Policy` em `firebase.json`.
+4. Limpeza: apagar branches já mescladas (`feat/hand-replay`, `fix/revisao-nov-2026`, `feat/implementacao-maio-2026`, `fix/auditoria-nov-2026`).
+- Melhorias futuras: revisora com raciocínio ligado se a taxa de falso erro incomodar; `firebase-admin` 14 (zera as 7 moderadas), build step do Tailwind (CSP sem `unsafe-inline`, sem FOUC), Firestore emulator para testes de integração, conferir a qualidade de poker dos textos de análise em escala.
 
 **Decisões importantes:**
 - O servidor é a fonte da verdade do currículo: o cliente manda só o número do dia.

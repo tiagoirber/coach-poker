@@ -39,11 +39,11 @@ const { default: app } = await import('../app.js');
 
 // fetch falso da Anthropic. reply(body) → objeto JSON a devolver como texto
 // (ou { __raw } para controlar a resposta inteira).
-function stubClaude(reply, status = 200) {
+function stubClaude(reply, status = 200, review = () => ({ fixes: [] })) {
   vi.stubEnv('CLAUDE_API_KEY', 'test-key');
   const fetchMock = vi.fn(async (_url, init) => {
     const body = JSON.parse(init.body);
-    const out = reply(body);
+    const out = body.messages[0].content.startsWith('Revise os fatos') ? review(body) : reply(body);
     const payload = out?.__raw ?? { stop_reason: 'end_turn', content: [{ type: 'text', text: typeof out === 'string' ? out : JSON.stringify(out) }] };
     return {
       ok: status >= 200 && status < 300,
@@ -189,11 +189,11 @@ describe('callClaude — robustez da resposta', () => {
 });
 
 describe('POST /api/claude/lesson-exercises — paralelo + replay', () => {
-  it('faz 4 chamadas (quiz + 3 simulações) e grava no cache quando tudo é válido', async () => {
+  it('faz 5 chamadas (quiz + revisão do quiz + 3 simulações) e grava no cache quando tudo é válido', async () => {
     const fetchMock = stubClaude(exercisesRouter({ easy: makeValidSim(), medium: makeValidSim(), hard: makeValidSim() }));
     const res = await request(app).post('/api/claude/lesson-exercises').send({ day: 3 });
     expect(res.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
     expect(res.body.exercises.handSimulations.easy.replay).toHaveLength(11);
     expect(res.body.exercises.quiz.easy).toHaveLength(1);
     expect(dbMocks.set).toHaveBeenCalledTimes(1);
@@ -227,6 +227,22 @@ describe('POST /api/claude/lesson-exercises — paralelo + replay', () => {
       : makeValidSim()));
     const res = await request(app).post('/api/claude/lesson-exercises').send({ day: 3 });
     expect(res.status).toBe(502);
+  });
+
+  it('quiz com nível vazio na 1ª resposta → tenta de novo e entrega o quiz válido', async () => {
+    let quizCalls = 0;
+    const fetchMock = stubClaude((body) => {
+      if (!prompt(body).startsWith('Crie o quiz')) return makeValidSim();
+      quizCalls++;
+      return quizCalls === 1
+        ? { quiz: { easy: [question, question], medium: [], hard: [question] }, infiniteTraining: quizPayload.infiniteTraining }
+        : quizPayload;
+    });
+    const res = await request(app).post('/api/claude/lesson-exercises').send({ day: 3 });
+    expect(res.status).toBe(200);
+    expect(quizCalls).toBe(2);
+    expect(res.body.exercises.quiz.medium).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
   });
 
   it('pote do replay é recalculado no servidor', async () => {
@@ -272,6 +288,73 @@ describe('POST /api/claude/lesson-exercises — paralelo + replay', () => {
     const simBody = fetchMock.mock.calls.map(c => JSON.parse(c[1].body)).find(b => prompt(b).includes('nível FÁCIL'));
     expect(simBody.output_config.format.schema.properties.replay).toBeUndefined();
     expect(dbMocks.set).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('revisão de fatos de poker', () => {
+  const wrongTheory = { theory: 'Um flush draw aberto tem 8 outs (9 menos 1 pela ilusão).', keyPoints: ['a', 'b'], tip: 'dica' };
+
+  it('teoria: aplica a correção e grava a versão corrigida no cache', async () => {
+    const fetchMock = stubClaude(() => wrongTheory, 200, () => ({
+      fixes: [{ problem: 'flush draw tem 9 outs', realError: true, find: '8 outs (9 menos 1 pela ilusão)', replace: '9 outs' }],
+    }));
+    const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
+    expect(res.status).toBe(200);
+    expect(res.body.lesson.theory).toBe('Um flush draw aberto tem 9 outs.');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(dbMocks.set).toHaveBeenCalledWith(expect.objectContaining({ theory: 'Um flush draw aberto tem 9 outs.' }), { merge: true });
+  });
+
+  it('o prompt da revisão traz as regras de fatos e o conteúdo a revisar', async () => {
+    const fetchMock = stubClaude(() => theory);
+    await request(app).post('/api/claude/lesson').send({ day: 1 });
+    const body = JSON.parse(fetchMock.mock.calls[1][1].body);
+    expect(prompt(body)).toContain('Texto da teoria.');
+    expect(body.system).toContain('flush draw = 9 outs');
+    expect(body.thinking).toEqual({ type: 'disabled' });
+  });
+
+  it('revisora fora do ar → entrega a teoria original e NÃO grava no cache', async () => {
+    stubClaude(() => theory, 200, () => 'isto não é JSON de revisão');
+    const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
+    expect(res.status).toBe(200);
+    expect(res.body.lesson.theory).toBe('Texto da teoria.');
+    expect(dbMocks.set).not.toHaveBeenCalled();
+  });
+
+  it('correção que não acha o trecho → entrega, mas NÃO grava no cache', async () => {
+    stubClaude(() => theory, 200, () => ({ fixes: [{ problem: 'x', realError: true, find: 'trecho que não existe', replace: 'y' }] }));
+    const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
+    expect(res.status).toBe(200);
+    expect(dbMocks.set).not.toHaveBeenCalled();
+  });
+
+  it('correção que deixa a teoria inválida é descartada', async () => {
+    stubClaude(() => theory, 200, () => ({ fixes: [{ problem: 'x', realError: true, find: 'Texto da teoria.', replace: '    ' }] }));
+    const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
+    expect(res.body.lesson.theory).toBe('Texto da teoria.');
+    expect(dbMocks.set).not.toHaveBeenCalled();
+  });
+
+  it('quiz: corrige o índice da resposta certa quando a revisora aponta o erro', async () => {
+    stubClaude(exercisesRouter({ easy: makeValidSim(), medium: makeValidSim(), hard: makeValidSim() }), 200, () => ({
+      fixes: [], correctFixes: [{ problem: 'a conta dá a opção B', level: 'easy', question: 0, correct: 1 }],
+    }));
+    const res = await request(app).post('/api/claude/lesson-exercises').send({ day: 3 });
+    expect(res.body.exercises.quiz.easy[0].correct).toBe(1);
+    expect(res.body.exercises.quiz.medium[0].correct).toBe(0);
+    expect(dbMocks.set).toHaveBeenCalledTimes(1);
+  });
+
+  it('quiz: aplica a correção nas perguntas', async () => {
+    stubClaude(exercisesRouter({ easy: makeValidSim(), medium: makeValidSim(), hard: makeValidSim() }), 200, () => ({
+      fixes: [{ problem: 'texto errado', realError: true, find: 'Pergunta de teste', replace: 'Pergunta corrigida' }],
+    }));
+    // a pergunta padrão dos testes é 'q': ajusta o payload para conter o trecho
+    quizPayload.quiz.easy = [{ ...question, question: 'Pergunta de teste' }];
+    const res = await request(app).post('/api/claude/lesson-exercises').send({ day: 3 });
+    quizPayload.quiz.easy = [question];
+    expect(res.body.exercises.quiz.easy[0].question).toBe('Pergunta corrigida');
   });
 });
 

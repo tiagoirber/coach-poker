@@ -9,6 +9,8 @@
 // POSITIONS e cartas passam pelo regex de parseCards.
 // =============================================================
 
+import { getNarrator } from './speech.js';
+
 const POSITIONS = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
 // Ordem horária na mesa; o assento do Hero sempre ocupa o slot 0 (embaixo)
 const CLOCKWISE = ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'];
@@ -118,8 +120,10 @@ export function mountReplay(container, sim, { onDecision } = {}) {
           <button type="button" class="rp-btn" data-act="next" aria-label="Próximo lance">⏭</button>
           <div class="rp-prog"></div>
           <button type="button" class="rp-btn" data-act="speed" aria-label="1x, velocidade">1x</button>
+          <button type="button" class="rp-btn" data-act="voice" aria-pressed="true" hidden></button>
         </div>
         <button type="button" class="rp-skip" data-act="skip">⏩ Ir para a decisão</button>
+        <label class="rp-voicebar" hidden>Voz <select class="rp-voice-select" aria-label="Escolher a voz da narração"></select></label>
       </div>
     </div>`;
 
@@ -130,6 +134,9 @@ export function mountReplay(container, sim, { onDecision } = {}) {
   const boardEl = q('.rp-board');
   const playBtn = q('[data-act="play"]');
   const skipBtn = q('[data-act="skip"]');
+  const voiceBtn = q('[data-act="voice"]');
+  const voiceBar = q('.rp-voicebar');
+  const voiceSelect = q('.rp-voice-select');
 
   const heroPos = sim.table.seats.find(s => s.hero === true).pos;
   const offset = CLOCKWISE.indexOf(heroPos);
@@ -199,6 +206,52 @@ export function mountReplay(container, sim, { onDecision } = {}) {
   let shownBoard = 0;
   let destroyed = false;
 
+  // ── Narração por voz ───────────────────────────────────────────
+  // A fala conduz o ritmo (o passo seguinte vem quando ela termina); mudo,
+  // sem voz ou bloqueada pelo navegador → o temporizador de sempre.
+  const narrator = getNarrator();
+  const panel = container.closest('.step-panel');
+  const isActive = () => !panel || panel.classList.contains('active');
+  let speakingStep = false;
+  let stepStartedAt = 0;
+
+  function updateVoiceUi() {
+    voiceBtn.hidden = !narrator.available;
+    const on = !narrator.muted;
+    voiceBtn.textContent = on ? '🔊' : '🔇';
+    voiceBtn.setAttribute('aria-pressed', String(on));
+    voiceBtn.setAttribute('aria-label', on ? 'Silenciar narração' : 'Ativar narração');
+    const many = narrator.voices.length > 1;
+    voiceBar.hidden = !(narrator.available && many);
+    if (many && voiceSelect.options.length !== narrator.voices.length) {
+      voiceSelect.innerHTML = '';
+      for (const v of narrator.voices) voiceSelect.add(new Option(v.name, v.name));
+    }
+    voiceSelect.value = narrator.voiceName;
+  }
+  const unsubscribeVoice = narrator.onChange(updateVoiceUi);
+  updateVoiceUi();
+
+  function speakStep(i) {
+    speakingStep = false;
+    if (i < 0 || !isActive() || !narrator.available || narrator.muted) return;
+    // textContent do nó já renderizado: as entidades (&amp;) chegam decodificadas
+    const text = lines[i]?.lastChild?.textContent;
+    speakingStep = narrator.speak(text, {
+      rate: speed,
+      onend: () => {
+        if (destroyed || i !== cur) return;
+        speakingStep = false;
+        if (!playing || sim.replay[i].action === 'decision') return;
+        const wait = Math.max(350, 1200 - (Date.now() - stepStartedAt)) / speed;
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (playing && !destroyed && cur === i) go(cur + 1, false); }, wait);
+      },
+      // 'not-allowed' (autoplay bloqueado) etc.: volta ao ritmo por temporizador
+      onerror: () => { if (i === cur) { speakingStep = false; schedule(); } },
+    });
+  }
+
   function render(i, jump) {
     const st = stateAt(sim, i);
     const step = sim.replay[i];
@@ -267,10 +320,13 @@ export function mountReplay(container, sim, { onDecision } = {}) {
     }
   }
 
-  function go(i, jump) {
+  // speak: por padrão só fala se estiver tocando; navegação manual passa true
+  function go(i, jump, speak = playing) {
     if (destroyed) return;
     cur = Math.max(0, Math.min(sim.replay.length - 1, i));
+    stepStartedAt = Date.now();
     render(cur, jump);
+    if (speak) speakStep(cur); else { speakingStep = false; narrator.cancel(); }
     schedule();
   }
 
@@ -280,13 +336,16 @@ export function mountReplay(container, sim, { onDecision } = {}) {
     const step = sim.replay[cur];
     if (step.action === 'decision') return;
     const ms = Math.min(7000, 1500 + 35 * String(step.narration || '').length) / speed;
-    timer = setTimeout(() => go(cur + 1, false), ms);
+    // Falando: o avanço vem do fim da fala; este temporizador é só reserva
+    // (o onend do navegador às vezes não dispara)
+    timer = setTimeout(() => go(cur + 1, false), speakingStep ? Math.max(ms * 2, 4000) : ms);
   }
 
   function setPlaying(value) {
     playing = value;
     playBtn.textContent = value ? '⏸' : '▶';
     playBtn.setAttribute('aria-label', value ? 'Pausar' : 'Tocar');
+    if (value) speakStep(cur); else { speakingStep = false; narrator.cancel(); }
     schedule();
   }
 
@@ -294,12 +353,13 @@ export function mountReplay(container, sim, { onDecision } = {}) {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (!act) return;
     if (act === 'play') {
-      if (cur === sim.replay.length - 1) { go(0, true); setPlaying(true); }
+      if (cur === sim.replay.length - 1) { go(0, true, false); setPlaying(true); }
       else if (cur < 0) { setPlaying(true); go(0, false); }
       else setPlaying(!playing);
-    } else if (act === 'next') go(cur + 1, false);
-    else if (act === 'prev') go(cur - 1, true);
-    else if (act === 'skip') go(sim.replay.length - 1, true);
+    } else if (act === 'next') go(cur + 1, false, true);
+    else if (act === 'prev') go(cur - 1, true, true);
+    else if (act === 'skip') go(sim.replay.length - 1, true, true);
+    else if (act === 'voice') toggleVoice();
     else if (act === 'speed') {
       speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1;
       e.target.textContent = `${speed}x`;
@@ -308,6 +368,33 @@ export function mountReplay(container, sim, { onDecision } = {}) {
     }
   };
   container.addEventListener('click', onClick);
+
+  function toggleVoice() {
+    narrator.setMuted(!narrator.muted);
+    updateVoiceUi();
+    if (narrator.muted) { speakingStep = false; schedule(); return; }
+    speakStep(cur);
+    schedule();
+  }
+  voiceSelect.addEventListener('change', () => {
+    narrator.setVoice(voiceSelect.value);
+    if (!narrator.muted && isActive()) speakStep(cur);
+    schedule();
+  });
+  // Tecla M liga/desliga a voz — só no replay visível e fora de campos de texto
+  const onKey = (e) => {
+    if (e.key.toLowerCase() !== 'm' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (!narrator.available || !container.getClientRects().length || !isActive()) return;
+    toggleVoice();
+  };
+  document.addEventListener('keydown', onKey);
+
+  // Saiu da etapa (painel escondido): pausa e cala, senão a voz continua por cima da próxima tela
+  const panelWatcher = panel ? new MutationObserver(() => {
+    if (!isActive() && !destroyed) setPlaying(false);
+  }) : null;
+  panelWatcher?.observe(panel, { attributes: true, attributeFilter: ['class'] });
 
   // Os painéis de simulação são montados escondidos (step-panel inativo).
   // Só começa a tocar quando o replay aparece na tela, senão chegaria à
@@ -330,6 +417,10 @@ export function mountReplay(container, sim, { onDecision } = {}) {
       clearTimeout(timer);
       observer?.disconnect();
       container.removeEventListener('click', onClick);
+      document.removeEventListener('keydown', onKey);
+      panelWatcher?.disconnect();
+      unsubscribeVoice();
+      if (speakingStep) narrator.cancel();
     },
   };
 }

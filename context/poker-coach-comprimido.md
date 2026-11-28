@@ -54,3 +54,8 @@ frontend/js/curriculum.js → CURRICULUM + XP_BY_CATEGORY (dados puros, lidos pe
 - `reviewFacts` (claude.js) + `pokerFacts.js`: trechos exatos a trocar (`realError`) e `correctFixes` no quiz; sem revisão → entrega e não cacheia. Teoria 6-18s na 1ª geração.
 - Conserto: quiz com nível vazio agora tenta de novo; teoria tinha ficado sem botão para o Feynman desde o #3.
 - Pendências: testar em produção, tirar o repo do OneDrive + rotacionar chave, olhar logs `[fatos]`, CSP enforcing, limpar branches.
+
+## Narração por voz (pós-sessão 6)
+- `frontend/js/speech.js` (voz do navegador, grátis): `toSpeech` converte cartas/valores/posições para fala; `pickVoice` ranqueia vozes pt-BR; `getNarrator` compartilhado (mudo/voz no localStorage `rp_voice_muted`/`rp_voice_name`).
+- `handReplay.js`: a fala conduz o ritmo; reserva por temporizador; 🔊/🔇 e tecla M; cala ao sair da etapa. 199 testes, E2E 31/31, Lighthouse da lição 100.
+- Qualidade depende do aparelho (Mac: Luciana; Edge: vozes Natural; Chrome: Google). Troca futura por voz neural = trocar `speak()`.

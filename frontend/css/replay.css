@@ -83,6 +83,13 @@
 .rp-btn { background:#1f2937; color:#e5e7eb; border:1px solid rgba(255,255,255,.12); border-radius:8px; padding:6px 12px; min-height:var(--tap); min-width:var(--tap); font-size:14px; cursor:pointer; }
 .rp-btn:hover { background:#273444; }
 .rp-prog { flex:1; display:flex; gap:3px; }
+/* Narração por voz: botão (ligado = borda dourada) e seletor de voz */
+.rp-btn[data-act="voice"] { font-size:18px; }
+.rp-btn[data-act="voice"][aria-pressed="true"] { border-color:rgba(200,160,69,.6); background:#2a2a1b; }
+.rp-voicebar { display:flex; align-items:center; gap:8px; font-size:var(--fs-sm); color:var(--ink-2); }
+.rp-voicebar[hidden] { display:none; }
+.rp-voice-select { flex:1; min-width:0; min-height:var(--tap); padding:6px 10px; font-size:var(--fs-sm); color:var(--ink);
+  background:#1f2937; border:1px solid rgba(255,255,255,.12); border-radius:8px; }
 .rp-tick { position:relative; flex:1; height:var(--tap); background:none; cursor:pointer; border:0; padding:0; }
 .rp-tick[aria-hidden] { height:20px; cursor:default; }
 .rp-tick::before { content:''; position:absolute; left:0; right:0; top:50%; height:6px; margin-top:-3px; border-radius:3px; background:rgba(255,255,255,.12); transition:background .2s; }

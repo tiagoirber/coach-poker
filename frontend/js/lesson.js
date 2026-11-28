@@ -87,6 +87,7 @@ const STEPS = [
   { id:'training',    label:'Treino ∞',   icon:'♾️' },
 ];
 const STEP_NEXT = {
+  'theory':     'feynman',
   'feynman':    'quiz-easy',
   'quiz-easy':  'quiz-medium',
   'quiz-medium':'quiz-hard',

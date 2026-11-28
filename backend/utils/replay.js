@@ -192,6 +192,15 @@ export function optionKind(label) {
 // Opções precisam ser ações legais no momento da decisão.
 // Enfrentando aposta: fold, call, raise, all-in. Sem aposta: check, bet, all-in.
 // "Call Xbb" precisa bater com o valor que o Hero realmente paga.
+// A IA erra o valor do call com frequência; o servidor sabe o valor exato,
+// então corrige o rótulo em vez de descartar a mão inteira.
+export function fixCallAmounts(options, toCall) {
+  if (!(toCall > 0) || !Array.isArray(options)) return options;
+  return options.map(opt => optionKind(opt) === 'call'
+    ? String(opt).replace(/(\d+(?:[.,]\d+)?)(\s*bb)/i, `${toCall}$2`)
+    : opt);
+}
+
 export function optionsProblem(options, toCall) {
   const legal = toCall > 0 ? ['fold', 'call', 'raise', 'allin'] : ['check', 'bet', 'allin'];
   for (const opt of options) {

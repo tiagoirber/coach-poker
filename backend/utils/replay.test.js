@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateReplay, applyReplay, recomputePots, checkBetting, decisionMath, optionsProblem } from './replay.js';
+import { validateReplay, applyReplay, recomputePots, checkBetting, decisionMath, fixCallAmounts, optionsProblem } from './replay.js';
 import { makeValidSim } from './replay.fixture.js';
 
 describe('validateReplay', () => {
@@ -219,5 +219,18 @@ describe('optionsProblem — opções legais na decisão', () => {
     expect(optionsProblem(['Check', 'Check-raise via check'], 0)).toMatch(/não é uma ação/);
     expect(optionsProblem(['Check e fold ao bet adversário', 'Bet 2bb'], 0)).toMatch(/não é uma ação/);
     expect(optionsProblem(['Bet 2bb', 'bet 2bb'], 0)).toMatch(/repetidas/);
+  });
+});
+
+describe('fixCallAmounts — corrige o valor do call', () => {
+  it('troca o valor errado pelo valor exato a pagar', () => {
+    const fixed = fixCallAmounts(['Fold', 'B) Call 2.4bb', 'Raise para 8bb'], 2);
+    expect(fixed).toEqual(['Fold', 'B) Call 2bb', 'Raise para 8bb']);
+    expect(optionsProblem(fixed, 2)).toBeNull();
+  });
+
+  it('não mexe sem aposta pendente nem em call sem valor', () => {
+    expect(fixCallAmounts(['Check', 'Bet 2bb'], 0)).toEqual(['Check', 'Bet 2bb']);
+    expect(fixCallAmounts(['Fold', 'Call'], 3)).toEqual(['Fold', 'Call']);
   });
 });

@@ -20,9 +20,10 @@ let currentFilter = 'all';    // Filtro de semana ativo
 fbAuth.onAuthStateChanged(async (user) => {
   if (!user) return; // auth.js já redireciona se não logado
 
-  // Carrega tudo em paralelo (mais rápido que sequencial)
+  // /users/me primeiro: é ele que cria o perfil se o login não conseguiu criar,
+  // e sem perfil /progress/me responde 404. O resto vai em paralelo.
+  await loadUserData();
   await Promise.all([
-    loadUserData(),
     loadProgress(),
     loadLeaderboard(),
   ]);

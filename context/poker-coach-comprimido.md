@@ -1,5 +1,5 @@
 # Poker Coach 90d
-> Comprimido em: 2026-11-28 | Sessão 5: auditoria completa + correção de tudo na branch `fix/auditoria-nov-2026` (não commitada, não deployada)
+> Comprimido em: 2026-11-28 | Sessão 5: auditoria completa + correção de tudo na branch `fix/auditoria-nov-2026` (commitada e no GitHub, PR a abrir, não deployada; teste no browser 31/31)
 
 ## Objetivo do projeto
 Plataforma web de coaching de poker com IA. Currículo de 91 dias (teoria, Feynman avaliado pela IA, quizzes, 3 simulações com replay animado, Treino ∞, flashcards) gerado sob demanda pela API Claude. Projeto solo em `https://poker-coach-ia.web.app`.

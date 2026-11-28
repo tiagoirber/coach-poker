@@ -26,7 +26,7 @@ import {
 } from '../utils/pokerLanguage.js';
 import { db } from '../config/firebase.js';
 import { extractJson } from '../utils/extractJson.js';
-import { applyReplay, decisionMath, optionsProblem } from '../utils/replay.js';
+import { applyReplay, decisionMath, fixCallAmounts, optionsProblem } from '../utils/replay.js';
 import {
   THEORY_SCHEMA, QUIZ_SCHEMA, FEYNMAN_SCHEMA, simSchema,
   validateTheory, validateQuiz, validateSim, validateFeynman, seatsToArray, normalizeAnalysis,
@@ -334,7 +334,9 @@ async function finishSim(sim, withReplay, label) {
   if (withReplay) {
     replayOk = applyReplay(sim, label);
     if (replayOk) {
-      const problem = optionsProblem(sim.options, decisionMath(sim).toCall);
+      const { toCall } = decisionMath(sim);
+      sim.options = fixCallAmounts(sim.options, toCall);
+      const problem = optionsProblem(sim.options, toCall);
       if (problem) {
         console.warn(`[ia] opções rejeitadas ${label}: ${problem}`);
         optionsOk = false;

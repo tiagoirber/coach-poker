@@ -28,9 +28,10 @@ import { db } from '../config/firebase.js';
 import { extractJson } from '../utils/extractJson.js';
 import { applyReplay, decisionMath, fixCallAmounts, optionsProblem } from '../utils/replay.js';
 import {
-  THEORY_SCHEMA, QUIZ_SCHEMA, FEYNMAN_SCHEMA, simSchema,
-  validateTheory, validateQuiz, validateSim, validateFeynman, seatsToArray, normalizeAnalysis,
+  THEORY_SCHEMA, QUIZ_SCHEMA, FEYNMAN_SCHEMA, FACT_REVIEW_SCHEMA, simSchema,
+  validateTheory, validateQuiz, validateSim, validateFeynman, validateFactReview, seatsToArray, normalizeAnalysis,
 } from '../utils/lessonSchema.js';
+import { POKER_FACTS_RULES, FACT_REVIEW_SYSTEM, buildFactReviewPrompt, applyFixes } from '../utils/pokerFacts.js';
 import {
   CURRICULUM, CASH_DAY, NO_REPLAY_DAYS, parseDay, getTopic, isReviewDay, weekTopics,
 } from '../utils/curriculum.js';
@@ -64,7 +65,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // noThinking: desliga o raciocínio interno (permitido no Haiku 5.5 com effort
 // low). Usado nas simulações: medido em produção, raciocínio + roteiro do
 // replay passavam de 10k tokens e estouravam os 55s.
-async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncation = false, schema, noThinking = false } = {}) {
+async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncation = false, schema, noThinking = false, timeoutMs = CLAUDE_TIMEOUT_MS } = {}) {
   const apiKey = process.env.CLAUDE_API_KEY;
   if (!apiKey) throw new Error('CLAUDE_API_KEY não configurada no servidor.');
 
@@ -96,7 +97,7 @@ async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncati
   for (let attempt = 0; ; attempt++) {
     response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      signal: AbortSignal.timeout(Math.max(1_000, CLAUDE_TIMEOUT_MS - (Date.now() - started))),
+      signal: AbortSignal.timeout(Math.max(1_000, timeoutMs - (Date.now() - started))),
       headers: {
         'Content-Type':      'application/json',
         'x-api-key':         apiKey,
@@ -181,7 +182,9 @@ function buildSystemPrompt(isCash, { narrative = false } = {}) {
 Crie conteúdo didático rico em português brasileiro, com linguagem clara para iniciantes a intermediários.
 Use notação de cartas: A♠ K♥ Q♦ J♣ T=10.
 
-${POKER_VOCAB_RULES}${narrative ? '\n\n' + POKER_BR_NARRATIVE_PROMPT : ''}`;
+${POKER_VOCAB_RULES}
+
+${POKER_FACTS_RULES}${narrative ? '\n\n' + POKER_BR_NARRATIVE_PROMPT : ''}`;
 }
 
 const contextRule = (isCash) => isCash
@@ -429,9 +432,11 @@ router.post('/lesson', verifyToken, requireActiveAccess, claudeLimiter, async (r
     // O limite inclui o raciocínio do modelo; a teoria usa ~600-1000 tokens.
     const text = await callClaude(buildSystemPrompt(isCash), buildTheoryPrompt(topic, isCash), 4000, { schema: THEORY_SCHEMA });
     const t = parseAi(text, validateTheory);
-    const lesson = { theory: t.theory, keyPoints: t.keyPoints, tip: t.tip };
+    const rev = await reviewFacts({ theory: t.theory, keyPoints: t.keyPoints, tip: t.tip }, 'teoria da lição',
+      `lesson day=${day}`, validateTheory);
+    const lesson = rev.content;
 
-    if (!forceNew) {
+    if (!forceNew && rev.reviewed) {
       try {
         await lessonRef(day).set(lesson, { merge: true });
       } catch (e) {
@@ -444,6 +449,33 @@ router.post('/lesson', verifyToken, requireActiveAccess, claudeLimiter, async (r
   }
 });
 
+// ── Revisão de fatos de poker ──────────────────────────────────────────────
+// Segunda chamada, curta (raciocínio desligado, saída só com trechos a trocar).
+// Nunca bloqueia o aluno: se falhar, estourar o tempo ou achar um erro que não
+// dá para aplicar, entrega o conteúdo mesmo assim com reviewed=false — e quem
+// chamou NÃO grava no cache global, para a próxima visita tentar de novo.
+const FACT_REVIEW_TIMEOUT_MS = 10_000;
+
+async function reviewFacts(content, what, label, validator) {
+  try {
+    const text = await callClaude(FACT_REVIEW_SYSTEM, buildFactReviewPrompt(what, content), 1500,
+      { schema: FACT_REVIEW_SCHEMA, noThinking: true, timeoutMs: FACT_REVIEW_TIMEOUT_MS });
+    const review = extractJson(text);
+    if (!validateFactReview(review)) throw new Error('revisão fora do formato');
+    if (!review.fixes.length) return { content, reviewed: true };
+
+    const { content: fixed, applied, missed, missedFinds } = applyFixes(content, review.fixes);
+    console.warn(`[fatos] ${label}: ${applied} correção(ões) aplicada(s), ${missed} sem trecho correspondente —`,
+      review.fixes.map(f => f.problem).join(' | ').slice(0, 400));
+    if (missed) console.warn(`[fatos] ${label} trechos não encontrados:`, JSON.stringify(missedFinds).slice(0, 500));
+    if (!validator(fixed)) throw new Error('conteúdo corrigido ficou inválido');
+    return { content: fixed, reviewed: missed === 0 };
+  } catch (e) {
+    console.warn(`[fatos] revisão indisponível ${label}:`, e.message);
+    return { content, reviewed: false };
+  }
+}
+
 // O schema não impõe "1 pergunta por nível": a IA às vezes põe 2 no fácil e deixa
 // o médio vazio. Nesse caso tenta de novo uma vez (mesmo orçamento de tempo das simulações).
 async function generateQuiz(topic, isCash, label) {
@@ -452,7 +484,13 @@ async function generateQuiz(topic, isCash, label) {
     const text = await callClaude(buildSystemPrompt(isCash), buildQuizPrompt(topic, isCash), 6000, { schema: QUIZ_SCHEMA });
     const data = extractJson(text);
     const quiz = validateQuiz(data);
-    if (quiz) return quiz;
+    if (quiz) {
+      // Sem folga de tempo, entrega sem revisar (e sem cachear)
+      if (Date.now() - t0 > 30_000) return { ...quiz, reviewed: false };
+      const rev = await reviewFacts(quiz.quiz, 'quiz da lição', label,
+        (q) => !!validateQuiz({ quiz: q, infiniteTraining: quiz.infiniteTraining }));
+      return { quiz: rev.content, infiniteTraining: quiz.infiniteTraining, reviewed: rev.reviewed };
+    }
 
     // Só o formato (sem o texto das perguntas): mostra qual nível/campo falhou
     const shape = data ? JSON.stringify(Object.fromEntries(['easy', 'medium', 'hard'].map(l =>
@@ -511,6 +549,7 @@ router.post('/lesson-exercises', verifyToken, requireActiveAccess, claudeLimiter
         console.warn(`[lesson-exercises] day=${day} ${level} falhou:`, r.reason?.message);
       }
     });
+    if (!quizResult.value.reviewed) complete = false;
     if (!Object.keys(handSimulations).length) throw simResults[0].reason;
 
     const exercises = { quiz: quizResult.value.quiz, handSimulations, infiniteTraining: quizResult.value.infiniteTraining };

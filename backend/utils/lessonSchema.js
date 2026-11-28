@@ -25,6 +25,11 @@ const QUESTION = obj({ question: str, options: strArray, correct: int, explanati
 
 export const THEORY_SCHEMA = obj({ theory: str, keyPoints: strArray, tip: str });
 
+// Revisão de fatos: só trechos exatos a trocar (ver pokerFacts.js).
+export const FACT_REVIEW_SCHEMA = obj({
+  fixes: { type: 'array', items: obj({ problem: str, find: str, replace: str }) },
+});
+
 export const QUIZ_SCHEMA = obj({
   quiz: obj({
     easy:   { type: 'array', items: QUESTION },
@@ -129,6 +134,11 @@ export function validateSim(sim) {
   if (!validOptions(sim.options, sim.correct)) return 'correct fora das opções';
   if (!filled(sim.analysis?.explanation)) return 'analysis.explanation vazia';
   return true;
+}
+
+export function validateFactReview(r) {
+  return !!r && Array.isArray(r.fixes)
+    && r.fixes.every(f => f && typeof f.problem === 'string' && typeof f.find === 'string' && typeof f.replace === 'string');
 }
 
 export function validateFeynman(f) {

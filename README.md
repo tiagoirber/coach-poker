@@ -40,10 +40,10 @@ Plataforma web de coaching de poker com IA. O aluno segue um currículo de 90 di
 
 ## Decisões arquiteturais importantes
 
-### Cache em dois níveis
-- **Nível 1 — Firestore** (`lessons/day_X`): cache global compartilhado. Na primeira visita de qualquer usuário a uma lição, o conteúdo é gerado via IA e salvo aqui.
-- **Nível 2 — localStorage** (`lesson_v8_<day>`): cache local por sessão/usuário. Na segunda visita do mesmo usuário, `forceNew: true` é enviado ao backend, gerando conteúdo novo e atualizando o Firestore.
-- `LESSON_CACHE_VER` (atualmente `v8`) é exportado de `config.js` e usado em `lesson.js` e `flashcards.js`. **Bumpar só ao mudar o schema JSON da lição** — invalida o cache de todos os usuários.
+### Cache de lições
+- **Firestore** (`lessons/day_X`): cache global compartilhado. A teoria é gerada uma vez e sempre relida daqui.
+- **Exercícios**: na 1ª visita do navegador vêm do cache global (ou são gerados); a partir da 2ª visita (`lesson_visits_<day>` no localStorage) o frontend pede `forceNew: true` e recebe quiz e simulações novos, sem sobrescrever o cache.
+- O cliente manda só o número do dia; título, categoria e XP saem de `frontend/js/curriculum.js` no servidor.
 
 ### Progressão linear e bloqueada
 Não é possível pular etapas. A ordem é estrita: Teoria → Feynman → Quiz E/M/D → Simulação E/M/D → Treinamento Infinito. Cada etapa só é habilitada após a anterior ser concluída. O stepper visual no topo da lição reflete o estado atual.
@@ -82,7 +82,7 @@ O response do Claude não é confiável quanto a markdown fences. O backend tent
 - [x] Contexto MTT (dias 1–90) vs Cash Game (dia 91) separados
 - [x] Dia 91 (bônus Cash Game) no currículo e backend
 - [x] Progressão bloqueada no backend (guard `day > 91`, transação Firestore)
-- [x] Flashcards com spaced repetition — bug de versão de cache corrigido (`LESSON_CACHE_VER` centralizado)
+- [x] Flashcards com spaced repetition, sincronizados no Firestore
 - [x] Dashboard com currículo, XP, streak, dias restantes sem valor negativo
 - [x] Chat com coach IA (Claude Sonnet)
 - [x] Painel admin para gestão de usuários
@@ -129,8 +129,9 @@ frontend/
   index.html              → login/auth
   css/glass.css           → glassmorphism custom
   js/
-    config.js             → Firebase init + CURRICULUM + LESSON_CACHE_VER
-    api.js                → wrapper fetch (userApi, progressApi, claudeApi)
+    curriculum.js         → CURRICULUM + XP_BY_CATEGORY (dados puros, lidos também pelo backend)
+    config.js             → Firebase init + reexporta curriculum.js
+    api.js                → wrapper fetch (userApi, progressApi, claudeApi, flashcardApi)
     lesson.js             → lógica completa da lição
     dashboard.js          → currículo, progresso, XP, streak
     flashcards.js         → spaced repetition
@@ -153,8 +154,7 @@ CLAUDE.md                 → instruções detalhadas para o Claude Code
 - `backend/middleware/auth.js`
 - `firestore.rules` e `firebase.json`
 - Schema dos documentos Firestore (campos de `lessons/day_X` e `completedLessons`)
-- `CURRICULUM` em `config.js` (ordem e IDs dos dias)
-- `LESSON_CACHE_VER` em `config.js` (bumpar só ao mudar o schema JSON da lição)
+- `CURRICULUM` em `frontend/js/curriculum.js` (ordem e números dos dias)
 
 ### Convenções
 - Código em inglês; comentários, commits e documentação em português.

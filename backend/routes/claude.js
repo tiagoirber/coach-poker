@@ -272,6 +272,19 @@ const EXAMPLE_SIM = {
 };
 const EXAMPLE_TAIL = { pot: '5.9bb', stack: '47.8bb' };
 
+// O modelo rápido converge para a mesma mão (QQ) quando pedimos "varie".
+// O sorteio é do servidor: a mão e a posição do Hero vêm prontas no prompt.
+const RANKS = 'AKQJT98765432';
+const SUITS = ['♠', '♥', '♦', '♣'];
+const HERO_POSITIONS = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function randomHeroSeed() {
+  const [r1, r2] = [pick([...RANKS]), pick([...RANKS])];
+  const s1 = pick(SUITS);
+  const s2 = r1 === r2 ? pick(SUITS.filter((s) => s !== s1)) : pick(SUITS);
+  return { hand: `${r1}${s1}${r2}${s2}`, position: pick(HERO_POSITIONS) };
+}
+
 function buildSimPrompt(level, topic, isCash, withReplay, { vary = false } = {}) {
   const example = { ...EXAMPLE_SIM, ...(withReplay ? EXAMPLE_REPLAY : {}), ...EXAMPLE_TAIL };
   const rules = [
@@ -289,7 +302,9 @@ function buildSimPrompt(level, topic, isCash, withReplay, { vary = false } = {})
   ];
   if (withReplay) rules.push(REPLAY_RULES);
   else rules.push('Formato de mesa do tema: heads-up = só 2 jogadores (o BTN posta o small blind); short deck = baralho sem as cartas 2 a 5. Não inclua "table" nem "replay".');
-  if (vary) rules.push('Varie posições, mãos e boards — evite o spot mais óbvio do tema.');
+  const seed = randomHeroSeed();
+  rules.push(`Mão do Hero SORTEADA: ${seed.hand} na posição ${seed.position}. Use exatamente essa mão e posição; só troque se for impossível ilustrar o tema com elas (nesse caso, escolha uma mão DIFERENTE de pares altos como QQ/KK/AA).`);
+  if (vary) rules.push('Varie boards e ações dos vilões — evite o spot mais óbvio do tema e não repita a situação de uma mão difícil típica.');
 
   return `Crie UMA simulação de mão de poker de nível ${LEVEL_NAME[level]} sobre a lição abaixo.
 ${topicBlock(topic)}

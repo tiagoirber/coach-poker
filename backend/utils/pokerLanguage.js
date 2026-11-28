@@ -51,7 +51,7 @@ export const POKER_VOCAB_RULES = `
 VOCABULÁRIO DE POKER (português do Brasil, como jogadores brasileiros falam):
 - Substantivos e jargão técnico SEMPRE em inglês: call, fold, raise, check, bet, all-in, bluff, range, equity, pot odds, EV, GTO, MDF, ICM, c-bet, barrel, float, squeeze, 3-bet, 4-bet, overbet, check-raise, value bet, draw, outs, blocker, kicker, nuts, showdown, stack, blinds, ante, board, flop, turn, river, small blind, big blind, button, BTN, CO, HJ, UTG, SB, BB, straight, flush, full house, set (par na mão + carta do board), trips (par no board + carta na mão).
 - Verbos podem ser em português: pagou / deu call, aumentou / deu raise / relançou, desistiu / foldou, checou / deu check, apostou.
-- "trinca" é o nome genérico em português para three of a kind; quando a diferença importar, diga set ou trips.
+- NUNCA diga "trinca": three of a kind é sempre set (par na mão) ou trips (par no board), ex.: "set de 7", "trips de damas" → "trips de Q".
 - NUNCA use traduções literais: "fracasso" (flop), "virada" (turn), "rio" (river), "grande/pequeno cego", "botão do negociante", "tábua", "verificar" (check), "chamar" (call), "mão cheia", "reta" ou "sequência" como nome da mão (straight), "cor" (flush), "ruas" (streets).
 - Evite "dobrar": é ambíguo (fold ou raise). Diga a ação pelo nome.
 - Use "board" para as cartas comunitárias e "mesa" só para a mesa física.

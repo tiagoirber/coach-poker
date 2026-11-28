@@ -121,7 +121,7 @@
 }
 
 /* Celular: mesa em cima, narração embaixo, cartas menores */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .rp { flex-direction:column; }
   .rp-stage, .rp-side { flex-basis:auto; width:100%; }
   .rp-felt { width:auto; margin:28px 10px 24px; aspect-ratio:4/3.4; }

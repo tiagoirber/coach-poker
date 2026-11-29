@@ -278,14 +278,16 @@ const RANKS = 'AKQJT98765432';
 const SUITS = ['♠', '♥', '♦', '♣'];
 const HERO_POSITIONS = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-function randomHeroSeed() {
-  const [r1, r2] = [pick([...RANKS]), pick([...RANKS])];
+// avoid: valores já usados pelas outras simulações da mesma lição (mãos distintas).
+function randomHeroSeed(avoid = []) {
+  const pool = [...RANKS].filter((r) => !avoid.includes(r));
+  const [r1, r2] = [pick(pool), pick(pool)];
   const s1 = pick(SUITS);
   const s2 = r1 === r2 ? pick(SUITS.filter((s) => s !== s1)) : pick(SUITS);
   return { hand: `${r1}${s1}${r2}${s2}`, position: pick(HERO_POSITIONS) };
 }
 
-function buildSimPrompt(level, topic, isCash, withReplay, { vary = false } = {}) {
+function buildSimPrompt(level, topic, isCash, withReplay, { vary = false, seed = randomHeroSeed() } = {}) {
   const example = { ...EXAMPLE_SIM, ...(withReplay ? EXAMPLE_REPLAY : {}), ...EXAMPLE_TAIL };
   const rules = [
     contextRule(isCash),
@@ -302,7 +304,6 @@ function buildSimPrompt(level, topic, isCash, withReplay, { vary = false } = {})
   ];
   if (withReplay) rules.push(REPLAY_RULES);
   else rules.push('Formato de mesa do tema: heads-up = só 2 jogadores (o BTN posta o small blind); short deck = baralho sem as cartas 2 a 5. Não inclua "table" nem "replay".');
-  const seed = randomHeroSeed();
   rules.push(`Mão do Hero SORTEADA: ${seed.hand} na posição ${seed.position}. Use exatamente essa mão e posição; só troque se for impossível ilustrar o tema com elas (nesse caso, escolha uma mão DIFERENTE de pares altos como QQ/KK/AA).`);
   if (vary) rules.push('Varie boards e ações dos vilões — evite o spot mais óbvio do tema e não repita a situação de uma mão difícil típica.');
 
@@ -388,7 +389,7 @@ async function finishSim(sim, withReplay, label) {
 // oferece gerar só ela de novo).
 const SIM_RETRY_BEFORE_MS = 25_000;
 
-async function generateSim(level, topic, { vary = false, label }) {
+async function generateSim(level, topic, { vary = false, label, seed }) {
   const isCash     = topic.day === CASH_DAY;
   const withReplay = !NO_REPLAY_DAYS.has(topic.day);
   const started = Date.now();
@@ -398,7 +399,7 @@ async function generateSim(level, topic, { vary = false, label }) {
     try {
       const text = await callClaude(
         buildSystemPrompt(isCash, { narrative: true }),
-        buildSimPrompt(level, topic, isCash, withReplay, { vary }),
+        buildSimPrompt(level, topic, isCash, withReplay, { vary, seed }),
         8000,
         { schema: simSchema({ withReplay }), noThinking: true },
       );
@@ -552,9 +553,15 @@ router.post('/lesson-exercises', verifyToken, requireActiveAccess, claudeLimiter
 
   const isCash = day === CASH_DAY;
   try {
+    const usedRanks = [];
+    const seeds = LEVELS.map(() => {
+      const seed = randomHeroSeed(usedRanks);
+      usedRanks.push(seed.hand[0], seed.hand[2]);
+      return seed;
+    });
     const [quizResult, ...simResults] = await Promise.allSettled([
       generateQuiz(topic, isCash, `lesson-exercises day=${day}`),
-      ...LEVELS.map(level => generateSim(level, topic, { label: `lesson-exercises day=${day} ${level}` })),
+      ...LEVELS.map((level, i) => generateSim(level, topic, { seed: seeds[i], label: `lesson-exercises day=${day} ${level}` })),
     ]);
     if (quizResult.status === 'rejected') throw quizResult.reason;
 

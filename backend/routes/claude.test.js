@@ -393,6 +393,17 @@ describe('POST /api/claude/practice-hand', () => {
     expect(res.body.sim.analysis.ev).toBe('Conta exata: pote de 5.5bb na decisão; stack do Hero: 97.5bb (SPR ≈ 17.7).\nAposta pequena tira valor.');
   });
 
+  it('draw falso do Hero é corrigido por troca de trecho (não descarta a mão)', async () => {
+    const bad = { ...makeValidSim(), board: 'A♥7♣2♦', narrative: 'Você tem um flush draw no flop.' };
+    const fetchMock = stubClaude((b) => (prompt(b).startsWith('Esta simulação')
+      ? { fixes: [{ problem: 'draw falso', realError: true, find: 'um flush draw', replace: 'um top pair' }], correctFixes: [] }
+      : bad));
+    const res = await request(app).post('/api/claude/practice-hand').send({ day: 1 });
+    expect(res.status).toBe(200);
+    expect(res.body.sim.narrative).toBe('Você tem um top pair no flop.');
+    expect(fetchMock.mock.calls.some(([, i]) => JSON.parse(i.body).messages[0].content.startsWith('Esta simulação'))).toBe(true);
+  });
+
   it('opções ilegais nas duas tentativas → 502 (não entrega a mão)', async () => {
     stubClaude(() => ({ ...makeValidSim(), options: ['Fold', 'Call 2bb', 'Bet 3bb'], correct: 0 }));
     const res = await request(app).post('/api/claude/practice-hand').send({ day: 1 });

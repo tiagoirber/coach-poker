@@ -26,7 +26,7 @@ import {
 } from '../utils/pokerLanguage.js';
 import { db } from '../config/firebase.js';
 import { extractJson } from '../utils/extractJson.js';
-import { drawClaimsProblem } from '../utils/handFacts.js';
+import { drawClaimsProblem, drawSummary } from '../utils/handFacts.js';
 import { applyReplay, decisionMath, fixCallAmounts, optionsProblem } from '../utils/replay.js';
 import {
   THEORY_SCHEMA, QUIZ_SCHEMA, FEYNMAN_SCHEMA, FACT_REVIEW_SCHEMA, simSchema,
@@ -375,6 +375,35 @@ ${ctx}
 // ── Pós-processamento de uma simulação ─────────────────────────────────────
 // Retorna { sim, replayOk, optionsOk }. Replay inválido → sim sem animação.
 // Com replay válido as opções são conferidas contra a situação real da decisão.
+// Em vez de descartar a mão, pede troca só dos trechos que atribuem ao Hero um
+// draw que ele não tem. Depois reconfere; se ainda sobrar erro, a mão é rejeitada.
+async function fixDrawClaims(sim, label) {
+  try {
+    const parts = { narrative: sim.narrative, question: sim.question, analysis: sim.analysis, streets: sim.streets, replay: sim.replay };
+    const prompt = `Esta simulação de poker atribui ao Hero draws que ele não tem.
+VERDADE: ${drawSummary(sim.heroHand, sim.board)}
+
+Devolva "fixes": trechos EXATOS (copiados caractere por caractere, o menor trecho possível) que afirmam um draw falso do Hero, e "replace" com o trecho corrigido no mesmo estilo (ex.: troque "flush draw" por "backdoor flush draw" ou por "overcards", conforme a verdade). Se o trecho justificava a decisão, reescreva a justificativa com o que a mão realmente tem. "realError": true. "correctFixes": [].
+
+<conteudo>
+${JSON.stringify(parts)}
+</conteudo>`;
+    const text = await callClaude(FACT_REVIEW_SYSTEM, prompt, 1500,
+      { schema: FACT_REVIEW_SCHEMA, noThinking: true, timeoutMs: 15_000, model: SIM_MODEL });
+    const review = extractJson(text);
+    if (!validateFactReview(review)) return false;
+    const { content, applied } = applyFixes(parts, review.fixes);
+    if (!applied) return false;
+    Object.assign(sim, content);
+    const still = drawClaimsProblem(sim);
+    console.warn(`[ia] draw corrigido ${label}: ${applied} trecho(s)${still ? ` — ainda errado: ${still}` : ''}`);
+    return !still;
+  } catch (e) {
+    console.warn(`[ia] correção de draw falhou ${label}:`, e.message);
+    return false;
+  }
+}
+
 async function finishSim(sim, withReplay, label) {
   let replayOk = true;
   let optionsOk = true;
@@ -392,7 +421,8 @@ async function finishSim(sim, withReplay, label) {
     const drawProblem = drawClaimsProblem(sim);
     if (drawProblem) {
       console.warn(`[ia] draw incorreto ${label}: ${drawProblem}`);
-      optionsOk = false;
+      const fixedOk = await fixDrawClaims(sim, label);
+      if (!fixedOk) optionsOk = false;
     }
   } else {
     delete sim.replay;

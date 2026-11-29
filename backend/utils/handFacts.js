@@ -82,3 +82,15 @@ export function drawClaimsProblem(sim) {
   }
   return null;
 }
+
+// Verdade sobre os draws do Hero, em texto, para a IA corrigir o que escreveu.
+export function drawSummary(heroHand, board) {
+  const f = drawFacts(heroHand, board);
+  if (!f) return '';
+  const parts = [
+    f.flushDraw ? `TEM flush draw${f.nutFlushDraw ? ' (nut)' : ' (não é o nut: falta o Ás do naipe)'}`
+      : f.backdoorFlush ? 'NÃO tem flush draw (só backdoor flush draw)' : 'NÃO tem flush draw',
+    f.outRanks >= 2 ? 'TEM open-ended straight draw' : f.outRanks === 1 ? 'TEM gutshot' : 'NÃO tem gutshot nem open-ended',
+  ];
+  return `Hero ${heroHand} no board ${board}: ${parts.join('; ')}.`;
+}

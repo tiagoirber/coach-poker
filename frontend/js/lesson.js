@@ -466,11 +466,11 @@ function simBodyHtml(sim, suffix, answerCall) {
       <p class="text-white font-semibold text-sm leading-relaxed">👉 ${sim.question || 'Qual é sua ação?'}</p>
     </div>` : `
     <!-- ══ LAYOUT: MESA + NARRATIVA PARALELOS ══ -->
-    <div style="display:flex; gap:16px; align-items:flex-start; margin-bottom:16px;">
-      <div style="flex:0 0 auto;">
+    <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; margin-bottom:16px;">
+      <div style="flex:0 0 auto; max-width:100%; overflow-x:auto;">
         ${renderPokerTable(sim)}
       </div>
-      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:12px;">
+      <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:12px;">
         <div class="rounded-xl p-4" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);">
           <h3 class="text-sm font-bold mb-3 flex items-center gap-2" style="color:#c8a045;">
             <span>📖</span> Como a Mão se Desenvolveu

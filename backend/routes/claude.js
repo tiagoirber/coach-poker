@@ -276,16 +276,38 @@ const EXAMPLE_TAIL = { pot: '5.9bb', stack: '47.8bb' };
 // O sorteio é do servidor: a mão e a posição do Hero vêm prontas no prompt.
 const RANKS = 'AKQJT98765432';
 const SUITS = ['♠', '♥', '♦', '♣'];
-const HERO_POSITIONS = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+// Pontuação de Chen: o sorteio só entrega ao Hero mãos dentro do range da posição
+// (nada de abrir 64o no UTG). Os cortes ficam abaixo do range GTO de propósito.
+const CARD_VALUE = { A: 10, K: 8, Q: 7, J: 6, T: 5, 9: 4.5, 8: 4, 7: 3.5, 6: 3, 5: 2.5, 4: 2, 3: 1.5, 2: 1 };
+function chenScore(r1, r2, suited) {
+  const [i1, i2] = [RANKS.indexOf(r1), RANKS.indexOf(r2)];
+  const hi = Math.min(i1, i2);
+  const base = CARD_VALUE[RANKS[hi]];
+  if (i1 === i2) return Math.max(5, base * 2);
+  let score = base + (suited ? 2 : 0);
+  const gap = Math.abs(i1 - i2) - 1;
+  score -= [0, 1, 2, 4][gap] ?? 5;
+  if (gap <= 1 && hi > 2) score += 1;
+  return Math.ceil(score);
+}
+const MIN_CHEN = { HJ: 7, CO: 6, BTN: 5, SB: 6, BB: 3 };
 // avoid: valores já usados pelas outras simulações da mesma lição (mãos distintas).
 function randomHeroSeed(avoid = []) {
+  const position = pick(Object.keys(MIN_CHEN));
   const pool = [...RANKS].filter((r) => !avoid.includes(r));
-  const [r1, r2] = [pick(pool), pick(pool)];
-  const s1 = pick(SUITS);
-  const s2 = r1 === r2 ? pick(SUITS.filter((s) => s !== s1)) : pick(SUITS);
-  return { hand: `${r1}${s1}${r2}${s2}`, position: pick(HERO_POSITIONS) };
+  let hand;
+  for (let i = 0; i < 300; i++) {
+    const [r1, r2] = [pick(pool), pick(pool)];
+    const s1 = pick(SUITS);
+    const s2 = r1 === r2 ? pick(SUITS.filter((s) => s !== s1)) : pick(SUITS);
+    hand = `${r1}${s1}${r2}${s2}`;
+    if (chenScore(r1, r2, s1 === s2) >= MIN_CHEN[position]) break;
+  }
+  return { hand, position };
 }
+
+const GTO_RULES = `Coerência com GTO (obrigatória): o Hero só abre (first in) com mãos do range de abertura da posição, 6-max, aprox.: HJ ≈ 20% (22+, A2s+, KTs+, QTs+, JTs, T9s, 98s, ATo+, KQo); CO ≈ 27% (22+, A2s+, K8s+, Q9s+, J9s+, T9s, 98s, 87s, 76s, A9o+, KTo+, QJo); BTN ≈ 43% (qualquer par, qualquer Ax suited, K4s+, Q6s+, J7s+, T7s+, 97s+, 86s+, 75s+, 65s, 54s, A2o+, K9o+, QTo+, JTo); SB ≈ 40% raise; BB defende largo contra raise. Mãos como 64o, 72o ou K5o NUNCA abrem. Tamanhos padrão: open 2-2.5bb (3bb do SB), 3-bet ≈ 3x o open em posição e ≈ 4x fora de posição. Com stacks ≤ 20bb use push/fold. A resposta marcada como correta e a explicação seguem o que o GTO recomenda para a mão e o spot; se a mão do Hero não pertence ao spot descrito, mude o spot (defesa, fold), não o range.`;
 
 function buildSimPrompt(level, topic, isCash, withReplay, { vary = false, seed = randomHeroSeed() } = {}) {
   const example = { ...EXAMPLE_SIM, ...(withReplay ? EXAMPLE_REPLAY : {}), ...EXAMPLE_TAIL };
@@ -302,6 +324,7 @@ function buildSimPrompt(level, topic, isCash, withReplay, { vary = false, seed =
     '"streets": resumo de cada street no formato do exemplo.',
     NUMBERS_RULES,
   ];
+  rules.push(GTO_RULES);
   if (withReplay) rules.push(REPLAY_RULES);
   else rules.push('Formato de mesa do tema: heads-up = só 2 jogadores (o BTN posta o small blind); short deck = baralho sem as cartas 2 a 5. Não inclua "table" nem "replay".');
   rules.push(`Mão do Hero SORTEADA: ${seed.hand} na posição ${seed.position}. Use exatamente essa mão e posição; só troque se for impossível ilustrar o tema com elas (nesse caso, escolha uma mão DIFERENTE de pares altos como QQ/KK/AA).`);

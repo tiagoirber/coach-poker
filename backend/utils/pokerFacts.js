@@ -11,6 +11,7 @@ export const POKER_FACTS_RULES = `FATOS DE POKER (use exatamente; nunca invente 
 - Outs: flush draw = 9 outs; open-ended straight draw (OESD) = 8; gutshot = 4; dois overcards = 6; flush draw + OESD = 15.
 - Regra do 2 e do 4: equity ≈ outs × 2 com UMA carta a vir (turn → river) e ≈ outs × 4 com DUAS cartas a vir (flop → river). Acima de 8 outs o ×4 superestima: use ×4 menos (outs − 8).
 - Pot odds: equity necessária = valor a pagar ÷ (pote + valor a pagar). Pote 100 e call de 25 = 4:1 = precisa de 20%. Diga sempre se o "pote" citado já inclui a aposta do adversário.
+- Nuts: a melhor mão possível dado o board. "Nut flush draw" SÓ existe quando o Hero tem o Ás do naipe (ex.: A♠5♠ com 2 espadas no board). Com 9♠8♠, K♠J♠ etc. é apenas "flush draw" (pode dizer "flush draw de 9-high"); confira as cartas reais do Hero antes de usar nuts, nut flush ou nut straight.
 - Nada de frequências de solver inventadas e nada de "correções" sem sentido numa conta (ex.: "9 outs menos 1").`;
 
 export const FACT_REVIEW_SYSTEM = `Você é um revisor técnico de poker. Confere SOMENTE fatos e contas, nunca estilo, tom ou tamanho.

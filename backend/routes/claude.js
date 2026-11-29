@@ -26,6 +26,7 @@ import {
 } from '../utils/pokerLanguage.js';
 import { db } from '../config/firebase.js';
 import { extractJson } from '../utils/extractJson.js';
+import { drawClaimsProblem } from '../utils/handFacts.js';
 import { applyReplay, decisionMath, fixCallAmounts, optionsProblem } from '../utils/replay.js';
 import {
   THEORY_SCHEMA, QUIZ_SCHEMA, FEYNMAN_SCHEMA, FACT_REVIEW_SCHEMA, simSchema,
@@ -50,6 +51,9 @@ const claudeLimiter = rateLimit({
 });
 
 const CLAUDE_MODEL      = 'claude-haiku-5-5';
+// Simulações exigem contar cartas, ranges e contas: o Haiku sem raciocínio errava
+// (flush draw inexistente, abertura com 64o). Só elas usam o modelo maior.
+const SIM_MODEL         = 'claude-sonnet-5-5';
 // O Firebase Hosting corta rewrites para a função em 60s — acima disso o
 // browser recebe 504 mesmo com a função (120s) ainda trabalhando.
 const CLAUDE_TIMEOUT_MS = 55_000;
@@ -65,7 +69,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // noThinking: desliga o raciocínio interno (permitido no Haiku 5.5 com effort
 // low). Usado nas simulações: medido em produção, raciocínio + roteiro do
 // replay passavam de 10k tokens e estouravam os 55s.
-async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncation = false, schema, noThinking = false, timeoutMs = CLAUDE_TIMEOUT_MS } = {}) {
+async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncation = false, schema, noThinking = false, timeoutMs = CLAUDE_TIMEOUT_MS, model = CLAUDE_MODEL } = {}) {
   const apiKey = process.env.CLAUDE_API_KEY;
   if (!apiKey) throw new Error('CLAUDE_API_KEY não configurada no servidor.');
 
@@ -73,7 +77,7 @@ async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncati
   const debug = process.env.CLAUDE_DEBUG === 'true';
   if (debug) {
     console.log('[claude] →', JSON.stringify({
-      model: CLAUDE_MODEL, maxTokens, schema: !!schema, noThinking,
+      model, maxTokens, schema: !!schema, noThinking,
       systemLen: (system || '').length, userLen: userMessage.length,
     }));
   }
@@ -84,13 +88,14 @@ async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncati
   if (schema) outputConfig.format = { type: 'json_schema', schema };
 
   const body = {
-    model:         CLAUDE_MODEL,
+    model,
     max_tokens:    maxTokens,
     output_config: outputConfig,
     messages:      [{ role: 'user', content: userMessage }],
   };
   if (system) body.system = system; // string vazia é rejeitada pela API
-  if (noThinking) body.thinking = { type: 'disabled' };
+  // O Sonnet 5.5 não aceita 'disabled': o equivalente é 'between_tools'.
+  if (noThinking) body.thinking = { type: model === SIM_MODEL ? 'between_tools' : 'disabled' };
 
   const started = Date.now();
   let response;
@@ -384,6 +389,11 @@ async function finishSim(sim, withReplay, label) {
         optionsOk = false;
       }
     }
+    const drawProblem = drawClaimsProblem(sim);
+    if (drawProblem) {
+      console.warn(`[ia] draw incorreto ${label}: ${drawProblem}`);
+      optionsOk = false;
+    }
   } else {
     delete sim.replay;
     delete sim.table;
@@ -424,7 +434,7 @@ async function generateSim(level, topic, { vary = false, label, seed }) {
         buildSystemPrompt(isCash, { narrative: true }),
         buildSimPrompt(level, topic, isCash, withReplay, { vary, seed }),
         8000,
-        { schema: simSchema({ withReplay }), noThinking: true },
+        { schema: simSchema({ withReplay }), noThinking: true, model: SIM_MODEL },
       );
       const sim = normalizeAnalysis(parseAi(text, validateSim, label));
       if (withReplay) sim.table = seatsToArray(sim.table);

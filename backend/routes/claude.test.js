@@ -380,7 +380,8 @@ describe('POST /api/claude/practice-hand', () => {
     await request(app).post('/api/claude/practice-hand').send({ day: 1, level: 'easy' });
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(prompt(body)).toContain('nível FÁCIL');
-    expect(body.thinking).toEqual({ type: 'disabled' });
+    expect(body.model).toBe('claude-sonnet-5-5');
+    expect(body.thinking).toEqual({ type: 'between_tools' });
   });
 
   it('valueReasoning da IA vira analysis.ev, precedido da conta exata', async () => {

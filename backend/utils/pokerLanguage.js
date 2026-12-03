@@ -6,13 +6,19 @@ const glossary = require('./poker-glossary.json');
 // após normalização quando ainda houver issues de severity high.
 export const strictPokerLanguageMode = process.env.STRICT_POKER_LANGUAGE === 'true';
 
+// No JavaScript, \b só conhece letras sem acento: em "necessário" havia um
+// "limite de palavra" entre o "á" e o "r", e \brio\b casava. Troca cada \b
+// do glossário por um limite que entende letras acentuadas.
+const WORD = '[\\p{L}\\p{N}_]';
+const BOUNDARY = `(?:(?<!${WORD})(?=${WORD})|(?<=${WORD})(?!${WORD}))`;
+const termRegex = (pattern) => new RegExp(pattern.replace(/\\b/g, BOUNDARY), 'giu');
+
 // ── validatePokerLanguage ────────────────────────────────────────────────────
 // Verifica se o texto contém termos proibidos segundo o glossário canônico.
 export function validatePokerLanguage(text) {
   const issues = [];
   for (const entry of glossary.forbidden) {
-    const regex = new RegExp(entry.pattern, 'gi');
-    if (regex.test(text)) {
+    if (termRegex(entry.pattern).test(text)) {
       issues.push({
         forbiddenTerm:       entry.term,
         suggestedReplacement: entry.replacement,
@@ -32,7 +38,7 @@ export function normalizePokerLanguage(text) {
   for (const entry of glossary.forbidden) {
     if (entry.safeToAutoReplace) {
       // Preserva maiúscula inicial ("Verificou" → "Deu check", não "deu check")
-      result = result.replace(new RegExp(entry.pattern, 'gi'), (match) => {
+      result = result.replace(termRegex(entry.pattern), (match) => {
         const startsUpper = match[0] !== match[0].toLowerCase();
         return startsUpper
           ? entry.replacement[0].toUpperCase() + entry.replacement.slice(1)

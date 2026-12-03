@@ -127,18 +127,11 @@ export const claudeApi = {
       body:   JSON.stringify({ day, forceNew }),
     }),
 
-  // Avalia a consolidação Feynman
+  // Feynman: gabarito do banco (ou avaliação pela IA nos dias fora do banco)
   feynman: (day, explanation, example) =>
     apiFetch('/claude/feynman', {
       method: 'POST',
       body:   JSON.stringify({ day, explanation, example }),
-    }),
-
-  // Envia uma mensagem ao coach IA
-  chat: (message, context = null) =>
-    apiFetch('/claude/chat', {
-      method: 'POST',
-      body:   JSON.stringify({ message, context }),
     }),
 
   // Gera UMA mão de prática (Treinamento Infinito) no nível Difícil.

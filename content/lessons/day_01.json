@@ -1,0 +1,194 @@
+{
+  "day": 1,
+  "theory": "Pot odds dizem quanto de equity você precisa para pagar uma aposta; equity é a fatia do pote que a sua mão ganha em média.\nPara achar a equity necessária, divida o valor do call pelo pote total depois do seu call. Esse pote soma o que já estava no meio, a aposta do vilão e o seu próprio call.\nExemplo: o pote tem 10bb e o vilão aposta 5bb. Você paga 5bb para disputar 20bb (10 + 5 + 5), então precisa de 5 ÷ 20 = 25% de equity.\nPara estimar a equity de um draw, conte os outs e use a regra do 2 e do 4: com uma carta a vir, outs × 2; com duas cartas a vir (all-in no flop), outs × 4. Acima de 8 outs o × 4 exagera: desconte (outs − 8).\nSe a sua equity é maior que a equity necessária, o call dá lucro no longo prazo; se é menor, o fold é melhor, a não ser que as implied odds (o que você ainda ganha quando acerta) cubram a diferença.",
+  "keyPoints": [
+    "Equity necessária = call ÷ (pote + aposta do vilão + o seu call).",
+    "Pot odds de 3:1 (pote 3 vezes o call) exigem 25% de equity; 2:1 exigem 33%.",
+    "Regra do 2 e do 4: outs × 2 com uma carta a vir, outs × 4 com duas (descontando acima de 8 outs).",
+    "Call lucrativo = equity da mão maior que a equity necessária."
+  ],
+  "tip": "Antes de pagar qualquer aposta, diga o tamanho do pote final e a porcentagem que você precisa. Em poucas sessões a conta vira reflexo.",
+  "feynman": {
+    "explanation": "Pot odds comparam o preço do call com o pote que eu posso ganhar. Divido o que pago pelo pote total depois do meu call (pote anterior + aposta do vilão + meu call) e encontro a equity mínima para o call não perder dinheiro. Se a minha equity, que estimo contando outs, for maior que esse número, o call é lucrativo no longo prazo.",
+    "example": "No flop o pote tem 12bb e o vilão vai all-in com 6bb. Eu pago 6bb para disputar 24bb, então preciso de 6 ÷ 24 = 25%. Tenho um flush draw, 9 outs, com turn e river a vir: 9 × 4 − 1 ≈ 35%. Como 35% é maior que 25%, pago.",
+    "checklist": [
+      "Dividiu o call pelo pote total DEPOIS do call (incluindo a aposta do vilão e o próprio call)",
+      "Comparou a equity necessária com a equity da mão",
+      "Explicou como estimar a equity de um draw (outs e a regra do 2 e do 4)",
+      "Usou números que fecham no exemplo"
+    ]
+  },
+  "quiz": {
+    "easy": [
+      {
+        "question": "O que significa a equity necessária para pagar uma aposta?",
+        "options": [
+          "A) A porcentagem mínima de vezes que você precisa ganhar a mão para o call não perder dinheiro",
+          "B) A porcentagem do seu stack que você coloca no pote ao pagar",
+          "C) A chance de o vilão estar blefando nessa aposta",
+          "D) A parte do pote que já pertence ao vilão por ter apostado"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: a equity necessária é o ponto de equilíbrio, a frequência mínima de vitória para o call ter EV zero. B confunde com o tamanho do investimento, C fala de blefe (que entra no range do vilão, não na conta de pot odds) e D não existe: o pote não pertence a ninguém até o showdown."
+      },
+      {
+        "question": "O pote tem 6bb e o vilão aposta 3bb. Se você pagar, qual é o pote total que você disputa?",
+        "options": [
+          "A) 9bb",
+          "B) 12bb",
+          "C) 6bb",
+          "D) 15bb"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: 6bb do pote + 3bb da aposta + 3bb do seu call = 12bb. A esquece o seu próprio call, C ignora a aposta e o call, e D soma a aposta duas vezes além do call."
+      },
+      {
+        "question": "Pela regra do 2 e do 4, quanto de equity tem um draw de 8 outs com só UMA carta a vir?",
+        "options": [
+          "A) 8%",
+          "B) 32%",
+          "C) 16%",
+          "D) 24%"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: com uma carta a vir, outs × 2 = 8 × 2 = 16% (a conta exata dá cerca de 17%). B usa o × 4, que vale para duas cartas a vir; A e D não saem de nenhuma das regras."
+      },
+      {
+        "question": "Você está recebendo pot odds de 2:1 (o pote, já com a aposta do vilão, é 2 vezes o valor do call). Quanta equity você precisa?",
+        "options": [
+          "A) 50%",
+          "B) 66%",
+          "C) 25%",
+          "D) 33%"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: você paga 1 para disputar 3 (2 do pote + 1 do seu call), então precisa de 1 ÷ 3 ≈ 33%. A e B confundem a razão com porcentagem; C seria o caso de 3:1."
+      },
+      {
+        "question": "Você tem duas cartas de Copas na mão e o flop traz mais duas de Copas. Quantos outs tem esse flush draw?",
+        "options": [
+          "A) 9",
+          "B) 8",
+          "C) 4",
+          "D) 13"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: o naipe tem 13 cartas e você já vê 4 (2 na mão e 2 no board), então sobram 9. B é o número de outs de um open-ended straight draw, C o de um gutshot e D o total do naipe."
+      }
+    ],
+    "medium": [
+      {
+        "question": "MTT, 40bb efetivos. No BB, você paga o open do BTN e o flop vem K♠7♠2♦ com o seu 9♠8♠. O pote é 5bb; você dá check e o BTN aposta 2.5bb. Qual é a equity necessária para o call?",
+        "options": [
+          "A) 33%",
+          "B) 25%",
+          "C) 20%",
+          "D) 50%"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: você paga 2.5bb para disputar 10bb (5 + 2.5 + 2.5), e 2.5 ÷ 10 = 25%. A seria a conta de uma aposta do tamanho do pote; C divide 2.5 por 12.5, somando o call duas vezes; D ignora o pote que já existia. Com o flush draw (9 outs), só no turn a sua equity é de cerca de 18%, abaixo dos 25%; contando o river e as implied odds, o call fica lucrativo."
+      },
+      {
+        "question": "No BTN com A♥5♥, você vê o flop Q♥9♥3♣. O BB aposta 4bb em um pote de 6bb. Contando só os 9 outs de flush e só o turn, o call é lucrativo pela conta direta (sem implied odds)?",
+        "options": [
+          "A) Sim: 36% de equity contra 28,6% necessários",
+          "B) Sim: 18% de equity contra 14% necessários",
+          "C) Não: o call só é bom com um par feito",
+          "D) Não: cerca de 18% de equity contra 28,6% necessários"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: você paga 4bb para disputar 14bb (6 + 4 + 4), então precisa de 4 ÷ 14 ≈ 28,6%; com uma carta a vir, 9 × 2 = 18%. A usa o × 4 (duas cartas), que só vale se você vir turn e river pelo mesmo preço; B erra a equity necessária; C ignora que draws também podem pagar quando o preço compensa. Na prática o A♥ dá o nut flush e implied odds grandes, e por isso muitos jogadores continuam."
+      },
+      {
+        "question": "No turn, o pote é 20bb e o vilão vai all-in com 10bb. Você tem um open-ended straight draw (8 outs) e só o river a vir. Qual é a decisão pela conta direta?",
+        "options": [
+          "A) Call: com 8 outs a equity é de 32%",
+          "B) Call: você precisa de só 20%",
+          "C) Fold: cerca de 16% de equity contra 25% necessários",
+          "D) Call: o all-in não deixa o vilão blefar"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: você paga 10bb para disputar 40bb (20 + 10 + 10), então precisa de 25%; com uma carta a vir, 8 × 2 = 16% (cerca de 17% na conta exata). A usa o × 4 sem haver duas cartas a vir; B erra a divisão (10 ÷ 50); D não tem relação com a matemática do call. Como o vilão está all-in, não há implied odds para compensar."
+      },
+      {
+        "question": "No flop, o pote é 8bb e o vilão vai all-in com 8bb. Você tem flush draw + open-ended (15 outs), com turn e river a vir. Qual é a equity necessária e a equity aproximada da sua mão?",
+        "options": [
+          "A) Precisa de 33% e tem cerca de 53%: call",
+          "B) Precisa de 50% e tem cerca de 30%: fold",
+          "C) Precisa de 25% e tem 60%: call",
+          "D) Precisa de 33% e tem cerca de 30%: fold"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: você paga 8bb para disputar 24bb (8 + 8 + 8), então precisa de 33%; com duas cartas a vir, 15 × 4 = 60%, menos (15 − 8) = 53% (a conta exata dá cerca de 54%). B ignora o pote que já existia, C esquece o ajuste acima de 8 outs e erra a divisão, D usa o × 2 como se só viesse uma carta."
+      },
+      {
+        "question": "MTT com big blind ante de 1bb. Você está no BB (já postou 1bb), o BTN abre para 2.5bb e o SB (0.5bb) dá fold. Quanto você paga e qual é a equity necessária para o call?",
+        "options": [
+          "A) Paga 2.5bb e precisa de 33%",
+          "B) Paga 1.5bb e precisa de cerca de 23%",
+          "C) Paga 1.5bb e precisa de 30%",
+          "D) Paga 2.5bb e precisa de 25%"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: como você já tem 1bb no pote, completa só 1.5bb. O pote antes da sua decisão é 1 (ante) + 0.5 (SB) + 1 (BB) + 2.5 (BTN) = 5bb; depois do call, 6.5bb. Então 1.5 ÷ 6.5 ≈ 23%. A e D esquecem que o big blind já está no pote; C esquece o ante e o small blind. É por esse preço que o BB defende um range tão largo."
+      }
+    ],
+    "hard": [
+      {
+        "question": "River: o pote é 30bb e o vilão aposta 15bb. Você tem um bluff catcher, que só ganha dos blefes do vilão. Com que frequência o vilão precisa estar blefando para o call ser lucrativo?",
+        "options": [
+          "A) Mais de 33% das vezes",
+          "B) Mais de 50% das vezes",
+          "C) Mais de 25% das vezes",
+          "D) Mais de 20% das vezes"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: você paga 15bb para disputar 60bb (30 + 15 + 15), então precisa vencer 15 ÷ 60 = 25% das vezes. Como só vence dos blefes, o range de aposta do vilão precisa ter mais de 25% de blefes. A seria a conta de uma aposta do tamanho do pote, B ignora o pote existente e D divide pelo pote errado."
+      },
+      {
+        "question": "Flop: pote de 10bb, o vilão aposta 10bb (pot-size). Você tem só um gutshot (4 outs) e estima que, quando acertar no turn, ganha mais 20bb do vilão. Contando só o turn, o call é lucrativo com essas implied odds?",
+        "options": [
+          "A) Sim: com implied odds você precisa de só 8%",
+          "B) Não: mesmo com os 20bb futuros, precisa de cerca de 20% e tem cerca de 8%",
+          "C) Sim: a aposta pot-size exige 25% e o gutshot tem 16%",
+          "D) Não, porque gutshot nunca deve pagar aposta no flop"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: você paga 10bb para disputar 30bb agora (10 + 10 + 10) mais 20bb futuros, 50bb no total, então precisa de 10 ÷ 50 = 20%; com uma carta a vir, 4 × 2 = 8% (cerca de 8,5% na conta exata). A inventa a necessidade de 8%; C erra as duas contas (a aposta pot-size exige 33% sem implied odds, e o gutshot tem 8% no turn); D é uma regra absoluta que não existe, pois com apostas pequenas e implied odds grandes o gutshot pode pagar."
+      },
+      {
+        "question": "MTT, 15bb efetivos, big blind ante de 1bb. O CO dá shove de 15bb e todos dão fold até você no BB (já postou 1bb; o SB postou 0.5bb). Quanto você paga, qual é o pote final e qual é a equity necessária em fichas (sem ICM)?",
+        "options": [
+          "A) Paga 15bb, pote final de 32.5bb, precisa de cerca de 46%",
+          "B) Paga 14bb, pote final de 31.5bb, precisa de 50%",
+          "C) Paga 14bb, pote final de 17.5bb, precisa de 80%",
+          "D) Paga 14bb, pote final de 31.5bb, precisa de cerca de 44%"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: o pote antes da sua decisão é 1 (ante) + 0.5 (SB) + 1 (BB) + 15 (CO) = 17.5bb; você completa 14bb e o pote final fica em 31.5bb; 14 ÷ 31.5 ≈ 44%. A esquece que o seu big blind já está no pote; B acerta o pote, mas a divisão não; C usa o pote antes do call. Com ICM (bolha, mesa final), a equity necessária sobe acima disso."
+      },
+      {
+        "question": "Flop: você tem flush draw + gutshot (12 outs) contra um top pair e o vilão está all-in. Se pagar 20bb, o pote final será de 60bb. Usando a regra do 4 com o ajuste (outs × 4 − (outs − 8)), qual é a sua equity e a decisão?",
+        "options": [
+          "A) Cerca de 44% contra 33% necessários: call",
+          "B) Cerca de 48% contra 50% necessários: fold",
+          "C) Cerca de 24% contra 33% necessários: fold",
+          "D) Cerca de 44% contra 50% necessários: fold"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: a equity necessária é 20 ÷ 60 ≈ 33%, e 12 × 4 − (12 − 8) = 44% (a conta exata dá cerca de 45%). B esquece o ajuste e divide pelo pote errado; C usa o × 2, mas vêm duas cartas; D divide 20 pelos 40bb de antes do call."
+      },
+      {
+        "question": "No turn, o vilão aposta 3/4 do pote. Sem saber o tamanho exato do pote, qual é a equity necessária para o call?",
+        "options": [
+          "A) 43%",
+          "B) 37,5%",
+          "C) 25%",
+          "D) 30%"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: com pote P, a aposta é 0.75P; você paga 0.75P para disputar P + 0.75P + 0.75P = 2.5P, e 0.75 ÷ 2.5 = 30%. A divide 0.75 por 1.75, esquecendo o seu call; B e C não saem da conta. Vale decorar: 1/3 do pote exige 20%, 1/2 exige 25%, 3/4 exige 30% e pot-size exige 33%."
+      }
+    ]
+  }
+}

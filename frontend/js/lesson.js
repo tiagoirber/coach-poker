@@ -811,9 +811,45 @@ function renderTheory() {
 }
 
 // ── FEYNMAN ───────────────────────────────────────────────────
-// A IA avalia as duas respostas. A etapa avança sempre: a nota é feedback,
-// não trava (e se a IA falhar, o aluno segue sem nota).
+// Dias no banco de lições: o servidor devolve o gabarito (explicação e exemplo
+// modelo + checklist) e o aluno se autoavalia. Dias fora do banco: a IA avalia.
+// A etapa avança sempre: nada aqui trava o aluno.
 const FEYNMAN_MIN = 40;
+
+function feynmanModelHtml(model) {
+  const items = (model.checklist || []).map((item) => `
+    <label class="flex items-start gap-3 py-2 text-sm text-gray-300 cursor-pointer" style="min-height:44px;">
+      <input type="checkbox" class="mt-1 w-4 h-4 flex-shrink-0" onchange="updateFeynmanSelf()">
+      <span>${applyGlossary(item)}</span>
+    </label>`).join('');
+  return `
+    <div>
+      <p class="font-semibold" style="color:#93c5fd;">✅ Feynman registrado: compare com o gabarito</p>
+      <div class="mt-4 rounded-xl p-4" style="background:rgba(147,197,253,0.06); border:1px solid rgba(147,197,253,0.18);">
+        <p class="text-xs font-bold uppercase tracking-widest mb-2" style="color:#93c5fd;">Explicação-modelo</p>
+        <p class="text-sm text-gray-300 leading-relaxed">${applyGlossary(model.explanation)}</p>
+        <p class="text-xs font-bold uppercase tracking-widest mt-4 mb-2" style="color:#93c5fd;">Exemplo-modelo</p>
+        <p class="text-sm text-gray-300 leading-relaxed">${applyGlossary(model.example)}</p>
+      </div>
+      <p class="text-xs font-bold uppercase tracking-widest mt-5 mb-1" style="color:var(--gold);">Sua explicação cobriu estes pontos?</p>
+      <div id="feynman-checklist">${items}</div>
+      <p id="feynman-self" class="text-xs mt-2" style="color:var(--ink-2);">Marque os pontos que você cobriu.</p>
+      <button onclick="advanceStep('feynman'); this.remove();"
+              class="w-full mt-4 py-3 rounded-xl text-sm font-bold transition-all hover:opacity-80"
+              style="background:rgba(147,197,253,0.15); border:1px solid rgba(147,197,253,0.3); color:#93c5fd;">
+        Continuar para o Quiz →
+      </button>
+    </div>`;
+}
+
+window.updateFeynmanSelf = function() {
+  const boxes = [...document.querySelectorAll('#feynman-checklist input[type=checkbox]')];
+  const done = boxes.filter((b) => b.checked).length;
+  const msg = done === boxes.length ? 'Você cobriu todos os pontos. 👏'
+    : done * 2 >= boxes.length ? `Você cobriu ${done} de ${boxes.length} pontos.`
+    : `Você cobriu ${done} de ${boxes.length} pontos: vale reler a teoria antes do quiz.`;
+  document.getElementById('feynman-self').textContent = msg;
+};
 
 window.submitFeynman = async function() {
   const explanation = document.getElementById('feynman-1').value.trim();
@@ -828,17 +864,27 @@ window.submitFeynman = async function() {
   }
   errorEl.classList.add('hidden');
   btn.disabled = true;
-  btn.textContent = '⏳ O coach está lendo sua explicação...';
+  btn.textContent = '⏳ Enviando...';
 
   let result = null;
+  let model = null;
   try {
-    ({ result } = await claudeApi.feynman(currentTopic.day, explanation, example));
-    result = sanitizeAiData(result);
+    const res = await claudeApi.feynman(currentTopic.day, explanation, example);
+    if (res.feynman) model = sanitizeAiData(res.feynman);
+    else result = sanitizeAiData(res.result);
   } catch (err) {
     console.warn('Avaliação Feynman indisponível:', err.message);
   }
 
   const section = document.getElementById('feynman-section');
+  if (model) {
+    section.innerHTML = feynmanModelHtml(model);
+    section.style.background = 'rgba(147,197,253,0.04)';
+    section.style.borderColor = 'rgba(147,197,253,0.2)';
+    completedSteps.add('feynman');
+    updateStepper();
+    return;
+  }
   const ok = result?.verdict === 'ok';
   const color = !result ? '#9ca3af' : ok ? '#34d399' : '#fbbf24';
   section.innerHTML = `
@@ -1038,38 +1084,4 @@ window.closeCelebration = function() {
 window.goNextLesson = function() {
   if (nextLesson) window.location.href = `/pages/lesson.html?day=${nextLesson.day}`;
   else window.location.href = '/pages/dashboard.html';
-};
-
-// ── CHAT ──────────────────────────────────────────────────────
-window.toggleChat = function() {
-  const panel = document.getElementById('chat-panel');
-  const arrow = document.getElementById('chat-arrow');
-  const open  = panel.classList.toggle('hidden');
-  arrow.textContent = open ? '▼ abrir' : '▲ fechar';
-};
-
-window.sendChat = async function() {
-  const input = document.getElementById('chat-input');
-  const msg   = input.value.trim();
-  if (!msg) return;
-  const msgs = document.getElementById('chat-messages');
-  const safeMsg = sanitizeAiData(msg);
-  msgs.innerHTML += `<div class="flex justify-end"><p class="text-sm px-3 py-2 rounded-lg max-w-xs" style="background:rgba(200,160,69,0.15);color:#c8a045;">${safeMsg}</p></div>`;
-  input.value = ''; input.disabled = true;
-  const typingId = 'typing-' + Date.now();
-  msgs.innerHTML += `<div id="${typingId}" class="text-xs text-gray-500 animate-pulse">Coach digitando...</div>`;
-  msgs.scrollTop = msgs.scrollHeight;
-  try {
-    const { reply } = await claudeApi.chat(msg, currentTopic?.title);
-    document.getElementById(typingId)?.remove();
-    const safeReply = sanitizeAiData(reply);
-    const replyHtml = safeReply.split('\n').filter(l => l.trim())
-      .map(l => `<p class="text-sm text-gray-300 leading-relaxed mb-1">${applyGlossary(l)}</p>`).join('');
-    msgs.innerHTML += `<div class="flex gap-2 items-start"><span class="mt-1 flex-shrink-0">🃏</span><div>${replyHtml}</div></div>`;
-  } catch (err) {
-    document.getElementById(typingId)?.remove();
-    msgs.innerHTML += `<p class="text-xs text-red-400">Erro: ${sanitizeAiData(err.message)}</p>`;
-  } finally {
-    input.disabled = false; input.focus(); msgs.scrollTop = msgs.scrollHeight;
-  }
 };

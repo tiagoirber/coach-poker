@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import request from 'supertest';
 import { makeValidSim } from '../utils/replay.fixture.js';
+import { makeLesson, makeSims } from '../utils/contentBank.fixture.js';
+import { buildLessonBank } from '../utils/contentBank.js';
 
 // vi.mock é hoistado pelo Vitest — intercepta antes do import do app
 vi.mock('../middleware/auth.js', () => ({
@@ -26,6 +28,7 @@ vi.mock('../config/firebase.js', () => {
 });
 
 beforeEach(() => {
+  resetBankCache();
   dbMocks.get.mockReset().mockResolvedValue({ exists: false });
   dbMocks.set.mockReset().mockResolvedValue(undefined);
 });
@@ -36,6 +39,7 @@ afterEach(() => {
 });
 
 const { default: app } = await import('../app.js');
+const { resetBankCache } = await import('../utils/lessonBank.js');
 
 // fetch falso da Anthropic. reply(body) → objeto JSON a devolver como texto
 // (ou { __raw } para controlar a resposta inteira).
@@ -73,28 +77,12 @@ const exercisesRouter = (sims) => (body) => {
   return sims.hard;
 };
 
-describe('POST /api/claude/chat — validação', () => {
-  it('rejeita mensagem curta (< 3 chars)', async () => {
-    const res = await request(app).post('/api/claude/chat').send({ message: 'hi' });
-    expect(res.status).toBe(400);
-  });
-
-  it('rejeita mensagem acima de 1000 chars', async () => {
-    const res = await request(app).post('/api/claude/chat').send({ message: 'a'.repeat(1001) });
-    expect(res.status).toBe(400);
-    expect(res.body.error).toMatch(/1000/);
-  });
-
-  it('rejeita mensagem não-string com 400 (antes travava a requisição)', async () => {
-    const res = await request(app).post('/api/claude/chat').send({ message: 12345 });
-    expect(res.status).toBe(400);
-  });
-
-  it('retorna reply para mensagem válida', async () => {
-    stubClaude(() => 'Coach reply here');
-    const res = await request(app).post('/api/claude/chat').send({ message: 'O que é equity no poker?' });
-    expect(res.status).toBe(200);
-    expect(res.body.reply).toBe('Coach reply here');
+describe('POST /api/claude/chat — removido', () => {
+  it('a rota não existe mais (lições sem API)', async () => {
+    const fetchMock = stubClaude(() => 'x');
+    const res = await request(app).post('/api/claude/chat').send({ message: 'O que é equity?' });
+    expect(res.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
@@ -132,9 +120,9 @@ describe('POST /api/claude/lesson — só o dia vem do cliente', () => {
 
 describe('callClaude — robustez da resposta', () => {
   it('lê blocos de texto por tipo (ignora thinking do Haiku 5.5)', async () => {
-    stubClaude(() => ({ __raw: { stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: 'Resposta' }] } }));
-    const res = await request(app).post('/api/claude/chat').send({ message: 'O que é equity?' });
-    expect(res.body.reply).toBe('Resposta');
+    stubClaude(() => ({ __raw: { stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(theory) }] } }));
+    const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
+    expect(res.body.lesson.theory).toBe(theory.theory);
   });
 
   it('JSON truncado por max_tokens → 502 formato inválido', async () => {
@@ -152,13 +140,13 @@ describe('callClaude — robustez da resposta', () => {
 
   it('refusal → 422 sem vazar mensagem da API', async () => {
     stubClaude(() => ({ __raw: { stop_reason: 'refusal', content: [] } }));
-    const res = await request(app).post('/api/claude/chat').send({ message: 'pergunta qualquer' });
+    const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
     expect(res.status).toBe(422);
   });
 
   it('erro genérico da API → 500 com mensagem neutra (sem o texto da Anthropic)', async () => {
     stubClaude(() => ({ __raw: { error: { message: 'internal upstream detail' } } }), 500);
-    const res = await request(app).post('/api/claude/chat').send({ message: 'pergunta qualquer' });
+    const res = await request(app).post('/api/claude/lesson').send({ day: 1 });
     expect(res.status).toBe(500);
     expect(res.body.error).not.toMatch(/upstream/);
   });
@@ -181,11 +169,6 @@ describe('callClaude — robustez da resposta', () => {
     expect(body.system.length).toBeGreaterThan(0);
   });
 
-  it('chat não usa schema', async () => {
-    const fetchMock = stubClaude(() => 'ok');
-    await request(app).post('/api/claude/chat').send({ message: 'pergunta qualquer' });
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).output_config).toEqual({ effort: 'low' });
-  });
 });
 
 describe('POST /api/claude/lesson-exercises — paralelo + replay', () => {
@@ -438,5 +421,74 @@ describe('POST /api/claude/feynman', () => {
     stubClaude(() => ({ score: 42, verdict: 'ok', feedback: 'x', misconception: null }));
     const res = await request(app).post('/api/claude/feynman').send({ day: 1, explanation: longText, example: longText });
     expect(res.status).toBe(502);
+  });
+});
+
+describe('banco de lições (sem IA)', () => {
+  // Documento como o seed grava: montado pelo próprio buildLessonBank
+  const bankDoc = (withSims = true) => buildLessonBank(makeLesson(5), withSims ? makeSims(5) : null).doc;
+  const useBank = (doc) => dbMocks.get.mockResolvedValue({ exists: true, data: () => doc });
+
+  it('teoria vem do banco sem chamar a IA', async () => {
+    useBank(bankDoc());
+    const fetchMock = stubClaude(() => theory);
+    const res = await request(app).post('/api/claude/lesson').send({ day: 5 });
+    expect(res.status).toBe(200);
+    expect(res.body.lesson.keyPoints).toHaveLength(4);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('exercícios: 1 variação por nível, simulações processadas, sem IA, e grava o que foi visto', async () => {
+    useBank(bankDoc());
+    const fetchMock = stubClaude(() => quizPayload);
+    const res = await request(app).post('/api/claude/lesson-exercises').send({ day: 5 });
+    expect(res.status).toBe(200);
+    const { quiz, handSimulations } = res.body.exercises;
+    for (const level of ['easy', 'medium', 'hard']) {
+      expect(quiz[level]).toHaveLength(1);
+      expect(handSimulations[level].analysis.ev).toMatch(/^Conta exata/);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    const seen = dbMocks.set.mock.calls.find(([d]) => d.seen)?.[0].seen;
+    expect(seen.quiz).toHaveLength(3);
+    expect(seen.sim).toHaveLength(3);
+  });
+
+  it('perguntas no banco e simulações ainda pela IA (transição): só as 3 simulações chamam a IA', async () => {
+    useBank(bankDoc(false));
+    const fetchMock = stubClaude(exercisesRouter({ easy: makeValidSim(), medium: makeValidSim(), hard: makeValidSim() }));
+    const res = await request(app).post('/api/claude/lesson-exercises').send({ day: 5 });
+    expect(res.status).toBe(200);
+    expect(res.body.exercises.quiz.easy[0].question).toMatch(/^Pergunta easy/);
+    const prompts = fetchMock.mock.calls.map(([, i]) => JSON.parse(i.body).messages[0].content);
+    expect(prompts).toHaveLength(3);
+    expect(prompts.every((p) => p.startsWith('Crie UMA simulação'))).toBe(true);
+  });
+
+  it('treino sorteia entre as 15 simulações do dia, sem IA', async () => {
+    useBank(bankDoc());
+    const fetchMock = stubClaude(() => makeValidSim());
+    const res = await request(app).post('/api/claude/practice-hand').send({ day: 5 });
+    expect(res.status).toBe(200);
+    expect(res.body.sim.heroHand).toBeTruthy();
+    expect(res.body.total).toBe(15);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('Feynman devolve o gabarito e não chama a IA', async () => {
+    useBank(bankDoc());
+    const fetchMock = stubClaude(() => ({}));
+    const res = await request(app).post('/api/claude/feynman')
+      .send({ day: 5, explanation: 'x'.repeat(50), example: 'y'.repeat(50) });
+    expect(res.status).toBe(200);
+    expect(res.body.feynman.checklist).toHaveLength(3);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('documento sem bankVersion (cache antigo lessons/) não conta como banco', async () => {
+    dbMocks.get.mockResolvedValue({ exists: true, data: () => ({ theory: 'T', keyPoints: [], tip: '' }) });
+    const fetchMock = stubClaude(() => ({}));
+    await request(app).post('/api/claude/feynman').send({ day: 5, explanation: 'x'.repeat(50), example: 'y'.repeat(50) });
+    expect(fetchMock).toHaveBeenCalled();
   });
 });

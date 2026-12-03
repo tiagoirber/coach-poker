@@ -1,0 +1,194 @@
+{
+  "day": 2,
+  "theory": "RFI (raise first in) é o range de mãos que você abre com raise quando todos antes de você deram fold, e ele fica mais largo quanto mais perto do BTN você está.\nQuanto mais jogadores ainda vão agir, maior a chance de alguém ter uma mão forte e menor a chance de você jogar o pós-flop em posição. Por isso, em 6-max com cerca de 100bb, o UTG abre cerca de 17% das mãos, o HJ cerca de 20%, o CO cerca de 28% e o BTN cerca de 44%. São ranges aproximados: um ponto de partida, não uma tabela exata.\nO SB abre cerca de 40% com raise, mas joga todas as streets pós-flop fora de posição contra o BB. Pares, Ases suited e broadways fortes entram primeiro em todo range; suited conectadas (76s, 54s) e Ax offsuit fracos entram conforme a posição melhora. Mãos offsuit fracas como 72o e 64o não abrem de nenhuma posição.\nExemplo: com 7♠6♠ você dá fold no UTG e abre do HJ, do CO e do BTN. Com A♦4♣ você só abre do BTN e do SB, onde o range chega a A2o; com 7♣2♦ você dá fold em qualquer posição.\nAbra para 2-2.5bb (cerca de 3bb do SB). No mid-stage o big blind ante deixa 2.5bb no pote antes de qualquer ação, o que torna roubar os blinds mais lucrativo; com cerca de 15bb ou menos, a decisão vira push/fold.",
+  "keyPoints": [
+    "RFI = abrir com raise quando todos antes de você deram fold.",
+    "Ranges aproximados (6-max, 100bb): UTG ~17%, HJ ~20%, CO ~28%, BTN ~44%, SB ~40%.",
+    "Pares, Ases suited e broadways entram primeiro; 72o e 64o nunca abrem.",
+    "Open de 2-2.5bb (3bb do SB); com cerca de 15bb ou menos, push/fold."
+  ],
+  "tip": "Antes de olhar as cartas, conte quantos jogadores ainda vão agir depois de você. Quanto menos jogadores, mais mãos entram no seu range.",
+  "feynman": {
+    "explanation": "RFI é o range que eu abro com raise quando todos antes de mim deram fold. Quanto mais jogadores ainda vão agir depois de mim, mais tight eu abro, porque é mais provável que alguém tenha uma mão forte e que eu jogue o pós-flop fora de posição. Por isso abro pouco no UTG e muito no BTN, sempre com cerca de 2-2.5bb.",
+    "example": "Com 100bb, todos dão fold até mim com 7♠6♠. No UTG eu dou fold: ainda faltam 5 jogadores e 76s fica fora do range de cerca de 17%. No CO eu abro para 2.2bb, porque só o BTN e os dois blinds agem depois; se todos desistirem, ganho 1.5bb dos blinds sem ver o flop.",
+    "checklist": [
+      "Definiu RFI como abrir com raise quando todos antes deram fold",
+      "Explicou por que o range abre conforme a posição (menos jogadores para agir e mais jogo em posição)",
+      "Citou o tamanho do open (2-2.5bb, 3bb do SB) ou o push/fold com cerca de 15bb ou menos",
+      "Deu um exemplo de mão que muda de decisão conforme a posição"
+    ]
+  },
+  "quiz": {
+    "easy": [
+      {
+        "question": "O que significa RFI (raise first in)?",
+        "options": [
+          "A) Abrir o pote com raise quando todos antes de você deram fold",
+          "B) Dar raise depois que outro jogador só pagou o big blind (limp)",
+          "C) Pagar só o big blind para ver o flop mais barato",
+          "D) Dar 3-bet contra o primeiro raise da mão"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: RFI é ser o primeiro a entrar no pote, e com raise. B descreve um raise contra um limp (isolamento); C é um limp, não um raise; D é uma reação a um raise que já existe, não uma abertura."
+      },
+      {
+        "question": "Em 6-max, de qual posição você abre o range mais largo?",
+        "options": [
+          "A) UTG",
+          "B) HJ",
+          "C) BTN",
+          "D) CO"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: o BTN tem só os dois blinds para agir depois e joga o pós-flop em posição, por isso abre cerca de 44% das mãos. A abre cerca de 17%, B cerca de 20% e D cerca de 28%, porque ainda têm mais jogadores para agir depois."
+      },
+      {
+        "question": "Por que o UTG abre um range bem mais tight que o BTN?",
+        "options": [
+          "A) Porque o open do UTG custa mais fichas que o do BTN",
+          "B) Porque o UTG é quem posta o big blind ante",
+          "C) Porque as mãos suited perdem valor nas primeiras posições",
+          "D) Porque ainda há 5 jogadores para agir depois dele, e cresce a chance de alguém ter mão forte e de ele jogar fora de posição"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: com 5 jogadores para agir, é mais provável que alguém tenha uma mão forte, e o UTG fica fora de posição contra quem pagar do HJ, do CO ou do BTN. A é falsa, pois o tamanho do open é o mesmo (2-2.5bb); B é falsa, pois o ante é postado pelo BB; C é falsa, pois a força das cartas não muda com a posição, só o contexto."
+      },
+      {
+        "question": "Qual destas mãos não abre nem do BTN?",
+        "options": [
+          "A) 6♠5♠",
+          "B) 7♣2♦",
+          "C) A♦2♣",
+          "D) K♥9♣"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: 72o é uma das piores mãos do baralho e fica fora de qualquer range de abertura. A (65s), C (A2o) e D (K9o) entram no range aproximado do BTN, que abre cerca de 44% das mãos."
+      },
+      {
+        "question": "Fora do SB, qual é o tamanho típico de um open (RFI) em MTT com stack fundo?",
+        "options": [
+          "A) 1bb, só completando o big blind",
+          "B) 4-5bb",
+          "C) 2-2.5bb",
+          "D) All-in"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: em MTT o open padrão fica entre 2bb e 2.5bb, o bastante para roubar os blinds sem arriscar muito. A é um limp, não um raise; B arrisca fichas demais pelo mesmo pote; D só faz sentido com stack curto (cerca de 15bb ou menos), no push/fold."
+      }
+    ],
+    "medium": [
+      {
+        "question": "MTT, 100bb, early stage. Todos dão fold até você no HJ com A♦5♦. Qual é a jogada?",
+        "options": [
+          "A) Fold: Ax suited fraco só abre do BTN",
+          "B) Limp, para ver o flop barato com uma mão especulativa",
+          "C) Raise para 2-2.5bb",
+          "D) All-in de 100bb"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: o range aproximado do HJ inclui todos os Ases suited (A2s+), e A5s abre até do UTG. A erra o range, pois Ax suited abre bem antes do BTN; B entra sem iniciativa e convida os blinds a jogar barato; D arrisca 100bb para ganhar 1.5bb e só é pago por mãos melhores."
+      },
+      {
+        "question": "MTT, 90bb. Todos dão fold até você no UTG com K♣T♦. O que fazer?",
+        "options": [
+          "A) Raise para 2.5bb: duas cartas altas sempre abrem",
+          "B) Fold: KTo fica fora do range de UTG e só entra a partir do CO",
+          "C) Limp, para ver o flop barato",
+          "D) Raise para 4bb, para jogar contra menos adversários"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: entre as mãos offsuit, o range aproximado de UTG só tem ATo+ e KJo+; KTo entra a partir do CO (KTo+). A erra ao achar que qualquer par de cartas altas abre; C entra sem iniciativa com uma mão que fica dominada com frequência (por KQ, KJ, AK); D muda o tamanho, mas não a mão: abrir maior com mão fraca só perde mais quando alguém tem mão melhor."
+      },
+      {
+        "question": "MTT mid-stage, 45bb, big blind ante de 1bb. Todos dão fold até você no BTN com Q♥7♥. Qual é a jogada?",
+        "options": [
+          "A) Fold: Q7s é fraca demais para abrir",
+          "B) Limp, para jogar um pote pequeno em posição",
+          "C) All-in de 45bb, para não jogar pós-flop",
+          "D) Raise para 2-2.5bb"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: o range aproximado do BTN inclui Q4s+, e com o ante o pote já tem 2.5bb para roubar. A usa um range de posição inicial; B abre mão da chance de levar os blinds sem luta; C arrisca 45bb para ganhar 2.5bb, e o push/fold só entra com cerca de 15bb ou menos."
+      },
+      {
+        "question": "MTT, 100bb. Todos dão fold até você no SB com J♠T♠ e você decide abrir. Por que o open do SB costuma ser maior (cerca de 3bb) que o do BTN (2-2.5bb)?",
+        "options": [
+          "A) Porque o SB vai jogar todas as streets fora de posição contra o BB, e um open maior dá ao BB um preço pior para pagar",
+          "B) Porque o SB já tem 1bb no pote e só completa a diferença",
+          "C) Porque o BB nunca dá 3-bet contra o SB",
+          "D) Porque, com um open maior, o SB passa a agir por último no flop"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: fora de posição você prefere que o BB pague com menos mãos, e um open maior piora o preço dele. B erra o blind do SB, que é 0.5bb; C é falsa, pois o BB também dá 3-bet contra o range largo do SB; D é falsa, pois no pós-flop o SB sempre age primeiro."
+      },
+      {
+        "question": "MTT late stage, 12bb, big blind ante de 1bb. Todos dão fold até você no CO com A♦9♣. Qual é a jogada padrão?",
+        "options": [
+          "A) Raise para 2.5bb e fold se alguém der shove",
+          "B) All-in (shove) de 12bb",
+          "C) Limp, para ver o flop barato",
+          "D) Fold, esperando uma mão melhor"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: com cerca de 15bb ou menos a decisão vira push/fold, e A9o, que abre do CO até com 100bb, é uma mão forte para dar shove com 12bb. A coloca cerca de 20% do stack (2.5 de 12) para depois desistir com bom preço para pagar; C entra sem iniciativa e deixa os blinds jogarem barato; D desperdiça uma mão forte para esse stack."
+      }
+    ],
+    "hard": [
+      {
+        "question": "Quantos combos tem o range {todos os pares (22+), AKs e AKo} e que porcentagem das 1326 mãos iniciais ele representa?",
+        "options": [
+          "A) 15 combos, cerca de 1,1%",
+          "B) 78 combos, cerca de 5,9%",
+          "C) 110 combos, cerca de 8,3%",
+          "D) 94 combos, cerca de 7,1%"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: 13 pares × 6 = 78, AKs = 4 e AKo = 12, total de 94 combos; 94 ÷ 1326 ≈ 7,1%. A conta tipos de mão (13 + 1 + 1), não combos; B esquece AKs e AKo; C conta 16 combos para AKs e mais 16 para AKo, mas os 16 combos de AK já somam suited e offsuit."
+      },
+      {
+        "question": "MTT mid-stage com big blind ante de 1bb. Você abre 2.5bb no BTN. Ignorando a equity da sua mão quando alguém paga, com que frequência SB e BB precisam desistir para o open dar lucro sozinho?",
+        "options": [
+          "A) Cerca de 62,5%",
+          "B) 50%",
+          "C) Cerca de 71%",
+          "D) Cerca de 33%"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: você arrisca 2.5bb para ganhar 2.5bb (0.5 do SB + 1 do BB + 1 de ante), então precisa de fold em 2.5 ÷ (2.5 + 2.5) = 50% das vezes. A esquece o ante (2.5 ÷ 4); C conta só o big blind como prêmio (2.5 ÷ 3.5); D usa a fórmula da equity necessária de quem paga, que não vale para um open. O ante é um dos motivos de os ranges de MTT abrirem mais no mid-stage."
+      },
+      {
+        "question": "Você está no BTN com A♣4♦. Quantos combos de AA e de AK (suited + offsuit) os blinds ainda podem ter?",
+        "options": [
+          "A) AA: 6 e AK: 16",
+          "B) AA: 0 e AK: 12",
+          "C) AA: 3 e AK: 12",
+          "D) AA: 3 e AK: 16"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: sobram 3 Ases, que formam 3 combos de AA, e AK fica com 3 Ases × 4 Reis = 12 combos (15 no total, contra 22 sem o blocker). A ignora o Ás da sua mão; B acha que o seu Ás elimina AA, mas os 3 Ases restantes ainda formam 3 pares; D tira combos de AA, mas esquece que o mesmo Ás também bloqueia AK. Esse efeito de blocker é um dos motivos de Ax offsuit abrir bem no BTN."
+      },
+      {
+        "question": "Com big blind ante de 1bb, o BTN abre e o SB desiste. Qual é a equity necessária para o BB pagar um open de 2.2bb e um open de 3bb?",
+        "options": [
+          "A) Cerca de 20% contra 2.2bb e cerca de 27% contra 3bb",
+          "B) Cerca de 24% contra 2.2bb e cerca de 31% contra 3bb",
+          "C) Cerca de 32% contra 2.2bb e cerca de 35% contra 3bb",
+          "D) Cerca de 26% contra 2.2bb e cerca de 36% contra 3bb"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: contra 2.2bb o BB paga 1.2bb para um pote final de 5.9bb (1 + 0.5 + 1 + 2.2 + 1.2), e 1.2 ÷ 5.9 ≈ 20%; contra 3bb paga 2bb para 7.5bb, e 2 ÷ 7.5 ≈ 27%. B esquece o ante; C esquece que o BB já postou 1bb e paga o open inteiro; D divide pelo pote antes do call. Por isso opens pequenos arriscam menos por roubo, mas dão ao BB um preço melhor para defender."
+      },
+      {
+        "question": "MTT late stage, 10bb, big blind ante de 1bb. Você abre 2bb no CO, BTN e SB desistem e o BB, que cobre você, dá shove. Quanto você paga e qual é a equity necessária (sem ICM)?",
+        "options": [
+          "A) Paga 10bb e precisa de 50%",
+          "B) Paga 8bb e precisa de cerca de 37%",
+          "C) Paga 8bb e precisa de 40%",
+          "D) Paga 8bb e precisa de cerca de 59%"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: você completa 8bb e o pote final fica em 21.5bb (1 de ante + 0.5 do SB + 10 seus + 10 do BB), então 8 ÷ 21.5 ≈ 37%. A esquece os 2bb que você já pôs e o pote morto (10 ÷ 20); C esquece o ante e o SB (8 ÷ 20); D divide pelo pote antes do call (8 ÷ 13.5). Com esse preço você fica preso a pagar com boa parte das mãos que abriu, então abrir para desistir contra o shove desperdiça fichas: com cerca de 15bb ou menos, a decisão é push/fold."
+      }
+    ]
+  }
+}

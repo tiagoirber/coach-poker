@@ -1,0 +1,194 @@
+{
+  "day": 4,
+  "theory": "Textura de board é o quanto o flop conecta com as mãos dos jogadores: em boards secos quem lidera muda pouco de uma street para outra, e boards úmidos e conectados trazem muitos draws e mudam de dono com frequência.\nUm board seco tem cartas desconectadas e de naipes diferentes (rainbow), como K♠7♦2♣: quase não há draws, e quem está na frente no flop costuma seguir na frente até o river. Boards pareados, como 8♠8♦3♣, também costumam ser secos.\nUm board úmido tem duas cartas do mesmo naipe ou cartas próximas, como J♥T♥4♣, com flush draws e straight draws para muitas mãos (KQ, Q9, 98). Um board conectado, como 9♠8♦7♣, já forma straights (JT, T6, 65), e muitas cartas de turn mudam quem está na frente.\nA textura decide quem leva vantagem: em boards altos e secos (A-high, K-high), quem deu raise pré-flop tem mais AA, KK, AK e AQ, porque o BB costuma dar 3-bet com essas mãos em vez de pagar. Em boards baixos e conectados, o range do BB, cheio de suited connectors e mãos baixas, acerta mais straights e two pair.\nExemplo: o BTN abre 2.5bb e o BB paga. Em K♠7♦2♣ o BTN tem quase todos os KK e AK, e um top pair dele quase não teme as próximas cartas; em 8♥7♥6♣ o BB tem straights com T9, 95 e 54, two pair com 87, 86 e 76, e um overpair do BTN pode estar atrás. Nesse segundo board, qualquer copas e cartas como 9, T, 5 e 4 no turn completam draws.",
+  "keyPoints": [
+    "Seco: cartas desconectadas e de naipes diferentes (K♠7♦2♣); poucos draws, e quem lidera no flop tende a seguir na frente.",
+    "Úmido: duas cartas do mesmo naipe e/ou cartas próximas (J♥T♥4♣); muitos flush draws e straight draws.",
+    "Conectado: cartas em sequência (9♠8♦7♣); straights já feitos e muitas cartas de turn mudam o jogo.",
+    "Boards altos e secos favorecem quem deu raise pré-flop; boards baixos e conectados favorecem o BB."
+  ],
+  "tip": "Assim que o flop abrir, classifique em voz alta: seco, úmido ou conectado, e qual range acerta mais. Depois conte quantas cartas de turn mudam quem está na frente.",
+  "feynman": {
+    "explanation": "Textura de board é o quanto o flop conecta com as mãos dos jogadores. Num board seco, como K♠7♦2♣, quase não há draws e quem está na frente tende a seguir na frente; num board úmido ou conectado, como 9♥8♥6♣, há muitos straight draws e flush draws, e o turn pode mudar quem lidera. Boards altos e secos favorecem o range de quem deu raise pré-flop, e boards baixos e conectados favorecem o range de quem pagou no BB.",
+    "example": "O BTN abre 2.5bb e o BB paga. Em A♣8♦3♠ (seco e alto) o BTN tem mais AA, AK e AQ, e o BB tem poucos draws. Em 8♥7♥5♣ (úmido e conectado) o BB já tem straights com 64 e 96, e uma mão como J♥T♥ tem flush draw (9 outs) mais um gutshot para o 9 (3 outs a mais, porque o 9♥ já conta no flush): 12 outs no total.",
+    "checklist": [
+      "Diferenciou board seco (poucos draws) de board úmido ou conectado (muitos draws)",
+      "Explicou que em boards úmidos o turn muda quem está na frente com mais frequência",
+      "Disse qual range cada textura favorece: alto e seco para quem deu raise, baixo e conectado para o BB",
+      "Deu um exemplo com cartas reais e draws que existem de fato"
+    ]
+  },
+  "quiz": {
+    "easy": [
+      {
+        "question": "Qual destes flops é o mais seco?",
+        "options": [
+          "A) J♥T♥9♣",
+          "B) 8♠7♠5♦",
+          "C) K♠7♦2♣",
+          "D) Q♦J♦T♦"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: K♠7♦2♣ é rainbow e as cartas estão longe umas das outras, então quase não há draws. A e B têm cartas próximas e duas do mesmo naipe; D é monotone e conectado, o board mais úmido da lista."
+      },
+      {
+        "question": "O que torna um board úmido?",
+        "options": [
+          "A) Permitir muitos draws, como duas cartas do mesmo naipe e cartas próximas umas das outras",
+          "B) Ter um par no board",
+          "C) Ter um Ás no board",
+          "D) Ter as três cartas de naipes diferentes"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: board úmido é o que dá flush draws e straight draws a muitas mãos. B descreve um board pareado, que sozinho não cria draws; C fala da altura das cartas, não dos draws; D (rainbow) tira os flush draws e deixa o board mais seco."
+      },
+      {
+        "question": "No flop T♠9♠8♦, qual destas mãos já tem um straight?",
+        "options": [
+          "A) K♠Q♦",
+          "B) J♣7♣",
+          "C) A♠5♠",
+          "D) 9♥9♣"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: J♣7♣ junta 7-8-9-T-J. A tem só um gutshot (precisa de um J); C tem o nut flush draw (A♠ + duas espadas no board), mas ainda não tem straight; D é um set de noves, mão forte, mas não é um straight."
+      },
+      {
+        "question": "Por que boards altos e secos, como K♦8♣3♥, favorecem quem abriu pré-flop contra o BB?",
+        "options": [
+          "A) Porque o BB sempre desiste no flop",
+          "B) Porque boards secos têm mais flush draws",
+          "C) Porque quem abriu está sempre em posição",
+          "D) Porque quem abriu tem mais mãos fortes com cartas altas (AA, KK, AK), que o BB costuma usar para dar 3-bet em vez de pagar"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: o range de abertura tem mais AA, KK e AK, enquanto o BB dá 3-bet com essas mãos e paga com mãos médias e baixas. A é falsa, porque o BB defende bastante; B inverte a definição de board seco; C erra porque quem abre do SB joga fora de posição contra o BB."
+      },
+      {
+        "question": "Para quem tem top pair, qual é a principal diferença entre um board seco e um board úmido?",
+        "options": [
+          "A) No seco, poucas cartas de turn e river mudam quem está na frente; no úmido, muitas cartas completam draws do vilão",
+          "B) No úmido o top pair fica mais forte, porque o vilão tem mais draws para pagar",
+          "C) No seco o top pair deve desistir diante de qualquer aposta",
+          "D) Não há diferença: top pair vale o mesmo em qualquer board"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: num board seco quase nenhuma carta muda quem lidera, e num board úmido muitas cartas completam flush ou straight. B confunde ter mais mãos que pagam com ser mais forte, quando na verdade o top pair fica mais vulnerável; C joga fora uma mão que costuma estar na frente; D ignora que a textura muda o valor da mesma mão."
+      }
+    ],
+    "medium": [
+      {
+        "question": "MTT, 100bb, early stage (sem ante). Você abre 2.5bb no CO com A♠K♦ e o BB paga. O flop vem K♣7♥2♠ (pote de 5.5bb) e o BB dá check. Como a textura influencia o seu plano?",
+        "options": [
+          "A) Board seco e bom para o seu range: uma aposta pequena (≈ 1/3 do pote) tira valor de Kx piores, 7x e pares menores, e poucas cartas de turn te ultrapassam",
+          "B) Board úmido: aposte o pote inteiro para negar equity aos draws",
+          "C) All-in de 97.5bb para proteger o top pair",
+          "D) Check e fold se o BB apostar, porque top pair não aguenta pressão"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: K♣7♥2♠ é rainbow e desconectado, o CO tem mais AA, KK e AK que o BB, e AK fica na frente da maioria das mãos que pagam. B erra a textura, porque quase não há draws nesse flop; C só é pago por mãos que te batem, como sets e two pair; D joga fora uma mão que está bem à frente do range do BB."
+      },
+      {
+        "question": "MTT, 40bb, ante de 1bb. O BTN abre 2.2bb e você paga no BB com 9♥8♥. O flop vem 7♥6♣2♥. O que a sua mão tem e como a textura afeta o spot?",
+        "options": [
+          "A) Só um flush draw, 9 outs, num board seco",
+          "B) Flush draw + open-ended, 15 outs, num board úmido que conecta bem com o range do BB",
+          "C) Só um gutshot, 4 outs",
+          "D) Flush draw + open-ended, 17 outs (9 + 8)"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: 9♥8♥ + 7♥2♥ são quatro copas (9 outs) e 9-8-7-6 é open-ended (5 ou T, 8 outs); tirando o 5♥ e o T♥, que já contam no flush, ficam 15. A esquece o straight draw e erra a textura (7-6 com duas copas é úmido); C confunde open-ended com gutshot; D conta o 5♥ e o T♥ duas vezes."
+      },
+      {
+        "question": "MTT, 30bb, ante de 1bb. Você abre 2.2bb no HJ com Q♠Q♦ e o BTN paga. O flop vem J♥T♥9♣. Como esse board afeta o seu overpair?",
+        "options": [
+          "A) QQ continua quase sempre na frente; aposte grande com todo o range",
+          "B) O board é seco, e QQ só perde para KK e AA",
+          "C) O board é muito úmido: KQ, Q8 e 87 já fazem straight e há flush draws; QQ (overpair + open-ended para K ou 8) ainda tem valor, mas bem menos do que num board seco",
+          "D) QQ não tem draw nenhum e deve desistir diante de qualquer aposta"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: J-T-9 com duas copas é um dos boards mais úmidos, e o BTN tem straights (KQ, Q8, 87), two pair (JT, J9, T9), sets e muitos draws. A superestima o overpair; B erra a textura e as mãos que batem QQ; D ignora o open-ended de QQ (K ou 8) e as muitas mãos que QQ ainda vence, como Jx e draws."
+      },
+      {
+        "question": "MTT, 80bb, sem ante. Você abre 2.5bb no BTN com A♣A♦, o BB paga e o flop vem 9♠8♠4♦. Quais cartas de turn são as mais perigosas para o seu overpair?",
+        "options": [
+          "A) Um Ás ou um Rei, porque são overcards ao board",
+          "B) O 2♥ ou o 3♣, porque são cartas baixas",
+          "C) Nenhuma: um overpair de Ases não perde valor em board nenhum",
+          "D) Qualquer espadas e cartas como T, 7, 6 e 5, que completam flush ou straights"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: com duas espadas no flop, qualquer espadas completa flush draws, e T, 7, 6 e 5 completam straights (76 com um T ou um 5, T7 com um 6, 65 com um 7). A erra porque um Ás de outro naipe te dá set e um Rei de outro naipe quase não ajuda o BB; B erra porque 2 e 3 de outros naipes não completam draws nesse board; C ignora que, em boards úmidos, quem está na frente muda com frequência."
+      },
+      {
+        "question": "MTT, 35bb, ante de 1bb. O UTG abre 2.2bb e você paga no BB. O flop vem 6♦5♦4♣. Qual range tem mais straights e two pair nesse board?",
+        "options": [
+          "A) O do UTG, porque abre com mais mãos fortes",
+          "B) Nenhum: board baixo não forma straight",
+          "C) O do BB, que defende com muitas mãos baixas e conectadas (87 e 73 suited fazem straight; 65, 64 e 54 fazem two pair) que ficam fora do range de abertura do UTG; o UTG tem mais overpairs",
+          "D) Os dois ranges são iguais, então a textura não importa"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: o BB defende largo com mãos baixas e conectadas, que acertam em cheio um flop 6-5-4, enquanto o UTG abre apertado e tem mais overpairs. A confunde mãos fortes pré-flop (AA, KK, AK) com mãos que acertam esse flop; B é falsa, porque 87 forma 4-5-6-7-8 e 73 forma 3-4-5-6-7; D ignora que o UTG abre apertado e o BB defende largo."
+      }
+    ],
+    "hard": [
+      {
+        "question": "Flop 9♠8♦7♣. Somando todas as combinações (suited e offsuit) de JT, T6 e 65, quantos combos de straight existem? E quantos combos de set (99, 88 e 77)?",
+        "options": [
+          "A) 48 straights e 9 sets",
+          "B) 12 straights e 18 sets",
+          "C) 36 straights e 18 sets",
+          "D) 48 straights e 18 sets"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: cada mão não pareada tem 4 × 4 = 16 combos (4 suited + 12 offsuit) e nenhuma carta de JT, T6 ou 65 está no board, então 3 × 16 = 48; cada set tem só 3 combos, porque uma carta do valor já está no board (3 × 3 = 9). B conta só os suited e usa 6 combos por par; C conta só os offsuit e também usa 6 por par; D esquece que o board tira uma carta de cada par. Por isso boards conectados são tão perigosos para um overpair: há muito mais straights do que sets possíveis."
+      },
+      {
+        "question": "Flop Q♦J♦4♠. Você tem A♦K♦. Contando só os outs de flush e de straight, quantos outs você tem e qual é a equity aproximada com turn e river a vir (regra do 4 com o ajuste)?",
+        "options": [
+          "A) 15 outs, cerca de 53%",
+          "B) 12 outs, cerca de 44%",
+          "C) 13 outs, cerca de 47%",
+          "D) 9 outs, cerca de 35%"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: A♦K♦ + Q♦J♦ são quatro ouros (9 outs) e A-K-Q-J só vira straight com um T (gutshot, 4 outs), mas o T♦ já conta no flush: 9 + 3 = 12, e 12 × 4 − (12 − 8) = 44%. A trata o draw como open-ended, mas não existe carta acima do Ás; C conta o T♦ duas vezes; D esquece o gutshot. Os Ases e Reis (6 outs de overcards) ainda ajudam, mas ficaram fora da pergunta."
+      },
+      {
+        "question": "Flop monotone 9♠7♠3♠. Você tem A♠K♦ e o vilão aposta. O que a sua mão tem de fato?",
+        "options": [
+          "A) Um flush feito, porque há quatro espadas somando mão e board",
+          "B) Nada: com uma espadas só não existe flush draw",
+          "C) 13 outs de flush, um para cada espadas do baralho",
+          "D) O nut flush draw (9 outs) e o blocker do A♠: o vilão não pode ter o flush de Ás"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: A♠ + 9♠7♠3♠ são quatro espadas, então restam 9 espadas (13 − 4) para fazer o flush, e quem tem o A♠ sabe que o vilão nunca tem o flush de Ás. A erra porque o flush exige cinco cartas do naipe; B ignora que, num board monotone, uma espadas na mão já basta para o flush draw; C esquece as 4 espadas que você já vê."
+      },
+      {
+        "question": "Flop T♣9♣5♥. Você tem um overpair e o vilão tem um flush draw, com cerca de 19% de equity só para o turn (9 outs ÷ 47 cartas). Pela conta direta, só o turn e sem implied odds, qual afirmação está certa?",
+        "options": [
+          "A) Apostando o pote, ele precisa de 50% de equity para pagar",
+          "B) Apostando 1/2 do pote, ele precisa de 33%",
+          "C) Apostando 1/4 do pote, ele precisa de cerca de 17% e o call fica lucrativo para ele; apostando 2/3, precisa de cerca de 29% e o call fica ruim",
+          "D) Qualquer tamanho deixa o call dele lucrativo, porque o draw tem 9 outs"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: com pote P, a aposta de 1/4 exige 0.25P ÷ (P + 0.25P + 0.25P) ≈ 17%, abaixo dos 19% do draw, e a de 2/3 exige 0.67P ÷ 2.33P ≈ 29%, acima. A e B esquecem de somar o próprio call ao pote (as contas certas dão 33% e 25%); D ignora que o preço depende do tamanho da aposta. Por isso, em boards úmidos, apostas maiores protegem melhor as mãos feitas."
+      },
+      {
+        "question": "Flop 9♥8♥3♣. Você tem A♥Q♥ e, nesta mão, o vilão tem 3♠3♦ (set). Quantos outs limpos você tem no turn, ou seja, cartas que te colocam na frente?",
+        "options": [
+          "A) 9: todas as copas que restam",
+          "B) 8: as copas, menos o 3♥, que dá quads ao vilão",
+          "C) 15: as 9 copas e as 6 cartas que pareiam o A ou a Q",
+          "D) 6: só as cartas que pareiam o A ou a Q"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: restam 9 copas (13 − 2 da mão − 2 do board), mas o 3♥ dá quads ao vilão; as outras 8 te dão flush, que bate o set no turn (e o vilão ainda pode fazer full house no river). A conta o 3♥ como out; C e D contam cartas que só te dão um par, que perde para o set."
+      }
+    ]
+  }
+}

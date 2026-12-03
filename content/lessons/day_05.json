@@ -1,0 +1,195 @@
+{
+  "day": 5,
+  "theory": "C-bet (continuation bet) é a aposta no flop de quem deu o último raise pré-flop, aproveitando que o range dele costuma ser mais forte e que a maioria das mãos erra o flop.\nEla dá lucro de três jeitos: tira valor de mãos piores que pagam, faz mãos melhores desistirem e nega equity a draws e overcards. Uma mão sem par acerta pelo menos um par no flop só cerca de 1 vez em 3, por isso muitas c-bets levam o pote na hora.\nA textura decide a frequência e o tamanho. Em boards secos e altos (A♦8♣3♠, Q♠7♦2♣), quem abriu tem range advantage e nut advantage e pode apostar pequeno (≈ 1/3 do pote) com grande parte do range. Em boards baixos e conectados (7♠6♠5♦, 8♥7♥6♣), o range do BB conecta melhor, e o agressor aposta menos vezes, com tamanhos maiores e um range mais polarizado (mãos fortes e draws).\nEm posição a c-bet funciona melhor: você vê a ação do vilão antes de decidir e realiza mais equity no turn e no river. Contra dois ou mais oponentes, aposte menos vezes, porque a chance de alguém ter acertado o flop cresce a cada jogador e o bluff precisa que todos desistam.\nUm bluff precisa de fold em aposta ÷ (pote + aposta) das vezes para dar lucro sozinho. Apostar 1/3 do pote exige 25% de fold, 1/2 exige 33% e o pote inteiro exige 50%.\nExemplo: MTT, 40bb, ante de 1bb. Você abre 2.5bb no BTN, o BB paga e o pote no flop K♦7♣2♥ é de 6.5bb; uma c-bet de 2bb (perto de 1/3) precisa de só 2 ÷ 8.5 ≈ 24% de fold para um bluff dar lucro, e o BB acerta pouco esse board. Já no flop 8♥7♥6♣, com straights, two pair e muitos draws no range do BB, você dá check bem mais vezes e, quando aposta, usa um tamanho maior.",
+  "keyPoints": [
+    "C-bet: aposta no flop de quem deu o último raise pré-flop; funciona melhor em posição e contra um só oponente.",
+    "Board seco e alto (A♦8♣3♠): aposte pequeno (≈ 1/3 do pote) com grande parte do range.",
+    "Board baixo e conectado (7♠6♠5♦): aposte menos vezes, com tamanho maior e range polarizado.",
+    "Um bluff precisa de fold em aposta ÷ (pote + aposta): 1/3 do pote exige 25%, 1/2 exige 33% e o pote inteiro exige 50%."
+  ],
+  "tip": "Antes de apostar no flop, responda a três perguntas: o board favorece quem, quantos oponentes há e quanto de fold o tamanho escolhido exige. Se o board favorece o BB ou o pote é multiway, dê mais check.",
+  "feynman": {
+    "explanation": "C-bet é continuar a agressão no flop depois de dar o último raise pré-flop. Ela dá lucro porque o meu range costuma ser mais forte e a maioria das mãos erra o flop, então aposto por valor e também como bluff. Em boards secos e altos aposto pequeno e com frequência; em boards baixos e conectados, que ajudam o BB, aposto menos e com tamanho maior. Um bluff precisa de fold em aposta ÷ (pote + aposta) das vezes, e a c-bet funciona melhor em posição e contra um só oponente.",
+    "example": "Abro 2.5bb no CO com 40bb (ante de 1bb) e o BB paga: pote de 6.5bb. No flop A♠8♦3♣ aposto 2bb por valor com A♥Q♣ e também como bluff com K♦J♦, que só precisa de 2 ÷ 8.5 ≈ 24% de fold. No flop 7♠6♠5♦ dou check com K♦J♦, porque o range do BB tem muitos straights, two pair e draws.",
+    "checklist": [
+      "Definiu c-bet como a aposta no flop de quem deu o último raise pré-flop",
+      "Explicou que a textura muda a frequência e o tamanho (seco e alto: pequeno e frequente; baixo e conectado: menos vezes e maior)",
+      "Citou posição e número de oponentes (em posição e heads-up a c-bet funciona melhor)",
+      "Mostrou a conta do fold que um bluff precisa: aposta ÷ (pote + aposta)",
+      "Usou um exemplo com pote e aposta que fecham"
+    ]
+  },
+  "quiz": {
+    "easy": [
+      {
+        "question": "O que é uma c-bet?",
+        "options": [
+          "A) Qualquer aposta no flop",
+          "B) A aposta no flop de quem deu o último raise pré-flop",
+          "C) Um call no flop depois de pagar pré-flop",
+          "D) Uma aposta no turn depois de dar check no flop"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: c-bet é continuar a agressão de quem deu o último raise pré-flop. A é ampla demais, porque quem pagou pré-flop e aposta primeiro no flop faz uma donk bet; C nem é uma aposta; D descreve uma aposta atrasada (delayed c-bet), não a c-bet do flop."
+      },
+      {
+        "question": "Por que a c-bet dá lucro com tanta frequência?",
+        "options": [
+          "A) Porque o vilão é obrigado a pagar a primeira aposta",
+          "B) Porque quem abriu pré-flop sempre tem a melhor mão no flop",
+          "C) Porque quem deu raise pré-flop costuma ter o range mais forte e o vilão erra o flop na maioria das vezes",
+          "D) Porque depois de uma c-bet o vilão não pode dar raise"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: o range de quem abriu é mais forte e uma mão sem par erra o flop cerca de 2 vezes em 3, então a c-bet ganha muitas vezes na hora. A é falsa, pois o vilão pode desistir; B confunde range com mão, já que quem abriu também erra o flop com frequência; D é falsa, porque o vilão sempre pode responder com raise."
+      },
+      {
+        "question": "Uma mão sem par, como A♦J♣, acerta pelo menos um par com uma das suas cartas no flop em cerca de quantas vezes?",
+        "options": [
+          "A) 1 vez em 3",
+          "B) 2 vezes em 3",
+          "C) 1 vez em 10",
+          "D) 9 vezes em 10"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: das 50 cartas que você não vê, 6 pareiam a sua mão (3 Ases e 3 Valetes), e a chance de nenhuma das 3 cartas do flop ser uma delas é 44/50 × 43/49 × 42/48 ≈ 68%, então você acerta cerca de 32%. B inverte a conta; C e D estão longe do valor real."
+      },
+      {
+        "question": "O BTN abre e o BB paga. Em qual destes flops uma c-bet pequena (≈ 1/3 do pote) com grande parte do range costuma funcionar melhor para o BTN?",
+        "options": [
+          "A) 7♠6♠5♦",
+          "B) 9♥8♥7♣",
+          "C) 6♦5♦4♣",
+          "D) A♦9♣4♠"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: é um board alto e seco, em que o BTN tem mais Ases fortes (AK, AQ) e o BB acerta pouco. A, B e C são boards baixos ou médios e conectados, que acertam o range do BB; neles o BTN aposta menos vezes e com tamanho maior."
+      },
+      {
+        "question": "Por que a c-bet funciona melhor em posição do que fora de posição?",
+        "options": [
+          "A) Porque em posição o vilão é obrigado a dar check",
+          "B) Porque em posição você age por último no flop, no turn e no river, decide depois de ver o vilão e realiza mais equity",
+          "C) Porque fora de posição a c-bet não é permitida pelas regras",
+          "D) Porque em posição o pote é sempre maior"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: agir por último dá informação em todas as streets e ajuda a realizar a equity da mão. A é falsa, porque o vilão pode apostar primeiro; C não existe nas regras; D não tem relação com a posição."
+      }
+    ],
+    "medium": [
+      {
+        "question": "MTT, 100bb, sem ante. Você abre 2.5bb no BTN com A♣Q♦ e o BB paga. O flop vem Q♠7♥2♣ (pote de 5.5bb) e o BB dá check. Qual é a melhor jogada?",
+        "options": [
+          "A) C-bet pequena, perto de 2bb (≈ 1/3 do pote): board seco, top pair com kicker forte e muitas mãos piores pagam",
+          "B) Check sempre, porque top pair nunca deve apostar no flop",
+          "C) All-in de 97.5bb para proteger a mão",
+          "D) C-bet de 11bb (o dobro do pote) para negar equity aos flush draws"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: Q♠7♥2♣ é rainbow e desconectado, o BTN tem range advantage, e AQ tira valor de Qx piores, 7x e pares menores. B é uma regra que não existe; C só é pago por mãos que te batem, como sets e two pair; D erra a textura, porque não existe flush draw num flop rainbow."
+      },
+      {
+        "question": "MTT, 30bb, ante de 1bb. Você abre 2.2bb no CO com A♥K♦ e o BB paga. O flop vem 7♠6♠5♦ (pote de 5.9bb) e o BB dá check. Qual é o plano mais sensato?",
+        "options": [
+          "A) C-bet de 1/3 com todo o range, como num board seco",
+          "B) Check com frequência: o board acerta o range do BB, e AK sem par e sem draw forte (só um backdoor de flush) prefere ver o turn de graça com 6 outs de overcards",
+          "C) All-in de 27.8bb para proteger as overcards",
+          "D) C-bet do tamanho do pote com todo o range, porque o BB raramente tem straight"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: em 7♠6♠5♦ o BB tem 98, 84, 43, two pair e muitos draws, e A♥K♦ não tem Espadas nem straight draw (só o backdoor de Ouros com K♦ e 5♦); o check realiza a equity das overcards sem arriscar fichas. A usa o plano de board seco num board que favorece o BB; C arrisca o stack inteiro com A-high; D erra o range do BB, que defende muitas mãos baixas e conectadas."
+      },
+      {
+        "question": "MTT, 60bb, ante de 1bb. Você abre 2.2bb no HJ com K♣J♣; o BTN e o BB pagam. O flop vem T♦7♥3♠ e o BB dá check. Qual é a melhor jogada?",
+        "options": [
+          "A) C-bet de 1/3, porque quem abriu deve apostar sempre",
+          "B) C-bet do tamanho do pote, para isolar um oponente",
+          "C) Check: multiway e fora de posição contra o BTN, com só duas overcards, a c-bet raramente faz os dois desistirem",
+          "D) All-in de 57.8bb para usar a fold equity"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: com dois oponentes a chance de alguém ter acertado o flop é bem maior, o bluff precisa que os dois desistam e o BTN ainda age depois de você. A ignora o multiway; B põe muitas fichas para isolar com uma mão que só tem overcards; D arrisca o stack inteiro com K-high."
+      },
+      {
+        "question": "MTT, 50bb, ante de 1bb. Você abre 2.2bb no CO com Q♥J♥ e o BB paga: pote de 5.9bb. No flop A♦7♣2♠, o BB dá check e você aposta 2bb sem par. Com que frequência o BB precisa desistir para essa c-bet dar lucro na hora (sem contar as vezes que você melhora)?",
+        "options": [
+          "A) Cerca de 34% (2 ÷ 5.9)",
+          "B) Cerca de 20% (2 ÷ 9.9)",
+          "C) 50%",
+          "D) Cerca de 25% (2 ÷ 7.9)"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: o bluff arrisca 2bb para ganhar 5.9bb, então precisa de fold em 2 ÷ (5.9 + 2) ≈ 25% das vezes. A divide só pelo pote antigo; B soma também um call do BB, que não existe quando ele desiste; C seria a conta de uma aposta do tamanho do pote."
+      },
+      {
+        "question": "MTT, 80bb, sem ante. Você abre 2.5bb no BTN com J♠T♠ e o BB paga. O flop vem 9♠8♦2♠ (pote de 5.5bb) e o BB dá check. Por que a c-bet é uma boa opção aqui?",
+        "options": [
+          "A) É um semi-bluff: com flush draw + open-ended (15 outs), você ganha quando o BB desiste e ainda tem muita equity quando ele paga",
+          "B) É uma value bet: J-high já é a melhor mão quase sempre",
+          "C) Não é: draws devem sempre dar check para ver cartas de graça",
+          "D) É um bluff puro, porque você tem só um gutshot"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: J♠T♠ + 9♠2♠ são quatro espadas (9 outs) e J-T-9-8 é open-ended (7 ou Q, 8 outs); tirando 7♠ e Q♠, que já contam no flush, ficam 15 outs. B confunde equity com mão feita; C é uma regra que não existe, porque draws fortes são ótimos para apostar; D erra o draw, porque 9 e 8 no board com J e T na mão formam um open-ended."
+      }
+    ],
+    "hard": [
+      {
+        "question": "No flop, o pote é 6bb e o BTN dá c-bet de 2bb. Você está no BB. Qual é a MDF, a fração do seu range que precisa continuar (call ou raise) para que um bluff qualquer do BTN não tenha lucro na hora?",
+        "options": [
+          "A) 75%",
+          "B) 25%",
+          "C) 67%",
+          "D) 50%"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: MDF = pote ÷ (pote + aposta) = 6 ÷ 8 = 75%. B é o alpha, a frequência de fold que o bluff do BTN precisa (2 ÷ 8), não a de defesa; C divide a aposta só pelo pote antigo (1 − 2 ÷ 6); D é a MDF contra uma aposta do tamanho do pote. A conta mostra por que apostas pequenas exigem uma defesa larga."
+      },
+      {
+        "question": "Você dá c-bet de 4bb num pote de 8bb contra dois oponentes. Supondo que cada um desista 55% das vezes, independente do outro, essa c-bet como bluff puro dá lucro na hora?",
+        "options": [
+          "A) Sim: cada um desiste 55% das vezes, mais que os 33% necessários",
+          "B) Não: os dois desistem juntos só cerca de 30% das vezes (0.55 × 0.55), menos que os 33% necessários",
+          "C) Sim: somando os dois, são 110% de fold",
+          "D) Sim: com dois oponentes, basta cerca de 17% de fold de cada um (33% ÷ 2)"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: o bluff arrisca 4bb para ganhar 8bb e precisa de fold em 4 ÷ 12 ≈ 33%, mas só ganha quando os DOIS desistem: 0.55 × 0.55 ≈ 30%. A ignora que basta um call para o bluff perder; C soma probabilidades que precisam ser multiplicadas; D divide a exigência entre os dois, quando as desistências se multiplicam. É por isso que se aposta menos vezes em potes multiway."
+      },
+      {
+        "question": "BTN contra BB, flop monotone J♦8♦4♦. Você quer dar c-bet como bluff ou semi-bluff com uma mão sem par. Qual destas mãos do seu range é a melhor escolha?",
+        "options": [
+          "A) K♣Q♣",
+          "B) Q♣T♣",
+          "C) 7♣6♣",
+          "D) A♦5♣"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: A♦ + J♦8♦4♦ são quatro ouros, então você tem o nut flush draw (9 outs), e o A♦ ainda impede o vilão de ter o flush de Ás. A não tem ouros, e overcards valem pouco num board monotone; B e C têm só gutshots (B precisa de um 9, C de um 5), e o 9♦ e o 5♦ ainda colocam quatro ouros no board."
+      },
+      {
+        "question": "No flop K♦7♣2♥, você estima que o BB desiste 30% das vezes contra uma c-bet, seja ela de 1/3 ou de 3/4 do pote. Para um bluff puro (sem equity), qual tamanho dá lucro na hora?",
+        "options": [
+          "A) Só o de 3/4, porque apostas maiores sempre dão mais lucro",
+          "B) Os dois, porque 30% de fold basta para qualquer tamanho",
+          "C) Só o de 1/3: ele exige 25% de fold, e o de 3/4 exigiria cerca de 43%",
+          "D) Nenhum, porque um bluff precisa de pelo menos 50% de fold"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: 1/3 do pote exige (1/3) ÷ (1 + 1/3) = 25%, abaixo dos 30% de fold, e 3/4 exige 0.75 ÷ 1.75 ≈ 43%, acima. A ignora que a aposta maior arrisca mais pelo mesmo fold; B não confere a conta do 3/4; D usa a exigência de uma aposta do tamanho do pote como regra geral."
+      },
+      {
+        "question": "MTT, late stage, ante de 1bb. Você abre 2bb no BTN e o BB paga: pote de 5.5bb (1 + 0.5 + 2 + 2). No flop T♥6♥2♣ você dá c-bet de 2bb com K♥Q♥, e o BB, que você cobre, vai all-in colocando 10bb no total. Quanto você paga, de quanta equity precisa e o que fazer contando só os 9 outs de flush?",
+        "options": [
+          "A) Paga 8bb e precisa de cerca de 46% (8 ÷ 17.5): fold",
+          "B) Paga 8bb e precisa de cerca de 31% (8 ÷ 25.5), e o flush draw tem cerca de 35%: call",
+          "C) Paga 10bb e precisa de cerca de 36% (10 ÷ 27.5): fold",
+          "D) Paga 8bb e precisa de 50%, porque o all-in é maior que o pote: fold"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: os seus 2bb já estão no pote, então você completa 8bb; o pote final é 5.5 + 10 + 10 = 25.5bb, e 8 ÷ 25.5 ≈ 31%. Com turn e river a vir, 9 × 4 − 1 = 35%, sem contar as overcards. A usa o pote antes do seu call; C esquece que os 2bb da c-bet já estão no pote; D não sai de nenhuma conta."
+      }
+    ]
+  }
+}

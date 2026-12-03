@@ -1,0 +1,195 @@
+{
+  "day": 6,
+  "theory": "Tilt é qualquer estado emocional que faz você trocar a jogada certa por uma pior; o objetivo não é deixar de sentir, é perceber cedo e voltar à decisão.\nO tilt tem várias formas: raiva depois de um bad beat, sensação de injustiça, medo de cair do torneio, ego contra um jogador específico e cansaço no fim de uma sessão longa. Em todas, você para de perguntar qual é a jogada certa e passa a jogar contra o resultado ou contra uma pessoa.\nSepare decisão de resultado: uma decisão é boa quando é a de maior EV com a informação que você tinha, mesmo que a mão se perca. Pagar com 40% de equity quando o preço pedia 30% continua certo depois que o river não ajudou.\nQuando perceber o tilt, use a rotina de reset: respire fundo algumas vezes, dê nome à emoção (“estou com raiva do bad beat”) e volte à pergunta “qual é a jogada certa aqui?”. Se a emoção não passar, use as ferramentas de fora da mesa: a pausa do torneio, o stop-loss definido antes da sessão e um bankroll que permita perder um buy-in sem pânico.\nExemplo: você perde um all-in pré-flop com A♠A♦ contra K♣Q♣, que faz um flush no river. Duas mãos depois, você quer pagar um shove com J♥8♦ “para recuperar as fichas”; nomeie a emoção, faça a conta de equity necessária e, se a mão não tiver equity suficiente, dê fold.\nDefina por escrito o seu A-game (decisões pela conta e pelos ranges) e os sinais do seu C-game (pagar por curiosidade, abrir mãos fora do range, querer pegar um jogador). Em MTT você não pode simplesmente sair de um torneio em andamento, então, quando os sinais aparecerem, pare de registrar novos torneios e simplifique as decisões nos que já estão rodando.",
+  "keyPoints": [
+    "Tilt é qualquer emoção (raiva, injustiça, medo, ego, cansaço) que troca a jogada certa por uma pior.",
+    "Decisão boa = a de maior EV com a informação que você tinha; o resultado da mão não muda isso.",
+    "Rotina de reset: respirar, nomear a emoção e voltar à pergunta “qual é a jogada certa?”.",
+    "Stop-loss, pausas e bankroll se decidem antes da sessão, quando você está no A-game."
+  ],
+  "tip": "Antes da próxima sessão, escreva o seu stop-loss (quantos buy-ins no máximo) e três sinais do seu C-game. Deixe o papel ao lado da tela e confira a lista a cada pausa.",
+  "feynman": {
+    "explanation": "Tilt é quando uma emoção, como raiva de um bad beat, medo de cair ou cansaço, me faz escolher uma jogada pior do que eu escolheria calmo. Para sair dele, separo a decisão do resultado: julgo a jogada pela conta e pelo range, não pela carta que veio no river. Quando percebo o tilt, respiro, dou nome à emoção e volto à pergunta “qual é a jogada certa?”; se não passar, uso a pausa e o stop-loss que defini antes da sessão.",
+    "example": "Perdi um all-in pré-flop com Q♠Q♥ contra A♦7♦, que acertou um Ás no turn, e duas mãos depois recebo 9♦4♣ no CO com fold até mim. Sinto vontade de abrir “para recuperar”, mas 94o está fora do range de abertura do CO (cerca de 28%), então dou fold. Respiro, digo para mim mesmo “estou frustrado” e, na pausa seguinte, confiro quanto falta para o meu stop-loss.",
+    "checklist": [
+      "Definiu tilt como emoção que piora a decisão (não só raiva)",
+      "Separou a qualidade da decisão do resultado da mão",
+      "Descreveu a rotina de reset: respirar, nomear a emoção e voltar à jogada certa",
+      "Citou uma ferramenta definida antes da sessão: stop-loss, pausa ou gestão de bankroll",
+      "Deu um exemplo concreto de situação de mesa"
+    ]
+  },
+  "quiz": {
+    "easy": [
+      {
+        "question": "Qual é a melhor definição de tilt?",
+        "options": [
+          "A) Só a raiva que aparece logo depois de um bad beat",
+          "B) Qualquer estado emocional que faz você trocar a jogada certa por uma jogada pior",
+          "C) Uma sequência de mãos perdidas por azar",
+          "D) Jogar mais agressivo do que o normal"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: tilt é o efeito da emoção na decisão, venha ela de raiva, injustiça, medo, ego ou cansaço. A é só um dos tipos de tilt; C descreve variância (um downswing), não um estado mental; D pode ser uma escolha correta de estratégia, sem nada de emocional."
+      },
+      {
+        "question": "No flop, você pagou um all-in com 80% de equity e o vilão acertou a carta de que precisava no river. Como avaliar a sua decisão?",
+        "options": [
+          "A) Foi uma boa decisão: o call tinha EV positivo, e o resultado de uma mão não muda isso",
+          "B) Foi um erro, porque você perdeu as fichas",
+          "C) Só dá para saber depois de ver como terminam as próximas mãos parecidas",
+          "D) Foi um erro: você deveria ter percebido que ele tinha um draw e dado fold"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: com 80% de equity você ganha 4 de cada 5 vezes, e a decisão se julga pela informação que você tinha. B julga pelo resultado; C faz a decisão depender de mãos futuras; D também julga pelo resultado, pois mesmo contra um draw pagar com 80% é muito lucrativo."
+      },
+      {
+        "question": "Qual destes passos faz parte de uma rotina de reset depois de uma mão que irritou você?",
+        "options": [
+          "A) Jogar a próxima mão mais rápido para não pensar no que aconteceu",
+          "B) Abrir mais mesas para recuperar as fichas mais rápido",
+          "C) Discutir com o vilão no chat para descarregar a raiva",
+          "D) Respirar fundo, nomear a emoção e voltar à pergunta “qual é a jogada certa?”"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: respirar acalma, nomear a emoção faz você percebê-la e a pergunta traz o foco de volta para a decisão. A acelera justamente quando você está pior; B aumenta o volume em C-game; C mantém a atenção no vilão e no resultado, não na próxima decisão."
+      },
+      {
+        "question": "O que é um stop-loss em uma sessão de torneios?",
+        "options": [
+          "A) Um limite de quantas mãos você pode jogar por hora",
+          "B) Uma regra para nunca pagar all-in sem os nuts",
+          "C) Um limite de perda (em buy-ins) definido antes da sessão; ao atingi-lo, você para de registrar torneios",
+          "D) Uma estratégia de apostar menos depois de perder um pote grande"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: o stop-loss é decidido antes, com a cabeça fria, para que a decisão de parar não dependa do humor do momento. A fala de ritmo, não de perda; B é uma regra de jogo que custa EV, pois faz você desistir de muitos calls lucrativos; D muda a estratégia por causa do resultado, que é justamente um sinal de tilt."
+      },
+      {
+        "question": "Qual é a diferença entre A-game e C-game?",
+        "options": [
+          "A) A-game é jogar só mãos premium; C-game é jogar qualquer mão",
+          "B) A-game é o seu melhor nível de decisão; C-game é o nível em que emoção, cansaço ou distração pioram as suas decisões",
+          "C) A-game é para torneios de buy-in alto; C-game, para torneios baratos",
+          "D) A-game é jogar agressivo; C-game é jogar passivo"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: A-game e C-game descrevem a qualidade das suas decisões, e conhecer os sinais do C-game ajuda a perceber o tilt cedo. A confunde com seleção de mãos; C confunde com o nível do torneio; D confunde com estilo de jogo, e jogar agressivo pode ser A-game."
+      }
+    ],
+    "medium": [
+      {
+        "question": "MTT, fase intermediária (big blind ante de 1bb), 40bb. Você levou dois bad beats seguidos e está com medo de perder mais fichas. No CO, recebe A♦J♠ e todos dão fold até você. O que fazer?",
+        "options": [
+          "A) Dar fold: depois de dois bad beats é melhor esperar uma mão premium",
+          "B) Dar limp para ver o flop pagando menos",
+          "C) Abrir para cerca de 2.2bb normalmente: AJo está no range do CO, e o medo não muda a jogada certa",
+          "D) Dar shove de 40bb para não precisar jogar pós-flop"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: os bad beats não mudam o valor da mão nem a posição, e AJo é uma abertura padrão do CO. A deixa o medo tirar EV de uma mão lucrativa; B entra no pote sem iniciativa e convida os blinds a entrar barato; D arrisca 40bb para ganhar 2.5bb (blinds e ante) e recebe call quase só de mãos que dominam a sua ou disputam um flip."
+      },
+      {
+        "question": "MTT, 50bb. O jogador do BB já deu 3-bet em três opens seus nesta mesa e escreveu “medroso” no chat. Agora você abre no HJ com 7♠6♠ para 2.2bb e ele dá 3-bet para 9bb de novo. Qual é o melhor raciocínio?",
+        "options": [
+          "A) “Desta vez eu dou 4-bet all-in: ele precisa aprender que não pode me atacar”",
+          "B) “Ele dá 3-bet com um range largo, e isso é informação útil; decido pela mão, pela posição e pelos stacks, e o chat não entra na conta”",
+          "C) “Vou dar fold em todas as mãos contra ele até o fim do torneio para evitar confusão”",
+          "D) “Vou pagar agora e dar all-in em qualquer flop para ele parar de me provocar”"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: a frequência alta de 3-bet do vilão é informação real sobre o range dele, mas a provocação no chat não muda nenhuma conta. A é ego e arrisca 50bb com 76s para provar um ponto; C é medo e entrega todos os spots lucrativos contra ele; D decide a jogada do flop antes de ver o flop, por vingança."
+      },
+      {
+        "question": "MTT, 9ª hora de sessão. Você ainda está vivo em dois torneios e percebe que não lembra se o CO abriu ou deu limp na mão anterior. Qual é a melhor atitude?",
+        "options": [
+          "A) Tomar um café e registrar mais um torneio para manter o ritmo",
+          "B) Jogar mais rápido, por instinto, para gastar menos energia em cada decisão",
+          "C) Continuar igual: o cansaço não afeta quem já conhece os ranges",
+          "D) Parar de registrar novos torneios, usar a próxima pausa para se afastar da tela e simplificar as decisões nos torneios em que ainda está"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: não lembrar da ação anterior é um sinal claro de C-game por cansaço; você não pode abandonar os torneios em andamento, mas pode diminuir a carga e preferir linhas simples. A aumenta o volume justamente no pior momento; B troca a decisão pela pressa; C ignora o sinal e deixa os erros se acumularem."
+      },
+      {
+        "question": "MTT, fase intermediária (big blind ante de 1bb), 40bb. O CO acabou de perder um pote grande, xingou no chat e abriu as últimas seis mãos seguidas. Ele abre de novo para 2.2bb e você está no BTN com A♣9♦. Qual é o melhor ajuste?",
+        "options": [
+          "A) Dar 3-bet para cerca de 7bb: contra um range de abertura bem mais largo que o normal, A9o fica forte o bastante para 3-bet por valor",
+          "B) Ignorar o comportamento dele: o tilt de outro jogador não é informação",
+          "C) Dar fold: jogador em tilt é imprevisível e é melhor evitá-lo",
+          "D) Dar shove de 40bb para aproveitar que ele está irritado"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: abrir seis mãos seguidas depois de perder um pote grande mostra um range muito mais largo, e contra ele A9o em posição ganha valor com o 3-bet. B joga fora uma informação real sobre o range dele; C é medo e desiste de um spot lucrativo; D arrisca 40bb para ganhar 4.7bb, quando um 3-bet pequeno já tira valor das mãos piores."
+      },
+      {
+        "question": "Na pausa, você revisa uma mão de river: o pote era 20bb, o vilão apostou 10bb e você pagou com um bluff catcher porque estimou que ele blefava bem mais de 25% das vezes nessa linha. Ele mostrou os nuts. Você se sente injustiçado e decide nunca mais pagar esse jogador no river. Qual é a melhor conclusão?",
+        "options": [
+          "A) Ele só aposta no river com os nuts; daqui em diante é sempre fold",
+          "B) Você teve azar e deve pagar todas as apostas dele para compensar",
+          "C) Uma mão mostra só uma parte do range: se a estimativa de bluffs continua acima de 25%, o call foi bom; anote a mão e só mude o read com mais informação",
+          "D) O erro foi pagar: com bluff catcher, o certo é sempre fold no river"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: ver uma mão de valor não prova que o vilão nunca blefa; a pergunta é se o range de aposta dele tem mais de 25% de bluffs (10 ÷ 40, com pote final de 20 + 10 + 10). A tira uma conclusão de uma mão só; B troca a injustiça por vingança; D é uma regra absoluta que faria você perder dinheiro contra quem blefa."
+      }
+    ],
+    "hard": [
+      {
+        "question": "MTT, fase intermediária, longe da bolha (decida em fichas), big blind ante de 1bb. O CO acabou de ganhar de você com um bad beat e agora dá shove de 18bb; todos dão fold até você no BB com K♥T♦ (você cobre, e o seu big blind e o ante já estão no pote). Você estima 38% de equity contra o range de shove dele e sente que “desta vez é a sua vez”. Qual é a decisão?",
+        "options": [
+          "A) Call: com 38% é quase um flip, e você precisa recuperar as fichas perdidas",
+          "B) Fold: precisa de cerca de 45% e tem 38%; o call perde cerca de 2.75bb em média",
+          "C) Fold: precisa de cerca de 83% (17 ÷ 20.5), muito acima dos 38%",
+          "D) Call: o EV é 0.38 × 37.5 ≈ +14.3bb"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: o pote antes da decisão é 1 (ante) + 0.5 (SB) + 1 (BB) + 18 (CO) = 20.5bb; você completa 17bb, o pote final fica em 37.5bb e 17 ÷ 37.5 ≈ 45%; o EV do call é 0.38 × 37.5 − 17 ≈ −2.75bb. A decide pela vontade de recuperar fichas, não pela conta; C acerta o fold, mas divide pelo pote antes do call; D esquece de descontar os 17bb que você paga."
+      },
+      {
+        "question": "Bolha de um MTT: o próximo a cair sai sem prêmio, e dois jogadores do torneio têm cerca de 2bb. Você tem 12bb no BB com Q♣T♦; o chip leader da mesa, que cobre você, dá shove do BTN e o SB dá fold. Em fichas (sem ICM), o call teria EV positivo, e você sente medo de cair. Qual é a leitura correta?",
+        "options": [
+          "A) Call: o call é lucrativo em fichas, e o ICM não muda decisões de call",
+          "B) Call: dar fold aqui seria deixar o medo decidir a jogada",
+          "C) Fold: com dois stacks de 2bb perto de cair, perder este all-in custa mais em prêmio do que as fichas ganhas valem; essa cautela vem do ICM, não do medo",
+          "D) Fold: você está sem sorte neste torneio e deve esperar uma mão melhor"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: na bolha, as fichas que você perde valem mais do que as que você ganha, e sobreviver enquanto stacks menores caem tem muito valor; é um fold de ICM, mesmo com EV positivo em fichas. A ignora o ICM, que pesa justamente em calls de all-in na bolha; B confunde cautela matemática com medo; D decide pela sensação de azar, que não muda nenhuma conta."
+      },
+      {
+        "question": "Antes da sessão, você definiu um stop-loss de 5 buy-ins de $20 ($100). Você já caiu de 4 torneios de $20 ($80 de perda) e está irritado. Um amigo sugere um torneio de $50 “para recuperar tudo de uma vez”. Qual é a decisão correta?",
+        "options": [
+          "A) Não registrar o de $50: a perda possível iria a $130, acima do stop-loss de $100, e subir de buy-in para recuperar perdas é uma decisão de tilt",
+          "B) Registrar o de $50: um prêmio maior recupera as perdas do dia mais rápido",
+          "C) Registrar o de $50 se você se sentir confiante no momento",
+          "D) Registrar mais dois de $20: o stop-loss é só uma referência e pode ser ajustado durante a sessão"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: $80 + $50 = $130 passa do limite que você definiu com a cabeça fria, e trocar de buy-in para recuperar perdas é correr atrás do prejuízo. B troca a gestão de bankroll pela vontade de recuperar; C deixa a emoção do momento decidir o que o stop-loss já decidiu; D também passa do limite ($80 + $40 = $120) e anula o objetivo de decidir antes da sessão."
+      },
+      {
+        "question": "MTT, 60bb. Na mão anterior, um vilão pagou três apostas suas com um par baixo e ganhou o pote. Agora, no river, o pote é 24bb, a sua mão errou o draw e não ganha no showdown, e o mesmo vilão dá check. Você pensa em blefar 18bb “para dar o troco” e estima que ele dá fold no máximo 25% das vezes. O que a conta diz?",
+        "options": [
+          "A) Bluff: depois de ser pego, ele vai ficar com medo de pagar de novo",
+          "B) Bluff: basta ele dar fold 25% das vezes, porque o pote é maior que a aposta",
+          "C) Check: o bluff precisaria de cerca de 75% de fold",
+          "D) Check: o bluff precisa de cerca de 43% de fold e ele dá no máximo 25%; o EV do bluff é cerca de −7.5bb"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: você arrisca 18bb para ganhar 24bb, então precisa de 18 ÷ (24 + 18) ≈ 43% de fold; com 25%, o EV é 0.25 × 24 − 0.75 × 18 = −7.5bb. A é ego, e quem pagou três apostas com par baixo tende a pagar de novo; B não faz a conta; C acerta o check, mas divide a aposta só pelo pote (18 ÷ 24)."
+      },
+      {
+        "question": "MTT, fase inicial, 90bb efetivos. Você entrou num torneio com buy-in alto demais para o seu bankroll e está com medo de cair. No river, o pote é 16bb e o vilão aposta 8bb; você tem um bluff catcher e estima que ele blefa cerca de 35% das vezes nessa linha. Qual é a decisão e o que o medo indica?",
+        "options": [
+          "A) Fold: cair deste torneio custaria caro demais, então só pague com os nuts",
+          "B) Call: precisa de 25% e vence 35%, EV de cerca de +3.2bb; o medo indica um buy-in alto para o bankroll, um problema para corrigir fora da mesa",
+          "C) Fold: precisa de 50% (8 ÷ 16) e vence só 35%",
+          "D) Call marginal: precisa de 33% (8 ÷ 24) e vence 35%, quase sem lucro"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: você paga 8bb para disputar 32bb (16 + 8 + 8), precisa de 8 ÷ 32 = 25% e vence 35%, então o EV é 0.35 × 32 − 8 ≈ +3.2bb; o medo não muda a conta, mas avisa que o buy-in está alto para o seu bankroll. A deixa o medo jogar fora um call lucrativo; C divide a aposta só pelo pote; D esquece o próprio call no pote final, o que faz um call bom parecer marginal."
+      }
+    ]
+  }
+}

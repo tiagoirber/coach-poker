@@ -1,0 +1,195 @@
+{
+  "day": 3,
+  "theory": "Ter posição é agir por último em cada street depois do flop, o que deixa você decidir sempre sabendo o que o vilão já fez.\nDepois do flop a ordem é fixa: SB, BB, UTG, HJ, CO e BTN. Por isso o BTN age por último contra qualquer um, o SB age primeiro contra qualquer um e o BB só tem posição contra o SB.\nEm posição você ganha informação de graça: vê o check ou a aposta do vilão antes de decidir. Também controla o tamanho do pote, pois pode dar check atrás com uma mão média ou apostar quando o vilão mostra fraqueza.\nA posição ainda ajuda a realizar equity, ou seja, a levar até o showdown a fatia do pote que a sua mão merece. Em posição, um draw vê a próxima carta de graça quando o vilão dá check; fora de posição, a mesma mão muitas vezes enfrenta uma aposta e precisa pagar ou desistir antes.\nExemplo: com 100bb, o CO abre 2.5bb, você paga no BTN com J♥T♥ e os blinds desistem, formando um pote de 6.5bb. O flop vem Q♠9♦3♣ e o CO dá check: com um open-ended de 8 outs (quatro K e quatro 8), você escolhe entre apostar como semi-bluff ou dar check atrás e ver o turn de graça. No BB, você agiria antes do CO, e quem decidiria se o turn sai de graça seria ele.\nFora de posição, jogue um range mais tight e, quando der 3-bet, use um tamanho maior (cerca de 4x o open, contra cerca de 3x em posição). É também por isso que o BTN abre o range mais largo da mesa.",
+  "keyPoints": [
+    "Posição = agir por último no pós-flop; o BTN sempre tem posição e o SB nunca tem.",
+    "Em posição você ganha informação de graça e controla o tamanho do pote.",
+    "Em posição você realiza mais equity: vê a próxima carta de graça quando o vilão dá check.",
+    "Fora de posição, jogue mais tight e use 3-bets maiores (≈ 4x contra ≈ 3x em posição)."
+  ],
+  "tip": "Antes de pagar um open, pergunte: 'vou jogar o flop em posição?'. Se a resposta for não, pague com menos mãos marginais.",
+  "feynman": {
+    "explanation": "Ter posição é agir por último depois do flop. Como vejo o que o vilão fez antes de decidir, tenho mais informação, escolho o tamanho do pote e posso ver cartas de graça quando ele dá check. Fora de posição acontece o oposto: decido primeiro, sem saber o que vem, e realizo menos da equity da minha mão.",
+    "example": "Paguei no BTN o open do CO com J♥T♥ e o flop veio Q♠9♦3♣: tenho um open-ended, 8 outs. O CO deu check, então posso dar check atrás e ver o turn de graça, com 8 × 2 = 16% de chance de fazer o straight. Se eu estivesse no BB, agiria antes do CO e, se desse check, ainda poderia enfrentar uma c-bet e ter de pagar para ver o turn.",
+    "checklist": [
+      "Definiu posição como agir por último nas streets depois do flop",
+      "Citou a informação: decidir depois de ver a ação do vilão",
+      "Citou o controle do pote ou a carta grátis (check atrás)",
+      "Explicou a desvantagem de estar fora de posição (realizar menos equity)",
+      "Usou um exemplo com posições e números que fecham"
+    ]
+  },
+  "quiz": {
+    "easy": [
+      {
+        "question": "Depois do flop, em que ordem os jogadores agem em uma mesa 6-max?",
+        "options": [
+          "A) UTG, HJ, CO, BTN, SB e BB, a mesma ordem do pré-flop",
+          "B) SB, BB, UTG, HJ, CO e BTN",
+          "C) BTN primeiro e os blinds por último",
+          "D) Quem deu raise no pré-flop age primeiro, e os outros seguem a ordem da mesa"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: depois do flop o SB age primeiro e o BTN por último, em todas as streets. A é a ordem do pré-flop, quando os blinds agem por último; C inverte a ordem; D confunde iniciativa com posição, pois quem deu raise no pré-flop não muda a ordem de ação."
+      },
+      {
+        "question": "Qual é a principal vantagem de agir por último depois do flop?",
+        "options": [
+          "A) Postar menos fichas de blind na mão seguinte",
+          "B) Ver o flop antes dos outros jogadores",
+          "C) Decidir sempre sabendo se o vilão deu check ou apostou",
+          "D) Poder dar raise com qualquer mão sem risco"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: quem age por último vê a ação do vilão antes de decidir, e essa informação vem de graça em toda street. A confunde posição com os blinds; B é impossível, pois o flop sai igual para todos; D é falsa, pois todo raise tem risco, em qualquer posição."
+      },
+      {
+        "question": "Qual posição fica fora de posição contra qualquer oponente depois do flop?",
+        "options": [
+          "A) BB",
+          "B) UTG",
+          "C) BTN",
+          "D) SB"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: o SB é o primeiro a agir em todas as streets pós-flop. A tem posição contra o SB; B tem posição contra os dois blinds; C age por último contra qualquer um."
+      },
+      {
+        "question": "O que significa dar check atrás?",
+        "options": [
+          "A) Dar check em posição depois do check do vilão, fechando a street e vendo a próxima carta de graça",
+          "B) Dar check e, quando o vilão apostar, dar raise (check-raise)",
+          "C) Dar check fora de posição esperando o vilão apostar",
+          "D) Desistir da mão sem mostrar as cartas"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: dar check atrás é a última ação da street, e só quem está em posição pode fazer isso. B é um check-raise; C é o check de quem age primeiro, que ainda pode enfrentar aposta; D é um fold."
+      },
+      {
+        "question": "Por que o BTN pode abrir o range mais largo da mesa?",
+        "options": [
+          "A) Porque os blinds são obrigados a desistir contra o open do BTN",
+          "B) Porque o open do BTN custa menos fichas que o das outras posições",
+          "C) Porque ele joga o pós-flop em posição contra qualquer jogador que pagar",
+          "D) Porque o BTN recebe o big blind ante quando ganha o pote"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: só os blinds ainda podem entrar no pote depois do BTN, e ele age por último contra eles em todas as streets. A é falsa, pois os blinds podem pagar ou dar 3-bet; B é falsa, pois o tamanho do open é o mesmo; D vale para qualquer posição que ganhe o pote, não é vantagem do BTN."
+      }
+    ],
+    "medium": [
+      {
+        "question": "MTT, 100bb, early stage. O CO abre 2.5bb e você está no SB com 9♠8♠. Por que pagar aqui costuma ser pior do que pagar o mesmo open com a mesma mão no BTN?",
+        "options": [
+          "A) Porque no SB o call custa mais: 2.5bb, contra 2bb no BTN",
+          "B) Porque no SB você joga o pós-flop fora de posição contra o CO (e contra o BB, se ele entrar), enquanto no BTN age por último em todas as streets",
+          "C) Porque 98s só pode ser jogada quando você é o primeiro a entrar no pote",
+          "D) Porque o CO é obrigado a apostar no flop quando o SB dá check"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: a mesma mão realiza menos equity quando age primeiro em todas as streets. A inverte os preços, pois no SB você completa 2bb (já tem 0.5bb no pote) e no BTN paga 2.5bb; C é falsa, pois suited conectadas também podem pagar opens, de preferência em posição; D é falsa, pois ninguém é obrigado a apostar."
+      },
+      {
+        "question": "MTT, 100bb. Você abre no BTN com A♦7♦ e o BB paga. Flop K♥7♣2♦: o BB dá check, você aposta e ele paga. Turn 5♠ e o BB dá check de novo. Qual é a principal vantagem de dar check atrás aqui?",
+        "options": [
+          "A) Controlar o tamanho do pote com uma mão média (par do meio com kicker A) e chegar barato ao showdown, sem correr o risco de um check-raise",
+          "B) Proteger a mão, porque o check atrás tira os outs do BB",
+          "C) Obrigar o BB a apostar no river",
+          "D) Fazer o BB desistir de mãos melhores, como Kx"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: em posição você fecha a street e decide sozinho se o pote cresce. B é o oposto, pois o check atrás dá uma carta grátis ao BB; C é falsa, pois o BB pode dar check de novo no river; D é falsa, pois um check não faz ninguém desistir."
+      },
+      {
+        "question": "MTT, 100bb, early stage. Todos dão fold até o BTN, que abre 2.5bb; o SB desiste. Você está no BB com A♥Q♦ e decide dar 3-bet. Qual tamanho faz mais sentido?",
+        "options": [
+          "A) 5bb (2x o open)",
+          "B) Cerca de 7.5bb (3x o open)",
+          "C) Cerca de 10bb (4x o open)",
+          "D) All-in de 100bb"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: fora de posição o 3-bet costuma ser maior, cerca de 4x o open (2.5 × 4 = 10bb), para o BTN pagar por um preço pior e levar menos vantagem de posição para o flop. A dá ao BTN um preço ótimo para pagar e jogar em posição; B é o tamanho típico de quem dá 3-bet em posição; D arrisca 100bb para ganhar um pote de 4bb e só é pago por mãos melhores ou parecidas."
+      },
+      {
+        "question": "MTT, perto da bolha. Você tem 11bb no CO e todos antes de você deram fold. Por que a vantagem de posição pós-flop pesa bem menos com esse stack?",
+        "options": [
+          "A) Porque, com stack curto, o CO passa a agir por último depois do flop",
+          "B) Porque, com stack curto, agir primeiro no pós-flop vira vantagem",
+          "C) Porque o big blind ante deixa todos os jogadores em posição",
+          "D) Porque, com cerca de 11bb, a decisão é push/fold e a mão quase nunca chega a uma decisão pós-flop"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: quando você dá shove, ou todos desistem ou alguém paga e as cartas são abertas até o river, sem decisões pós-flop. A é falsa, pois o BTN ainda age depois do CO; B é falsa, pois a ordem de ação e a vantagem de agir por último não mudam com o stack; C não faz sentido, pois o ante só aumenta o pote."
+      },
+      {
+        "question": "MTT mid-stage, 40bb, big blind ante de 1bb. Todos dão fold até o SB, que abre 3bb. Você está no BB com Q♠9♦. Por que o BB defende um range largo contra esse open?",
+        "options": [
+          "A) Porque terá posição contra o SB em todas as streets e paga só 2bb para disputar um pote final de 7bb (cerca de 29% de equity necessária)",
+          "B) Porque o SB só abre mãos fortes, então o BB nunca está atrás",
+          "C) Porque no pós-flop o BB age primeiro e escolhe o tamanho do pote",
+          "D) Porque o big blind ante volta para o BB quando ele paga"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: o BB joga todas as streets em posição contra o SB e paga 2bb para um pote final de 7bb (3 + 1 + 1 de ante + 2), ou seja, 2 ÷ 7 ≈ 29%. B é falsa, pois o SB abre cerca de 40% das mãos, e se abrisse só mãos fortes o BB deveria defender menos; C inverte a ordem, pois o SB age primeiro no pós-flop; D é falsa, pois o ante fica no pote como qualquer outra ficha."
+      }
+    ],
+    "hard": [
+      {
+        "question": "Turn: o pote tem 10bb e você tem um flush draw (9 outs), só com o river a vir. Em posição, se o vilão desse check, você veria o river de graça. Fora de posição, você dá check e o vilão aposta 10bb. Nesse caso, qual é a conta direta (sem implied odds)?",
+        "options": [
+          "A) Precisa de 50% e tem cerca de 36%: fold",
+          "B) Precisa de cerca de 33% e tem cerca de 18%: fold",
+          "C) Precisa de 25% e tem cerca de 36%: call",
+          "D) Precisa de cerca de 33% e tem cerca de 36%: call"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: você paga 10bb para disputar 30bb (10 + 10 + 10), então precisa de 33%; com uma carta a vir, 9 × 2 = 18% (cerca de 20% na conta exata). A ignora o pote que já existia (10 ÷ 20) e usa o × 4; C soma o call duas vezes (10 ÷ 40) e usa o × 4; D acerta a equity necessária, mas usa o × 4 com só uma carta a vir. Em posição, o mesmo draw veria o river de graça: é a equity que a posição deixa você realizar."
+      },
+      {
+        "question": "River: você está no BB, fora de posição, e dá check. O pote é 20bb e o BTN aposta 10bb. Pelo MDF, que fração do seu range precisa continuar (call ou raise) para o BTN não lucrar blefando com qualquer mão?",
+        "options": [
+          "A) Cerca de 33%",
+          "B) 75%",
+          "C) 50%",
+          "D) Cerca de 67%"
+        ],
+        "correct": 3,
+        "explanation": "D está certa: MDF = pote ÷ (pote + aposta) = 20 ÷ 30 ≈ 67%. A é a frequência de fold de que o bluff do BTN precisa para empatar (10 ÷ 30); B é 100% menos a equity necessária para pagar (10 ÷ 40 = 25%), que é outra conta; C seria o MDF contra uma aposta do tamanho do pote (20 ÷ 40). Fora de posição você dá check sem saber o que o vilão fará e depois precisa defender essa fração do range."
+      },
+      {
+        "question": "Turn: o BB dá check para você no BTN. O pote é 12bb e você aposta 8bb como bluff puro (sem contar a equity do river). Com que frequência o BB precisa desistir para o bluff empatar?",
+        "options": [
+          "A) 40%",
+          "B) 60%",
+          "C) Cerca de 29%",
+          "D) Cerca de 67%"
+        ],
+        "correct": 0,
+        "explanation": "A está certa: você arrisca 8bb para ganhar 12bb, então precisa de fold em 8 ÷ (8 + 12) = 40% das vezes. B é o MDF do BB (12 ÷ 20), a fração que ele precisa defender; C usa a fórmula da equity necessária de quem paga (8 ÷ 28); D divide a aposta só pelo pote (8 ÷ 12). Em posição você escolhe blefar depois de ver o check, quando o range do BB tende a estar mais fraco."
+      },
+      {
+        "question": "Flop: você está no BTN com um gutshot (4 outs) e o BB aposta 3bb em um pote de 6bb. Contando só o turn (4 × 2 = 8%), quanto você precisa ganhar a mais do BB nas próximas streets, quando acertar, para o call empatar?",
+        "options": [
+          "A) 9bb",
+          "B) Cerca de 37.5bb",
+          "C) Cerca de 25.5bb",
+          "D) 3bb"
+        ],
+        "correct": 2,
+        "explanation": "C está certa: para 8% bastarem, o pote total precisa chegar a 3 ÷ 0,08 = 37.5bb; já há 12bb (6 + 3 + 3), então faltam 25.5bb futuros (cerca de 23bb com a conta exata, 4 ÷ 47 ≈ 8,5%). A é só o pote antes do seu call (6 + 3); B é o pote total exigido, sem descontar os 12bb que já estão lá; D é só o valor do call. Em posição fica mais fácil cobrar esse valor, porque você escolhe o tamanho da aposta depois de ver a ação do vilão."
+      },
+      {
+        "question": "MTT mid-stage, big blind ante de 1bb. O BTN abre 2.5bb, o SB desiste e você está no BB. Suponha que a sua mão tenha 30% de equity contra o range do BTN, mas que fora de posição você realize só 70% dela (número hipotético, só para o exercício). Qual alternativa traz a conta certa?",
+        "options": [
+          "A) Call: os 30% de equity superam os cerca de 23% necessários",
+          "B) Fold: os cerca de 21% realizados ficam abaixo dos cerca de 23% necessários",
+          "C) Fold: os 30% de equity ficam abaixo dos cerca de 33% necessários",
+          "D) Call: os cerca de 21% realizados superam os cerca de 19% necessários"
+        ],
+        "correct": 1,
+        "explanation": "B está certa: o pote antes da decisão é 5bb (1 de ante + 0.5 + 1 + 2.5); você paga 1.5bb para um pote final de 6.5bb e precisa de 1.5 ÷ 6.5 ≈ 23%, e a equity realizada é 30% × 0,7 = 21%. A ignora que fora de posição você não realiza toda a equity; C esquece que o BB já postou 1bb e paga o open inteiro (2.5 ÷ 7.5); D soma o call duas vezes (1.5 ÷ 8). Por isso a mesma mão vale mais em posição do que fora dela."
+      }
+    ]
+  }
+}

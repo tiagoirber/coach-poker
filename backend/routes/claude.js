@@ -8,9 +8,12 @@
 // Endpoints:
 //   POST /api/claude/lesson            → teoria (fase 1)
 //   POST /api/claude/lesson-exercises  → quiz + 3 simulações (fase 2, em paralelo)
-//   POST /api/claude/practice-hand     → 1 mão difícil do Treino ∞
-//   POST /api/claude/feynman           → avalia a consolidação Feynman
-//   POST /api/claude/chat              → chat livre com o coach
+//   POST /api/claude/practice-hand     → 1 mão do Treino
+//   POST /api/claude/feynman           → gabarito do Feynman (banco) ou avaliação pela IA
+//
+// Banco de lições: quando o dia existe em lessonBank (conteúdo escrito à mão,
+// ver utils/contentBank.js), as rotas servem dele e NÃO chamam a IA. A IA
+// segue só para os dias que ainda não estão no banco (transição).
 // =============================================================
 
 import { Router } from 'express';
@@ -37,6 +40,8 @@ import {
   CURRICULUM, CASH_DAY, NO_REPLAY_DAYS, parseDay, getTopic, isReviewDay, weekTopics,
 } from '../utils/curriculum.js';
 import { LEVELS, pickReviewDay, recordFeynman } from '../utils/lessonStats.js';
+import { getBank, pickLessonExercises, pickPracticeSim } from '../utils/lessonBank.js';
+import { RFI_RANGES, rangePercent } from '../utils/ranges.js';
 
 const router = Router();
 
@@ -69,7 +74,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // noThinking: desliga o raciocínio interno (permitido no Haiku 5.5 com effort
 // low). Usado nas simulações: medido em produção, raciocínio + roteiro do
 // replay passavam de 10k tokens e estouravam os 55s.
-async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncation = false, schema, noThinking = false, timeoutMs = CLAUDE_TIMEOUT_MS, model = CLAUDE_MODEL } = {}) {
+async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncation = false, schema, noThinking = false, timeoutMs = CLAUDE_TIMEOUT_MS, model = CLAUDE_MODEL, cacheSystem = false } = {}) {
   const apiKey = process.env.CLAUDE_API_KEY;
   if (!apiKey) throw new Error('CLAUDE_API_KEY não configurada no servidor.');
 
@@ -93,7 +98,8 @@ async function callClaude(system, userMessage, maxTokens = 2000, { allowTruncati
     output_config: outputConfig,
     messages:      [{ role: 'user', content: userMessage }],
   };
-  if (system) body.system = system; // string vazia é rejeitada pela API
+  // cacheSystem: o system estável vira bloco com cache_control (leitura custa 1/20 do preço de entrada)
+  if (system) body.system = cacheSystem ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }] : system; // string vazia é rejeitada pela API
   // O Sonnet 5.5 não aceita 'disabled': o equivalente é 'between_tools'.
   if (noThinking) body.thinking = { type: model === SIM_MODEL ? 'between_tools' : 'disabled' };
 
@@ -312,13 +318,15 @@ function randomHeroSeed(avoid = []) {
   return { hand, position };
 }
 
-const GTO_RULES = `Coerência com GTO (obrigatória): o Hero só abre (first in) com mãos do range de abertura da posição, 6-max, aprox.: HJ ≈ 20% (22+, A2s+, KTs+, QTs+, JTs, T9s, 98s, ATo+, KQo); CO ≈ 27% (22+, A2s+, K8s+, Q9s+, J9s+, T9s, 98s, 87s, 76s, A9o+, KTo+, QJo); BTN ≈ 43% (qualquer par, qualquer Ax suited, K4s+, Q6s+, J7s+, T7s+, 97s+, 86s+, 75s+, 65s, 54s, A2o+, K9o+, QTo+, JTo); SB ≈ 40% raise; BB defende largo contra raise. Mãos como 64o, 72o ou K5o NUNCA abrem. Tamanhos padrão: open 2-2.5bb (3bb do SB), 3-bet ≈ 3x o open em posição e ≈ 4x fora de posição. Com stacks ≤ 20bb use push/fold. A resposta marcada como correta e a explicação seguem o que o GTO recomenda para a mão e o spot; se a mão do Hero não pertence ao spot descrito, mude o spot (defesa, fold), não o range.`;
+const GTO_RULES = `Coerência com GTO (obrigatória): o Hero só abre (first in) com mãos do range de abertura da posição, 6-max, aprox.: ${Object.entries(RFI_RANGES).map(([pos, r]) => `${pos} ≈ ${rangePercent(r)}% (${r})`).join('; ')}; BB defende largo contra raise. Mãos como 64o, 72o ou K5o NUNCA abrem. Tamanhos padrão: open 2-2.5bb (3bb do SB), 3-bet ≈ 3x o open em posição e ≈ 4x fora de posição. Com stacks de cerca de 15bb ou menos use push/fold. A resposta marcada como correta e a explicação seguem o que o GTO recomenda para a mão e o spot; se a mão do Hero não pertence ao spot descrito, mude o spot (defesa, fold), não o range.`;
 
-function buildSimPrompt(level, topic, isCash, withReplay, { vary = false, seed = randomHeroSeed() } = {}) {
+// O prompt da simulação é dividido para cache: a parte estável (regras, GTO,
+// replay, exemplo) vai no system com cache_control; o que muda por chamada
+// (nível, tema, mão sorteada) vai na mensagem do usuário.
+function buildSimStable(isCash, withReplay) {
   const example = { ...EXAMPLE_SIM, ...(withReplay ? EXAMPLE_REPLAY : {}), ...EXAMPLE_TAIL };
   const rules = [
     contextRule(isCash),
-    `Nível: ${LEVEL_GUIDE[level]}`,
     withReplay
       // Com replay a narração lance a lance já conta a mão; repetir tudo aqui
       // dobrava a saída (e o tempo, que precisa caber nos 55s).
@@ -328,21 +336,29 @@ function buildSimPrompt(level, topic, isCash, withReplay, { vary = false, seed =
     'Pote, apostas e stacks fecham matematicamente. "pot" e "stack" do topo = pote e stack do Hero no momento da decisão (ex.: "5.9bb").',
     '"streets": resumo de cada street no formato do exemplo.',
     NUMBERS_RULES,
+    GTO_RULES,
+    withReplay
+      ? REPLAY_RULES
+      : 'Formato de mesa do tema: heads-up = só 2 jogadores (o BTN posta o small blind); short deck = baralho sem as cartas 2 a 5. Não inclua "table" nem "replay".',
   ];
-  rules.push(GTO_RULES);
-  if (withReplay) rules.push(REPLAY_RULES);
-  else rules.push('Formato de mesa do tema: heads-up = só 2 jogadores (o BTN posta o small blind); short deck = baralho sem as cartas 2 a 5. Não inclua "table" nem "replay".');
-  rules.push(`Mão do Hero SORTEADA: ${seed.hand} na posição ${seed.position}. Use exatamente essa mão e posição; só troque se for impossível ilustrar o tema com elas (nesse caso, escolha uma mão DIFERENTE de pares altos como QQ/KK/AA).`);
-  if (vary) rules.push('Varie boards e ações dos vilões — evite o spot mais óbvio do tema e não repita a situação de uma mão difícil típica.');
-
-  return `Crie UMA simulação de mão de poker de nível ${LEVEL_NAME[level]} sobre a lição abaixo.
-${topicBlock(topic)}
-
-REGRAS OBRIGATÓRIAS:
+  return `REGRAS OBRIGATÓRIAS DAS SIMULAÇÕES:
 ${rules.map((r, i) => `${i + 1}. ${r}`).join('\n')}
 
 Exemplo de FORMATO (conteúdo ilustrativo; crie a SUA mão sobre o tema):
 ${JSON.stringify(example)}`;
+}
+
+function buildSimPrompt(level, topic, { vary = false, seed = randomHeroSeed() } = {}) {
+  const extra = [
+    `Nível: ${LEVEL_GUIDE[level]}`,
+    `Mão do Hero SORTEADA: ${seed.hand} na posição ${seed.position}. Use exatamente essa mão e posição; só troque se for impossível ilustrar o tema com elas (nesse caso, escolha uma mão DIFERENTE de pares altos como QQ/KK/AA).`,
+  ];
+  if (vary) extra.push('Varie boards e ações dos vilões — evite o spot mais óbvio do tema e não repita a situação de uma mão difícil típica.');
+  return `Crie UMA simulação de mão de poker de nível ${LEVEL_NAME[level]} sobre a lição abaixo, seguindo as regras do sistema.
+${topicBlock(topic)}
+
+REGRAS DESTA MÃO:
+${extra.map((r, i) => `${i + 1}. ${r}`).join('\n')}`;
 }
 
 function buildQuizPrompt(topic, isCash) {
@@ -461,10 +477,10 @@ async function generateSim(level, topic, { vary = false, label, seed }) {
     const canRetry = attempt === 0;
     try {
       const text = await callClaude(
-        buildSystemPrompt(isCash, { narrative: true }),
-        buildSimPrompt(level, topic, isCash, withReplay, { vary, seed }),
+        `${buildSystemPrompt(isCash, { narrative: true })}\n\n${buildSimStable(isCash, withReplay)}`,
+        buildSimPrompt(level, topic, { vary, seed }),
         8000,
-        { schema: simSchema({ withReplay }), noThinking: true, model: SIM_MODEL },
+        { schema: simSchema({ withReplay }), noThinking: true, model: SIM_MODEL, cacheSystem: true },
       );
       const sim = normalizeAnalysis(parseAi(text, validateSim, label));
       if (withReplay) sim.table = seatsToArray(sim.table);
@@ -493,6 +509,11 @@ router.post('/lesson', verifyToken, requireActiveAccess, claudeLimiter, async (r
   if (!day) return res.status(400).json({ error: 'day deve ser um inteiro entre 1 e 91.' });
   const forceNew = req.body.forceNew === true;
   const topic = getTopic(day);
+
+  const bank = await getBank(day);
+  if (bank?.theory) {
+    return res.json({ lesson: { theory: bank.theory, keyPoints: bank.keyPoints, tip: bank.tip }, cached: true });
+  }
 
   if (!forceNew) {
     try {
@@ -586,6 +607,34 @@ async function generateQuiz(topic, isCash, label) {
   }
 }
 
+// As 3 simulações da lição pela IA, em paralelo e com mãos do Hero distintas.
+// complete=false se alguma faltou ou veio sem replay (a lição não vai ao cache).
+async function generateLessonSims(topic, day) {
+  const usedRanks = [];
+  const seeds = LEVELS.map(() => {
+    const seed = randomHeroSeed(usedRanks);
+    usedRanks.push(seed.hand[0], seed.hand[2]);
+    return seed;
+  });
+  const results = await Promise.allSettled(
+    LEVELS.map((level, i) => generateSim(level, topic, { seed: seeds[i], label: `lesson-exercises day=${day} ${level}` })),
+  );
+  const handSimulations = {};
+  let complete = true;
+  LEVELS.forEach((level, i) => {
+    const r = results[i];
+    if (r.status === 'fulfilled') {
+      handSimulations[level] = r.value.sim;
+      if (!r.value.replayOk) complete = false;
+    } else {
+      complete = false;
+      console.warn(`[lesson-exercises] day=${day} ${level} falhou:`, r.reason?.message);
+    }
+  });
+  if (!Object.keys(handSimulations).length) throw results[0].reason;
+  return { handSimulations, complete };
+}
+
 // ── POST /api/claude/lesson-exercises ────────────────────────
 // Fase 2: quiz + 3 simulações em 4 chamadas paralelas (o tempo total é o da
 // mais lenta, não a soma — fica abaixo do corte de 60s do Hosting).
@@ -596,6 +645,28 @@ router.post('/lesson-exercises', verifyToken, requireActiveAccess, claudeLimiter
   const forceNew   = req.body.forceNew === true;
   const topic      = getTopic(day);
   const withReplay = !NO_REPLAY_DAYS.has(day);
+
+  // Banco: 1 variação sorteada por nível (a revisita sorteia outras)
+  const bank = await getBank(day);
+  if (bank?.quiz) {
+    try {
+      const picked = await pickLessonExercises(req.user.uid, day, bank);
+      // Transição: perguntas já no banco, simulações ainda pela IA (sem cache).
+      // Se a IA falhar, o quiz sai assim mesmo e a lição oferece gerar cada simulação.
+      let handSimulations = picked.handSimulations;
+      if (!handSimulations) {
+        try {
+          ({ handSimulations } = await generateLessonSims(topic, day));
+        } catch (e) {
+          console.warn(`[banco] simulações pela IA falharam day=${day}:`, e.message);
+          handSimulations = {};
+        }
+      }
+      return res.json({ exercises: { quiz: picked.quiz, handSimulations }, cached: true });
+    } catch (err) {
+      return sendClaudeError(res, err, 'carregar exercícios da lição');
+    }
+  }
 
   if (!forceNew) {
     try {
@@ -616,32 +687,16 @@ router.post('/lesson-exercises', verifyToken, requireActiveAccess, claudeLimiter
 
   const isCash = day === CASH_DAY;
   try {
-    const usedRanks = [];
-    const seeds = LEVELS.map(() => {
-      const seed = randomHeroSeed(usedRanks);
-      usedRanks.push(seed.hand[0], seed.hand[2]);
-      return seed;
-    });
-    const [quizResult, ...simResults] = await Promise.allSettled([
+    const [quizResult, simsResult] = await Promise.allSettled([
       generateQuiz(topic, isCash, `lesson-exercises day=${day}`),
-      ...LEVELS.map((level, i) => generateSim(level, topic, { seed: seeds[i], label: `lesson-exercises day=${day} ${level}` })),
+      generateLessonSims(topic, day),
     ]);
     if (quizResult.status === 'rejected') throw quizResult.reason;
+    if (simsResult.status === 'rejected') throw simsResult.reason;
 
-    const handSimulations = {};
-    let complete = true;
-    LEVELS.forEach((level, i) => {
-      const r = simResults[i];
-      if (r.status === 'fulfilled') {
-        handSimulations[level] = r.value.sim;
-        if (!r.value.replayOk) complete = false;
-      } else {
-        complete = false;
-        console.warn(`[lesson-exercises] day=${day} ${level} falhou:`, r.reason?.message);
-      }
-    });
+    const { handSimulations } = simsResult.value;
+    let complete = simsResult.value.complete;
     if (!quizResult.value.reviewed) complete = false;
-    if (!Object.keys(handSimulations).length) throw simResults[0].reason;
 
     const exercises = { quiz: quizResult.value.quiz, handSimulations, infiniteTraining: quizResult.value.infiniteTraining };
 
@@ -661,48 +716,10 @@ router.post('/lesson-exercises', verifyToken, requireActiveAccess, claudeLimiter
   }
 });
 
-// ── POST /api/claude/chat ─────────────────────────────────────
-// Chat livre com o coach. O usuário pode tirar dúvidas sobre poker.
-router.post('/chat', verifyToken, requireActiveAccess, claudeLimiter, async (req, res) => {
-  const { message, context } = req.body;
-
-  if (typeof message !== 'string' || message.trim().length < 3) {
-    return res.status(400).json({ error: 'Mensagem muito curta.' });
-  }
-  if (message.length > 1000) {
-    return res.status(400).json({ error: 'Mensagem deve ter no máximo 1000 caracteres.' });
-  }
-
-  // context é o título da lição atual — entra no prompt, então tem tipo e tamanho limitados
-  const safeContext = typeof context === 'string' && context.length <= 200 ? context : null;
-
-  const system = `Você é um coach de poker especialista em torneios e cash games.
-Responda em português brasileiro, de forma didática e fluida — como um professor conversando com o aluno.
-
-REGRAS OBRIGATÓRIAS:
-1. NUNCA use markdown. Proibido: asteriscos (*), cerquilhas (#), traços de lista (-), underlines (_). Zero formatação especial.
-2. Escreva em parágrafos corridos, separados por uma linha em branco. Não use listas nem bullets.
-3. Foco em GTO, exploits, EV e mental game. Não invente porcentagens de solver; números só quando saem de conta.
-4. Máximo de 250 palavras. Se a pergunta não for sobre poker, redirecione educadamente.
-
-${POKER_VOCAB_RULES}`;
-
-  const fullMessage = safeContext
-    ? `Contexto: estou estudando "${safeContext}"\n\nPergunta: ${message}`
-    : message;
-
-  try {
-    const reply = await callClaude(system, fullMessage, 1200, { allowTruncation: true });
-    res.json({ reply });
-  } catch (err) {
-    sendClaudeError(res, err, 'responder no chat');
-  }
-});
-
 // ── POST /api/claude/practice-hand ────────────────────────────
-// UMA simulação nível Difícil. Body: { day } (FOCADO) ou { mode: 'geral' }
-// (o servidor sorteia um dia concluído, com peso para os de mais erros).
-// Sem cache — cada chamada deve ser uma mão nova.
+// UMA simulação. Body: { day } (FOCADO) ou { mode: 'geral' } (o servidor
+// sorteia um dia concluído, com peso para os de mais erros); level opcional.
+// Do banco quando o dia já está lá; senão gera pela IA (sem cache).
 router.post('/practice-hand', verifyToken, requireActiveAccess, claudeLimiter, async (req, res) => {
   let day;
   if (req.body.mode === 'geral') {
@@ -717,8 +734,21 @@ router.post('/practice-hand', verifyToken, requireActiveAccess, claudeLimiter, a
     if (!day) return res.status(400).json({ error: 'day deve ser um inteiro entre 1 e 91 (ou mode "geral").' });
   }
   const topic = getTopic(day);
+  const askedLevel = LEVELS.includes(req.body.level) ? req.body.level : null;
+
+  // Banco: sem level sorteia entre as 15 simulações do dia (não vistas primeiro)
+  const bank = await getBank(day);
+  if (bank?.sims) {
+    try {
+      const { sim, seenCount, total } = await pickPracticeSim(req.user.uid, day, bank, askedLevel);
+      return res.json({ sim, day, topicTitle: topic.title, seenCount, total });
+    } catch (err) {
+      return sendClaudeError(res, err, 'carregar mão de prática');
+    }
+  }
+
   // level: a lição usa para gerar de novo só a simulação que falhou
-  const level = LEVELS.includes(req.body.level) ? req.body.level : 'hard';
+  const level = askedLevel || 'hard';
 
   try {
     const { sim } = await generateSim(level, topic, { vary: true, label: `practice-hand day=${day} ${level}` });
@@ -741,6 +771,14 @@ router.post('/feynman', verifyToken, requireActiveAccess, claudeLimiter, async (
   const okText = (s) => typeof s === 'string' && s.trim().length >= FEYNMAN_MIN && s.length <= FEYNMAN_MAX;
   if (!okText(explanation) || !okText(example)) {
     return res.status(400).json({ error: `Cada resposta deve ter entre ${FEYNMAN_MIN} e ${FEYNMAN_MAX} caracteres.` });
+  }
+
+  // Banco: sem nota de IA — devolve o gabarito e o aluno se autoavalia
+  const bank = await getBank(day);
+  if (bank?.feynman) {
+    recordFeynman(req.user.uid, day, { score: null, verdict: 'self' })
+      .catch(e => console.warn('[feynman] falha ao gravar:', e.message));
+    return res.json({ feynman: bank.feynman });
   }
 
   const topic  = getTopic(day);

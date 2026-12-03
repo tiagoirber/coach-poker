@@ -95,3 +95,15 @@ describe('validatePokerLanguage — detecção de issues', () => {
     expect(issues.some(i => i.forbiddenTerm === 'verificar' && i.severity === 'high')).toBe(true);
   });
 });
+
+describe('limite de palavra com acento', () => {
+  it('não confunde "necessário", "adversário" e "cenário" com "rio"', () => {
+    const { isValid } = validatePokerLanguage('É necessário ler o adversário em cada cenário, sério.');
+    expect(isValid).toBe(true);
+  });
+
+  it('continua pegando "rio" sozinho, inclusive depois de pontuação', () => {
+    expect(validatePokerLanguage('No rio, ele apostou.').isValid).toBe(false);
+    expect(validatePokerLanguage('Chegamos ao (rio).').isValid).toBe(false);
+  });
+});

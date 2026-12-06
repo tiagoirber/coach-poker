@@ -211,7 +211,7 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 
 **Pendências do banco de lições (em ordem):**
 1. **Você**: testar no celular o Dia 1 completo (teoria → Feynman com gabarito → quiz → sims → concluir) e reabrir o Dia 1 (perguntas devem mudar). Dizer se o estilo está bom e se concorda com estes pontos de estratégia: (a) check com AK em board 7-6-5 contra o BB como linha principal (dias 5 e 7); (b) push/fold a partir de ~15bb — conferir coerência com o dia 22 "Estratégia 20-30 BBs"; (c) 3-bet do BB vs BTN ≈ 10bb (4x) no dia 3; (d) fold por ICM na bolha com Q♣T♦ contra shove do chip leader (dia 6).
-2. Com o OK: escrever as perguntas das semanas 2-13 + dia 91 (subagentes por semana, dia 1 como modelo, revisor independente, seed por lote).
+2. Com o OK no Dia 1 (só depois dele): escrever as perguntas das semanas 2-13 + dia 91 (subagentes por semana, dia 1 como modelo, revisor independente, seed por lote). Ao receber o OK, **propor um plano com a ferramenta Workflow** (uma etapa por semana, revisor independente, seed por lote) e **mostrar o custo estimado antes de rodar**: o Workflow gasta muito e só roda com pedido explícito do usuário ("use um workflow"). Depois do conteúdo, passar os textos pelas skills `humanizer`/`avoid-ai-writing` sem tocar em números nem termos de poker.
 3. Fase 2: simulações (5 por nível × 91 dias), piloto na semana 1; Treino sorteando do banco.
 4. Fase 3: com os 91 dias no banco, remover a IA (código e secret `CLAUDE_API_KEY`) — pedir confirmação antes.
 5. Tirar o repositório do OneDrive: em 3 dez o OneDrive renomeou `backend/scripts` para `backend/scripts 2` no meio do trabalho (restaurado do git).
@@ -256,3 +256,4 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 - Conteúdo pré-escrito > IA: `content/` é a fonte da verdade, versionada no git; `lessonBank` é só o espelho gravado pelo seed (docs com `bankVersion`; sem ele a rota ignora o doc).
 - Sorteio por aluno: `lessonStats/day_N.seen` guarda as chaves vistas (`"easy:2"`); só recomeça quando as 5 variações do nível foram vistas.
 - Formato das respostas das rotas mantido (frontend quase sem mudança); só `/feynman` mudou (`{feynman}` no banco) e `/chat` saiu.
+- Sem artifact/maquete do app (6 dez 2026): protótipo com moldura de iPhone feito pelo plugin de artifacts e descartado (roda isolado, sem Firebase/API/banco, manutenção em dobro). O app real já é responsivo e instalável; ajuste de iPhone se faz no `frontend/`, com plan mode.

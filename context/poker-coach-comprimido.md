@@ -1,5 +1,5 @@
 # Poker Coach 90d
-> Comprimido em: 2026-12-03 | Sessão 7: correções de simulação (PRs #10-#15) e início da migração para banco de lições sem API (PR #16, dias 1-7 de perguntas no ar)
+> Comprimido em: 2026-12-06 | Sessão 8: só decisões, sem código — maquete de iPhone em artifact testada e descartada; plano do Workflow para as semanas 2-13 registrado como pendência
 
 ## Objetivo do projeto
 Plataforma web de coaching de poker (MTT) com currículo de 91 dias: teoria, Feynman, quiz em 3 níveis, 3 simulações com replay animado, Treino e flashcards. Projeto solo em `https://poker-coach-ia.web.app`. O conteúdo está migrando da API do Claude para um banco pré-escrito.
@@ -37,6 +37,7 @@ frontend/js/lesson.js        → Feynman com gabarito e autoavaliação (feynman
 - **Ranges canônicos:** UTG 17%, HJ 20%, CO 28%, BTN 44%, SB 40%; push/fold a partir de cerca de 15bb.
 - **Rotas:** mantêm o formato das respostas; só o `/feynman` mudou (`{feynman}`).
 - **Aritmética de poker:** sempre do servidor (pote recalculado, "Conta exata").
+- **Sem artifact do app (6 dez):** protótipo com moldura de iPhone descartado e apagado (roda isolado, sem Firebase/API/banco). Ajustes de iPhone se fazem no `frontend/` real, com plan mode.
 
 ## Regras e restrições
 - Não tocar em `auth.js`, `firestore.rules`, campos de `lessons/` e de progresso, `CURRICULUM`, `NO_REPLAY_DAYS` e `CASH_DAY`.
@@ -50,7 +51,8 @@ frontend/js/lesson.js        → Feynman com gabarito e autoavaliação (feynman
 - **Dias 1 a 7:** teoria, Feynman e quiz vêm do banco; as simulações ainda vêm do Sonnet.
 - **Dias 8 a 91:** tudo pela IA.
 - **Plano:** `~/.claude/plans/twinkly-wandering-acorn-of-5e3b7e34-9b87-4bd3-b680-8b139eab9f6d.md`.
-- **Repositório:** branch `main` limpa.
+- **Repositório:** código em `main`; branch `docs/fim-2026-12-03` só com docs. Untracked antigos que o OneDrive recria: `.github/workflows/deploy.yml`, `.github/workflows/index.html`, `test-api.mjs`, `worker.js`.
+- **Sessão 8:** nenhum código alterado; o MCP `claude-artifacts` conecta, o `chrome-devtools` deu timeout.
 
 ## Pendências (em ordem de prioridade)
 1. **Usuário:** testar o Dia 1 no celular (lição completa, depois reabrir para ver perguntas novas) e aprovar o estilo e 4 pontos de estratégia:
@@ -58,7 +60,7 @@ frontend/js/lesson.js        → Feynman com gabarito e autoavaliação (feynman
    - push/fold a partir de cerca de 15bb, conferindo se combina com o dia 22;
    - 3-bet do BB contra o BTN de cerca de 10bb;
    - fold por ICM com Q♣T♦ na bolha.
-2. Escrever as perguntas das semanas 2 a 13 e do dia 91: subagentes por semana, revisor independente, seed por lote.
+2. Com o OK no Dia 1: propor plano com a ferramenta Workflow (uma etapa por semana, revisor independente, seed por lote) e **mostrar o custo antes de rodar** (só com pedido explícito "use um workflow"); depois passar os textos por `humanizer`/`avoid-ai-writing` sem tocar em números e termos de poker. Cobre semanas 2 a 13 e dia 91.
 3. **Fase 2:** simulações (5 por nível × 91 dias), com piloto na semana 1; Treino sorteando do banco.
 4. **Fase 3:** remover a IA e o secret `CLAUDE_API_KEY`, com confirmação do usuário.
 5. Tirar o repositório do OneDrive, onde já houve conflito renomeando `backend/scripts`, e rotacionar a chave da service account.

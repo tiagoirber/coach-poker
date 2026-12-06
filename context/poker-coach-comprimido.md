@@ -1,5 +1,5 @@
 # Poker Coach 90d
-> Comprimido em: 2026-12-06 | Sessão 8: só decisões, sem código — maquete de iPhone em artifact testada e descartada; plano do Workflow para as semanas 2-13 registrado como pendência
+> Comprimido em: 2026-12-06 | Sessão 8: só decisões, sem código — maquete de iPhone em artifact descartada; sim do Dia 1 (IA) auditada com erros de prosa; reescrita de todas as lições com o Fable registrada como pendência (não agora)
 
 ## Objetivo do projeto
 Plataforma web de coaching de poker (MTT) com currículo de 91 dias: teoria, Feynman, quiz em 3 níveis, 3 simulações com replay animado, Treino e flashcards. Projeto solo em `https://poker-coach-ia.web.app`. O conteúdo está migrando da API do Claude para um banco pré-escrito.
@@ -63,5 +63,6 @@ frontend/js/lesson.js        → Feynman com gabarito e autoavaliação (feynman
 2. Com o OK no Dia 1: propor plano com a ferramenta Workflow (uma etapa por semana, revisor independente, seed por lote) e **mostrar o custo antes de rodar** (só com pedido explícito "use um workflow"); depois passar os textos por `humanizer`/`avoid-ai-writing` sem tocar em números e termos de poker. Cobre semanas 2 a 13 e dia 91.
 3. **Fase 2:** simulações (5 por nível × 91 dias), com piloto na semana 1; Treino sorteando do banco.
 4. **Fase 3:** remover a IA e o secret `CLAUDE_API_KEY`, com confirmação do usuário.
-5. Tirar o repositório do OneDrive, onde já houve conflito renomeando `backend/scripts`, e rotacionar a chave da service account.
+5. **Reescrever TODAS as lições com o modelo Fable** (teoria, simulações, perguntas, Feynman; dias 1-7 inclusive). Decisão de 6 dez: NÃO agora, só quando o usuário tiver tempo para acompanhar; não propor execução antes. Motivo: simulação do Dia 1 (IA) com erros de prosa (equity "~30%" vs 25.6% na carta, pote 32.4 vs 34.9bb, "quase 60%", `\n` literal, equity de 88 chutada). Ao retomar: encaixar com o item 2 (Workflow semanas 2-13) e definir o modelo exato.
+6. Tirar o repositório do OneDrive, onde já houve conflito renomeando `backend/scripts`, e rotacionar a chave da service account.
 6. **Antigas:** CSP enforcing; logs `[proxy] req.ips` e `trust proxy`; apagar branches mescladas.

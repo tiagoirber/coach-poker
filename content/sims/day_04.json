@@ -1,0 +1,686 @@
+{
+  "day": 4,
+  "sims": {
+    "easy": [
+      {
+        "heroHand": "K♥J♠",
+        "position": "BTN",
+        "villainPosition": "BB",
+        "board": "A♦8♣3♠",
+        "situation": "K-high sem par em posição num flop seco com Ás, depois do check do BB.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas (longe da bolha). Você tem 35bb no BTN e o BB tem 38bb, então o stack efetivo é 35bb.\nO BB defende largo contra o open do botão com ante: pares, quase todos os Ax, muitas mãos suited e broadways. Ele dá 3-bet com AA, AK e AQ, então chega ao flop com poucos Ases fortes. O flop A♦8♣3♠ é rainbow e desconectado: quase não há draws.",
+        "question": "O BB deu check. Qual é a sua ação?",
+        "options": ["Check", "Bet 2bb", "Bet 6bb", "All-in"],
+        "correct": 1,
+        "analysis": {
+          "explanation": "Bet 2bb é a melhor: A♦8♣3♠ é um board seco e alto, e o range do BTN acerta mais esse flop do que o do BB. Numa simulação nossa, com um range de defesa do BB suposto, o range de abertura do BTN tem 54.7% de equity contra o dele. Com vantagem de range e poucos draws, a aposta pequena com o range inteiro funciona: K♥J♠ faz desistir mãos sem par que ainda têm cartas para ganhar de você e leva o pote na hora com frequência.\nCheck desperdiça essa vantagem e deixa o BB ver o turn de graça com qualquer mão. Bet 6bb arrisca o triplo para fazer o mesmo trabalho: as mãos que desistem de 2bb também desistem de 6bb, e quem paga 6bb quase sempre tem um Ás. All-in com 32.8bb só é pago por Ases e mãos melhores.",
+          "valueReasoning": "O valor da aposta pequena vem do fold: contra 2bb o BB larga boa parte das mãos sem par, e você leva um pote que, no showdown, muitas vezes perderia. K♥J♠ tem perto de metade da equity contra o range de defesa do BB (44.2% com o range suposto, um pouco mais se ele defender mais largo), mas perde para qualquer par que ele tenha: ganhar o pote agora vale mais do que mostrar a mão. Aposta grande e all-in só aumentam o que você perde quando o BB tem o Ás.",
+          "gto": "Numa solução em chip EV publicada pela GTO Wizard, o BTN aposta 100% das mãos em A-8-3 rainbow contra o BB, quase sempre no tamanho pequeno. Check com K-high aí não aparece, e a aposta grande é rara. É o caso típico de vantagem de range sem precisar de aposta grande."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO: Fold", "BTN (Você): Raise 2.2bb", "SB: Fold", "BB: Call"] },
+          { "name": "Flop (A♦8♣3♠)", "actions": ["BB: Check", "BTN: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 44, "hero": false }, "HJ": { "stack": 31, "hero": false }, "CO": { "stack": 52, "hero": false },
+            "BTN": { "stack": 35, "hero": true }, "SB": { "stack": 40, "hero": false }, "BB": { "stack": 38, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "O BB posta o big blind e o ante. Você recebe K♥J♠ no BTN." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ também dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 2.5, "narration": "CO dá fold e a ação chega ao seu botão." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "Você abre para 2.2bb com K♥J♠, mão do seu range de botão." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "O BB, que defende largo com ante, paga." },
+          { "street": "flop", "board": "A♦8♣3♠", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop A♦8♣3♠: alto, seco e rainbow." },
+          { "street": "flop", "board": "A♦8♣3♠", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "O BB dá check." },
+          { "street": "flop", "board": "A♦8♣3♠", "actor": "BTN", "action": "decision", "amount": 0, "pot": 5.9, "narration": "Você não tem par. Quem esse board favorece, e o que fazer com isso?" }
+        ],
+        "pot": "5.9bb",
+        "stack": "32.8bb"
+      },
+      {
+        "heroHand": "K♠Q♣",
+        "position": "BB",
+        "villainPosition": "BTN",
+        "board": "K♥8♥4♥",
+        "situation": "Top pair sem coração no BB, diante de uma c-bet pequena num flop monotone.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 50bb no BB e o BTN tem 62bb (efetivo 50bb).\nO BTN abre cerca de 44% das mãos e você defende largo. O flop K♥8♥4♥ é monotone: qualquer mão com dois corações já tem flush, e mãos com um coração alto viram draws fortes. Você tem top pair com bom kicker, mas nenhum coração. O BTN faz uma c-bet pequena.",
+        "question": "O BTN apostou 2bb. Qual é a sua ação?",
+        "options": ["Fold", "Call 2bb", "Raise para 8bb", "All-in"],
+        "correct": 1,
+        "analysis": {
+          "explanation": "Call 2bb é a melhor: K♠Q♣ tem 68.2% de equity contra o range inteiro de abertura do BTN nesse flop (simulação nossa), e o call precisa de 20.2%. Num board monotone, porém, top pair sem coração é mão de showdown, não de raise: os dois ranges têm flushes em proporção parecida (cerca de 5% dos combos, com os ranges supostos), e o seu par não melhora contra eles.\nFold joga fora uma mão que está bem à frente. Raise para 8bb faz desistir justamente os Kx piores e os pares que você bate, e continua contra flushes e draws com coração alto; você troca uma mão que ganha no showdown por um pote grande contra a parte forte do range dele. All-in com 46.8bb é a versão extrema do mesmo erro.",
+          "valueReasoning": "O call ganha das muitas mãos com que o BTN aposta pequeno sem ter acertado (Ax sem coração, pares abaixo do K, broadways) e paga pouco para ver o turn. O raise só é pago por quem tem flush, por draws com coração alto e por Kx que dividem ou batem o seu kicker. Das 47 cartas que você não vê, 10 são de copas: em cerca de uma de cada cinco vezes o turn põe o quarto coração no board e o seu par perde ainda mais valor, então não há por que construir um pote grande agora.",
+          "gto": "Qualitativo: em flops monotone o agressor aposta pequeno, e o BB defende top pair sem coração principalmente com call. O check-raise do BB nesses boards se concentra em flushes e draws fortes com coração; raise com um par só aparece pouco. Fold de top pair contra aposta pequena não faz parte da estratégia."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO: Fold", "BTN: Raise 2.2bb", "SB: Fold", "BB (Você): Call"] },
+          { "name": "Flop (K♥8♥4♥)", "actions": ["BB: Check", "BTN: Bet 2bb", "BB: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 33, "hero": false }, "HJ": { "stack": 47, "hero": false }, "CO": { "stack": 29, "hero": false },
+            "BTN": { "stack": 62, "hero": false }, "SB": { "stack": 41, "hero": false }, "BB": { "stack": 50, "hero": true }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "Você posta o big blind e o ante no BB com K♠Q♣." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 2.5, "narration": "CO dá fold." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "O BTN abre para 2.2bb, com um range largo." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "Você paga com K♠Q♣." },
+          { "street": "flop", "board": "K♥8♥4♥", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop K♥8♥4♥: três corações. Você fez top pair, sem nenhum coração na mão." },
+          { "street": "flop", "board": "K♥8♥4♥", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "Você dá check para quem abriu." },
+          { "street": "flop", "board": "K♥8♥4♥", "actor": "BTN", "action": "bet", "amount": 2, "pot": 7.9, "narration": "O BTN aposta 2bb, cerca de um terço do pote." },
+          { "street": "flop", "board": "K♥8♥4♥", "actor": "BB", "action": "decision", "amount": 0, "pot": 7.9, "narration": "Top pair num board monotone. Quanto ele vale aqui?" }
+        ],
+        "pot": "7.9bb",
+        "stack": "46.8bb"
+      },
+      {
+        "heroHand": "Q♦J♦",
+        "position": "CO",
+        "villainPosition": "BB",
+        "board": "7♠6♣5♥",
+        "situation": "Q-high sem draw em posição num flop baixo e conectado, depois do check do BB.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 55bb no CO e o BB tem 58bb.\nO BB defende largo, com muitos suited connectors, 98 e mãos baixas que ficam fora do seu range de abertura. O flop 7♠6♣5♥ é rainbow e conectado: 98 e 43 já formam straight, e 76, 65 e 75 formam two pair. Q♦J♦ não tem par nem draw.",
+        "question": "O BB deu check. Qual é a sua ação?",
+        "options": ["Bet 9bb", "All-in", "Check"],
+        "correct": 2,
+        "analysis": {
+          "explanation": "Check é a melhor: esse é um dos boards que mais favorecem o BB. Numa simulação nossa, com ranges supostos, a equity dos dois ranges fica perto de 50%, mas o BB tem 20 combos de straight contra 4 do CO. Q♦J♦ tem 30.7% contra o range de defesa do BB e quase nada para melhorar; o check leva a mão de graça ao turn e mantém o pote pequeno.\nBet 9bb é um overbet, cerca de 1.5 vez o pote. Aposta grande e polarizada faz sentido para quem tem as mãos mais fortes do board, e aqui quem tem é o BB: com Q-high ela só é paga por pares, two pair, straights e draws, e você queima fichas sem equity para se apoiar. All-in com 52.8bb é o mesmo erro em escala maior.",
+          "valueReasoning": "O valor do check está em não pôr fichas onde o range do adversário é mais forte. Contra uma aposta, o BB larga as mãos que você bate e continua com as que te batem ou têm muitos outs. Com check, você realiza a equity que tem (30.7%) sem pagar nada por ela e ainda ganha de mãos sem par piores e de draws que não completarem.",
+          "gto": "Os boards que já permitem straight são os menos favoráveis à c-bet (GTO Wizard, heurísticas de c-bet em MTT). Num estudo a 100bb em 8-7-5, a PokerCoaching mostra c-bet em só um terço das vezes, geralmente com menos de um terço do pote; a GTO Wizard diz que, nesse tipo de board, as apostas que existem são mais polarizadas. Nas duas leituras, faz sentido que Q-high sem draw fique no check, e overbet com ela não é linha razoável."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO (Você): Raise 2.2bb", "BTN: Fold", "SB: Fold", "BB: Call"] },
+          { "name": "Flop (7♠6♣5♥)", "actions": ["BB: Check", "CO: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 48, "hero": false }, "HJ": { "stack": 61, "hero": false }, "CO": { "stack": 55, "hero": true },
+            "BTN": { "stack": 37, "hero": false }, "SB": { "stack": 44, "hero": false }, "BB": { "stack": 58, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "O BB posta o big blind e o ante. Você recebe Q♦J♦ no CO." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "Você abre para 2.2bb com Q♦J♦." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O BTN dá fold." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "O BB paga." },
+          { "street": "flop", "board": "7♠6♣5♥", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop 7♠6♣5♥: baixo, conectado e rainbow." },
+          { "street": "flop", "board": "7♠6♣5♥", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "O BB dá check." },
+          { "street": "flop", "board": "7♠6♣5♥", "actor": "CO", "action": "decision", "amount": 0, "pot": 5.9, "narration": "Você não acertou nada num board que conversa com o range do BB. E agora?" }
+        ],
+        "pot": "5.9bb",
+        "stack": "52.8bb"
+      },
+      {
+        "heroHand": "9♦8♦",
+        "position": "BB",
+        "villainPosition": "CO",
+        "board": "A♠K♣2♥",
+        "situation": "BB sem par e sem draw diante de uma c-bet pequena num flop alto e seco.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 28bb no BB e o CO tem 33bb.\nO CO abre cerca de 28% das mãos: muitos Ases e Reis, pares e broadways. Você pagou com 9♦8♦. O flop A♠K♣2♥ é alto, seco e rainbow, e não tem nenhum ouro.",
+        "question": "O CO apostou 1.9bb. Qual é a sua ação?",
+        "options": ["Fold", "Call 1.9bb", "Raise para 6bb"],
+        "correct": 0,
+        "analysis": {
+          "explanation": "Fold é a melhor: o call precisa de 20% de equity, e 9♦8♦ tem 14.4% contra o range de abertura do CO nesse flop (simulação nossa). E esse número ainda é otimista, porque fora de posição você realiza menos do que isso: as cartas que te ajudam são poucas e o CO segue apostando nos turns bons para ele.\nCall paga para ver um turn em que quase nada te põe na frente: não há draw, não há ouro no board, e um 9 ou um 8 ainda perde para os muitos Ax e Kx do CO. Raise para 6bb tenta fazer desistir um range que acertou esse flop em cheio; com ranges supostos, o do CO tem 58.6% de equity contra o seu, e ele continua com todo Ás e todo Rei.",
+          "valueReasoning": "Dar fold não custa nada a partir daqui. O call perde em média, porque a mão ganha bem menos vezes do que o preço pede; o raise só lucraria se o CO largasse com muita frequência, e num A-K-x seco ele paga com Ases, Reis e os pares bons.",
+          "gto": "Qualitativo: em boards altos e secos quem abriu tem vantagem de range e aposta pequeno com muita frequência; o BB defende com pares, draws e backdoors e larga as mãos sem nada. 98 suited sem par, sem draw e sem ouro no board está entre os folds mais claros."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO: Raise 2.1bb", "BTN: Fold", "SB: Fold", "BB (Você): Call"] },
+          { "name": "Flop (A♠K♣2♥)", "actions": ["BB: Check", "CO: Bet 1.9bb", "BB: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 41, "hero": false }, "HJ": { "stack": 26, "hero": false }, "CO": { "stack": 33, "hero": false },
+            "BTN": { "stack": 50, "hero": false }, "SB": { "stack": 37, "hero": false }, "BB": { "stack": 28, "hero": true }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "Você posta o big blind e o ante no BB com 9♦8♦." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "raise", "amount": 2.1, "pot": 4.6, "narration": "O CO abre para 2.1bb." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "fold", "amount": 0, "pot": 4.6, "narration": "O BTN dá fold." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.6, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.1, "pot": 5.7, "narration": "Você defende com 9♦8♦." },
+          { "street": "flop", "board": "A♠K♣2♥", "actor": null, "action": "deal", "amount": 0, "pot": 5.7, "narration": "Flop A♠K♣2♥: alto, seco e sem nenhum ouro." },
+          { "street": "flop", "board": "A♠K♣2♥", "actor": "BB", "action": "check", "amount": 0, "pot": 5.7, "narration": "Você dá check." },
+          { "street": "flop", "board": "A♠K♣2♥", "actor": "CO", "action": "bet", "amount": 1.9, "pot": 7.6, "narration": "O CO aposta 1.9bb, um terço do pote." },
+          { "street": "flop", "board": "A♠K♣2♥", "actor": "BB", "action": "decision", "amount": 0, "pot": 7.6, "narration": "Esse board conversa com qual range?" }
+        ],
+        "pot": "7.6bb",
+        "stack": "24.9bb"
+      },
+      {
+        "heroHand": "T♠9♠",
+        "position": "HJ",
+        "villainPosition": "BB",
+        "board": "K♣K♦4♠",
+        "situation": "T-high com backdoor de flush em posição num flop pareado e seco, depois do check do BB.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 60bb no HJ e o BB tem 71bb.\nO BB pagou o seu open com um range largo e dá 3-bet com as mãos mais fortes, como KK, AK e AA. O flop K♣K♦4♠ é pareado e seco. Os dois ranges têm Kx em quantidade parecida, mas o seu tem pares altos (AA, QQ, JJ) que o BB quase nunca tem. Você tem T♠9♠: nenhum par, só um backdoor de flush.",
+        "question": "O BB deu check. Qual é a sua ação?",
+        "options": ["Bet 2bb", "Bet 6bb", "All-in"],
+        "correct": 0,
+        "analysis": {
+          "explanation": "Bet 2bb é a melhor: em boards pareados e secos quem abriu tem vantagem de range, e o adversário raramente acertou. Numa simulação nossa, com ranges supostos, o range do HJ tem 57.3% de equity contra o do BB. A aposta pequena faz desistir boa parte das mãos sem par do BB, inclusive as que estão na frente de T-high, e custa pouco quando ele tem um K.\nBet 6bb (o tamanho do pote) pede ao BB a mesma coisa que 2bb, mas arrisca o triplo: as mãos que desistiriam de 2bb desistem de qualquer jeito, e quem paga 6bb tem Kx ou um par que te bate. All-in com 57.8bb só é pago por mãos que estão bem à frente.",
+          "valueReasoning": "T♠9♠ tem 29.4% contra o range de defesa suposto do BB: o valor da aposta vem quase todo do fold. Contra 2bb o BB larga A-high, Q-high e outras mãos sem par com frequência, e você ganha o pote sem showdown; quando ele paga, ainda resta o backdoor de flush. Apostas maiores não aumentam muito os folds e aumentam o prejuízo quando ele tem Kx.",
+          "gto": "Boards pareados e secos estão entre os melhores para a c-bet, de preferência pequena quando o vilão dificilmente acertou (GTO Wizard, heurísticas de c-bet em posição em MTT). A direção é apostar pequeno com muita frequência; o tamanho grande e o all-in não têm função aqui, porque nenhum dos dois ranges tem vantagem de nuts que peça aposta polarizada."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ (Você): Raise 2.2bb", "CO: Fold", "BTN: Fold", "SB: Fold", "BB: Call"] },
+          { "name": "Flop (K♣K♦4♠)", "actions": ["BB: Check", "HJ: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 52, "hero": false }, "HJ": { "stack": 60, "hero": true }, "CO": { "stack": 45, "hero": false },
+            "BTN": { "stack": 66, "hero": false }, "SB": { "stack": 39, "hero": false }, "BB": { "stack": 71, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "O BB posta o big blind e o ante. Você recebe T♠9♠ no HJ." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "Você abre para 2.2bb com T♠9♠." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 4.7, "narration": "CO dá fold." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "fold", "amount": 0, "pot": 4.7, "narration": "BTN dá fold." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "O BB paga." },
+          { "street": "flop", "board": "K♣K♦4♠", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop K♣K♦4♠: pareado e seco." },
+          { "street": "flop", "board": "K♣K♦4♠", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "O BB dá check." },
+          { "street": "flop", "board": "K♣K♦4♠", "actor": "HJ", "action": "decision", "amount": 0, "pot": 5.9, "narration": "Board pareado, você sem par. Apostar, e de quanto?" }
+        ],
+        "pot": "5.9bb",
+        "stack": "57.8bb"
+      }
+    ],
+    "medium": [
+      {
+        "heroHand": "A♣J♣",
+        "position": "BTN",
+        "villainPosition": "CO",
+        "board": "5♣5♦2♠",
+        "situation": "Pote 3-bet em posição, flop baixo e pareado, depois do check do CO.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 40bb no BTN e o CO tem 44bb.\nO CO abriu, você deu 3-bet para 6.6bb (3x, em posição) com A♣J♣ e ele pagou. Com 40bb, ele costuma ir all-in com as mãos mais fortes (JJ ou melhor, AK) e pagar o 3-bet com pares baixos e médios, AQ, AJ e broadways suited. O seu range de 3-bet tem os pares altos e os Ases fortes. O flop 5♣5♦2♠ é baixo, pareado e seco.",
+        "question": "O CO deu check. Qual é a sua ação?",
+        "options": ["Check", "Bet 4bb", "Bet 12bb", "All-in"],
+        "correct": 1,
+        "analysis": {
+          "explanation": "Bet 4bb é a melhor: em pote 3-bet, quem deu 3-bet tem os overpairs que o CO quase não tem, e nesse board seco eles seguem na frente. Numa simulação nossa, com ranges supostos, o seu range tem 62% de equity contra o dele. O CO tem algumas das mãos mais fortes (22 e 55, 4 combos), mas são poucas; o resto do range dele é par baixo ou médio e broadway sem par. Vantagem de range sem vantagem de nuts pede aposta pequena com frequência, e A♣J♣ entra nela: tem 47.5% contra o range de call do CO e a aposta faz várias broadways desistirem antes de parear no turn.\nCheck abre mão da vantagem e dá carta grátis justamente a essas broadways. Bet 12bb é aposta grande com uma mão que perde para todos os pares do CO: eles pagam, e as broadways que você domina desistem. All-in com 33.4bb tem o mesmo defeito, com mais fichas em risco.",
+          "valueReasoning": "Com SPR perto de 2, o pote já é grande em relação aos stacks. A aposta pequena ganha o pote na hora contra boa parte das broadways sem par e custa pouco quando o CO tem um par. A aposta grande inverte a conta: só fica quem te bate, e você arrisca mais justamente nessas vezes.",
+          "gto": "Numa solução publicada pela GTO Wizard sobre potes 3-bet em MTT, a 40bb o BTN aposta o range inteiro pequeno em 5-5-2 rainbow contra o CO. Check e aposta grande não aparecem nesse spot: a mão do Hero não muda a ação do range."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO: Raise 2.2bb", "BTN (Você): Raise 6.6bb", "SB: Fold", "BB: Fold", "CO: Call"] },
+          { "name": "Flop (5♣5♦2♠)", "actions": ["CO: Check", "BTN: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 36, "hero": false }, "HJ": { "stack": 58, "hero": false }, "CO": { "stack": 44, "hero": false },
+            "BTN": { "stack": 40, "hero": true }, "SB": { "stack": 51, "hero": false }, "BB": { "stack": 33, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "O BB posta o big blind e o ante. Você recebe A♣J♣ no BTN." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "O CO abre para 2.2bb." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "raise", "amount": 6.6, "pot": 11.3, "narration": "Você dá 3-bet para 6.6bb, três vezes o open, em posição." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 11.3, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "fold", "amount": 0, "pot": 11.3, "narration": "O BB dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "call", "amount": 6.6, "pot": 15.7, "narration": "O CO paga o 3-bet." },
+          { "street": "flop", "board": "5♣5♦2♠", "actor": null, "action": "deal", "amount": 0, "pot": 15.7, "narration": "Flop 5♣5♦2♠: baixo, pareado e seco." },
+          { "street": "flop", "board": "5♣5♦2♠", "actor": "CO", "action": "check", "amount": 0, "pot": 15.7, "narration": "O CO dá check para quem deu 3-bet." },
+          { "street": "flop", "board": "5♣5♦2♠", "actor": "BTN", "action": "decision", "amount": 0, "pot": 15.7, "narration": "Quem tem as mãos fortes nesse board, e de quanto apostar?" }
+        ],
+        "pot": "15.7bb",
+        "stack": "33.4bb"
+      },
+      {
+        "heroHand": "6♠6♣",
+        "position": "BB",
+        "villainPosition": "BTN",
+        "board": "8♠6♥5♦",
+        "situation": "Set no BB num flop baixo e conectado, diante de uma c-bet pequena do BTN.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 56bb no BB e o BTN tem 60bb.\nO BTN abre cerca de 44% das mãos e você defende largo, inclusive com mãos baixas conectadas que ele não abre, como 97 e 76 offsuit. O flop 8♠6♥5♦ é baixo e conectado: 97 e 74 já fazem straight, e mãos com 7, 9 ou 4 têm draws de straight. Você fez set de seis.",
+        "question": "O BTN apostou 2bb. Qual é a sua ação?",
+        "options": ["All-in", "Raise para 7.5bb", "Fold"],
+        "correct": 1,
+        "analysis": {
+          "explanation": "Raise para 7.5bb é a melhor: quem tem mais mãos muito fortes nesse board é o BB. Numa simulação nossa, com ranges supostos, a equity dos ranges fica perto de 48% para o BTN, mas o BB tem 20 combos de straight contra 8 e 13 de two pair contra 6; sets, os dois têm em número igual. Com vantagem de nuts, o check-raise do BB é crível, e um set é a mão certa para usá-lo: 6♠6♣ tem 89.3% contra o range inteiro de abertura do BTN, e cartas de turn como 7, 9 e 4 completam straights dele e esfriam a sua ação.\nFold de um set é o pior erro possível. All-in com 52.8bb num pote de 7.9bb é um overbet de quase sete vezes o pote: só fica quem tem overpair forte, two pair ou straight, e as mãos piores que pagariam um raise normal (top pair, overpairs médios, draws) desistem.",
+          "valueReasoning": "O raise tira valor agora das mãos que continuam contra ele, como overpairs, 8x e draws com 7 ou 9, e cobra caro dos draws pelos muitos turns que mudam o board. O all-in faz essas mesmas mãos desistirem sem pagar nada. O fold entrega o pote com a melhor mão.",
+          "gto": "Qualitativo: em flops baixos e conectados o BB tem vantagem de nuts e é quem mais faz check-raise; sets estão entre as mãos que mais usam o raise, por valor e por proteção, com algum call para equilibrar (por isso o call ficou fora das opções). O overbet all-in não é linha razoável com 50bb, e fold de set nunca é."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO: Fold", "BTN: Raise 2.2bb", "SB: Fold", "BB (Você): Call"] },
+          { "name": "Flop (8♠6♥5♦)", "actions": ["BB: Check", "BTN: Bet 2bb", "BB: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 45, "hero": false }, "HJ": { "stack": 38, "hero": false }, "CO": { "stack": 52, "hero": false },
+            "BTN": { "stack": 60, "hero": false }, "SB": { "stack": 33, "hero": false }, "BB": { "stack": 56, "hero": true }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "Você posta o big blind e o ante no BB com 6♠6♣." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 2.5, "narration": "CO dá fold." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "O BTN abre para 2.2bb." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "Você paga com 6♠6♣." },
+          { "street": "flop", "board": "8♠6♥5♦", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop 8♠6♥5♦: baixo e conectado. Você fez set." },
+          { "street": "flop", "board": "8♠6♥5♦", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "Você dá check para quem abriu." },
+          { "street": "flop", "board": "8♠6♥5♦", "actor": "BTN", "action": "bet", "amount": 2, "pot": 7.9, "narration": "O BTN aposta 2bb, cerca de um terço do pote." },
+          { "street": "flop", "board": "8♠6♥5♦", "actor": "BB", "action": "decision", "amount": 0, "pot": 7.9, "narration": "Quem tem mais mãos muito fortes nesse board? Sua vez." }
+        ],
+        "pot": "7.9bb",
+        "stack": "52.8bb"
+      },
+      {
+        "heroHand": "9♠9♦",
+        "position": "UTG",
+        "villainPosition": "BB",
+        "board": "8♥7♥6♠2♣",
+        "situation": "Overpair com open-ended no turn, diante de um probe do BB depois de check-check no flop.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 40bb no UTG e o BB tem 47bb.\nVocê abriu do UTG, o range mais apertado da mesa (cerca de 17%), e o BB pagou com um range de defesa que tem muitos suited connectors e mãos baixas. No flop 8♥7♥6♠ os dois deram check: é um board que conversa mais com o range do BB, e você preferiu não apostar com 9♠9♦. O turn 2♣ quase não muda nada, e o BB sai apostando três quartos do pote.",
+        "question": "O BB apostou 4.4bb no turn. Qual é a sua ação?",
+        "options": ["Fold", "All-in", "Call 4.4bb"],
+        "correct": 2,
+        "analysis": {
+          "explanation": "Call 4.4bb é a melhor: o call precisa de 29.9% de equity, e a resposta depende do range que aposta. No flop o BB tinha mais straights (8 combos contra 4, com ranges supostos) e mais two pair (7 contra 0), mas também muitos draws: flush draws de copas e open-enders. Quando o agressor dá check, o BB aposta o turn com as mãos fortes e com esses draws. Contra só as mãos feitas fortes (sets, two pair e straights), 9♠9♦ teria 23.8%; somando os flush draws e os open-enders, sobe para 55.2% (simulação nossa). Com overpair e open-ended (T ou 5), o call fica bem acima do preço.\nFold só seria certo se o BB nunca apostasse com draws, o que não acontece num board com tantos deles. All-in com 37.8bb num pote de 10.3bb faz desistir justamente os draws que você bate e só é pago por sets, two pair e straights.",
+          "valueReasoning": "O call ganha dos draws que não completarem e de pares piores, e ainda melhora para straight com um T ou um 5 quando está atrás de two pair ou set. O all-in transforma uma mão de showdown num bluff contra a parte forte do range dele. O fold entrega um pote em que você está na frente da maior parte das mãos que apostam.",
+          "gto": "Qualitativo: quando o agressor dá check no flop, o BB faz probe no turn com mãos fortes e com draws, um range com muita equity mas não só de nuts. Overpair com draw contra esse range é call; o raise all-in não é linha razoável, e o fold só faria sentido contra um range sem bluffs."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG (Você): Raise 2.2bb", "HJ: Fold", "CO: Fold", "BTN: Fold", "SB: Fold", "BB: Call"] },
+          { "name": "Flop (8♥7♥6♠)", "actions": ["BB: Check", "UTG: Check"] },
+          { "name": "Turn (2♣)", "actions": ["BB: Bet 4.4bb", "UTG: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 40, "hero": true }, "HJ": { "stack": 55, "hero": false }, "CO": { "stack": 31, "hero": false },
+            "BTN": { "stack": 48, "hero": false }, "SB": { "stack": 62, "hero": false }, "BB": { "stack": 47, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "O BB posta o big blind e o ante. Você recebe 9♠9♦ no UTG." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "Você abre para 2.2bb." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 4.7, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 4.7, "narration": "CO dá fold." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "fold", "amount": 0, "pot": 4.7, "narration": "BTN dá fold." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "O BB paga." },
+          { "street": "flop", "board": "8♥7♥6♠", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop 8♥7♥6♠: conectado e com dois corações." },
+          { "street": "flop", "board": "8♥7♥6♠", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "O BB dá check." },
+          { "street": "flop", "board": "8♥7♥6♠", "actor": "UTG", "action": "check", "amount": 0, "pot": 5.9, "narration": "Você também dá check: esse board conversa mais com o range dele." },
+          { "street": "turn", "board": "8♥7♥6♠2♣", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Turn 2♣: carta baixa, sem terceiro coração." },
+          { "street": "turn", "board": "8♥7♥6♠2♣", "actor": "BB", "action": "bet", "amount": 4.4, "pot": 10.3, "narration": "O BB aposta 4.4bb, três quartos do pote." },
+          { "street": "turn", "board": "8♥7♥6♠2♣", "actor": "UTG", "action": "decision", "amount": 0, "pot": 10.3, "narration": "Com que mãos o BB aposta aqui?" }
+        ],
+        "pot": "10.3bb",
+        "stack": "37.8bb"
+      },
+      {
+        "heroHand": "A♠K♠",
+        "position": "BTN",
+        "villainPosition": "BB",
+        "board": "Q♥9♥4♥",
+        "situation": "Ace-high sem coração diante de um check-raise do BB num flop monotone.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 55bb no BTN e o BB tem 48bb.\nVocê abriu com A♠K♠ e o BB pagou. O flop Q♥9♥4♥ é monotone e você não tem nenhum coração. Antes de qualquer aposta, os dois ranges têm flushes em proporção parecida (cerca de 6% dos combos, com ranges supostos). Você fez uma c-bet pequena e o BB respondeu com check-raise.",
+        "question": "O BB deu check-raise para 7.5bb. Qual é a sua ação?",
+        "options": ["Fold", "Call 5.5bb", "All-in"],
+        "correct": 0,
+        "analysis": {
+          "explanation": "Fold é a melhor: o que importa agora é o range que dá check-raise, não o range inteiro do BB. Num monotone ele se concentra em flushes, sets, two pair e draws com um coração alto. Supondo esse range (flushes, sets e two pair do BB, mais todas as mãos dele com o A♥ ou o K♥, quase metade do total), A♠K♠ tem 21.8% de equity (simulação nossa), abaixo dos 26.3% que o call pede. Contra as mãos feitas, tem 2.1%. E sem coração na mão você nunca faz flush: todo coração no turn piora a sua situação.\nCall paga caro para ver um turn em que, mesmo acertando um A ou um K, você pode estar atrás. All-in arrisca todo o stack efetivo com ace-high contra um range cheio de flushes e sets; fora deles, só pagam os draws fortes, que têm muita equity contra você.",
+          "valueReasoning": "O fold não perde nada a partir daqui. O call perde porque a equity fica abaixo do preço mesmo com uma suposição generosa de bluffs, e ainda realiza mal: muitas vezes você vai encarar outra aposta no turn sem saber onde está. O all-in transforma ace-high em bluff contra a parte mais forte do range dele.",
+          "gto": "Qualitativo: em flops monotone o BB usa o check-raise principalmente com flushes e draws fortes com coração, e quem abriu responde largando as mãos sem coração e sem par. A♠K♠ está entre as mãos que desistem; o all-in não é linha razoável."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO: Fold", "BTN (Você): Raise 2.2bb", "SB: Fold", "BB: Call"] },
+          { "name": "Flop (Q♥9♥4♥)", "actions": ["BB: Check", "BTN: Bet 2bb", "BB: Raise 7.5bb", "BTN: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 39, "hero": false }, "HJ": { "stack": 44, "hero": false }, "CO": { "stack": 61, "hero": false },
+            "BTN": { "stack": 55, "hero": true }, "SB": { "stack": 28, "hero": false }, "BB": { "stack": 48, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "O BB posta o big blind e o ante. Você recebe A♠K♠ no BTN." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 2.5, "narration": "CO dá fold." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "Você abre para 2.2bb." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "O BB paga." },
+          { "street": "flop", "board": "Q♥9♥4♥", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop Q♥9♥4♥: três corações, e você não tem nenhum." },
+          { "street": "flop", "board": "Q♥9♥4♥", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "O BB dá check." },
+          { "street": "flop", "board": "Q♥9♥4♥", "actor": "BTN", "action": "bet", "amount": 2, "pot": 7.9, "narration": "Você aposta 2bb, cerca de um terço do pote." },
+          { "street": "flop", "board": "Q♥9♥4♥", "actor": "BB", "action": "raise", "amount": 7.5, "pot": 15.4, "narration": "O BB dá check-raise para 7.5bb." },
+          { "street": "flop", "board": "Q♥9♥4♥", "actor": "BTN", "action": "decision", "amount": 0, "pot": 15.4, "narration": "Que mãos dão check-raise num monotone?" }
+        ],
+        "pot": "15.4bb",
+        "stack": "50.8bb"
+      },
+      {
+        "heroHand": "7♣6♣",
+        "position": "BB",
+        "villainPosition": "BTN",
+        "board": "7♦6♥2♠K♣",
+        "situation": "Two pair no BB no turn, depois de o BTN dar check atrás no flop.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 40bb no BB e o BTN tem 46bb.\nVocê defendeu com 7♣6♣ e fez two pair no flop 7♦6♥2♠. Nesse board, quem tem mais two pair é o BB: 76 suited e offsuit estão no seu range de defesa, e o BTN não abre 76 offsuit. Você deu check, e o BTN também, o que costuma tirar do range dele boa parte das mãos fortes e deixar pares médios, Ax, overcards e draws. O turn é o K♣.",
+        "question": "O turn é o K♣. Qual é a sua ação?",
+        "options": ["Bet 4bb", "Check", "All-in"],
+        "correct": 0,
+        "analysis": {
+          "explanation": "Bet 4bb é a melhor: você tem uma mão muito forte num board em que o BB tem mais two pair, e o BTN, ao dar check no flop, mostrou um range com muitas mãos médias e draws. Contra o range inteiro de abertura dele, 7♣6♣ tem 90% de equity no turn (simulação nossa). A aposta de cerca de dois terços do pote tira valor de Kx que acabou de acertar, de pares como 88 a TT e de draws como 98, 85 e 54, e cobra deles para ver o river.\nCheck dá a esses draws uma carta de graça e deixa o BTN decidir o tamanho do pote; muitas mãos que pagariam a sua aposta vão só dar check atrás. All-in com 36.8bb num pote de 5.9bb é um overbet de mais de seis vezes o pote: só fica quem te bate ou tem draw muito forte.",
+          "valueReasoning": "O valor vem das mãos piores que pagam: Kx, pares e draws. Com check, a maioria delas dá check atrás e você ganha só o pote atual; com a aposta, você constrói o pote enquanto está muito à frente. O all-in desperdiça isso, porque as mãos piores largam diante de um overbet desse tamanho.",
+          "gto": "Qualitativo: quando o agressor dá check no flop, o BB faz probe no turn com as mãos fortes e com draws; num board em que o BB tem mais two pair e sets que o BTN, two pair é aposta de valor. O overbet all-in não é linha razoável com essa profundidade de stack."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO: Fold", "BTN: Raise 2.2bb", "SB: Fold", "BB (Você): Call"] },
+          { "name": "Flop (7♦6♥2♠)", "actions": ["BB: Check", "BTN: Check"] },
+          { "name": "Turn (K♣)", "actions": ["BB: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 50, "hero": false }, "HJ": { "stack": 34, "hero": false }, "CO": { "stack": 47, "hero": false },
+            "BTN": { "stack": 46, "hero": false }, "SB": { "stack": 58, "hero": false }, "BB": { "stack": 40, "hero": true }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "Você posta o big blind e o ante no BB com 7♣6♣." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 2.5, "narration": "CO dá fold." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "O BTN abre para 2.2bb." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "Você paga com 7♣6♣." },
+          { "street": "flop", "board": "7♦6♥2♠", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop 7♦6♥2♠: você fez two pair." },
+          { "street": "flop", "board": "7♦6♥2♠", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "Você dá check para quem abriu." },
+          { "street": "flop", "board": "7♦6♥2♠", "actor": "BTN", "action": "check", "amount": 0, "pot": 5.9, "narration": "O BTN dá check atrás." },
+          { "street": "turn", "board": "7♦6♥2♠K♣", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Turn K♣." },
+          { "street": "turn", "board": "7♦6♥2♠K♣", "actor": "BB", "action": "decision", "amount": 0, "pot": 5.9, "narration": "Você age primeiro. O que o check dele no flop diz sobre o range?" }
+        ],
+        "pot": "5.9bb",
+        "stack": "36.8bb"
+      }
+    ],
+    "hard": [
+      {
+        "heroHand": "8♦7♦",
+        "position": "BB",
+        "villainPosition": "UTG",
+        "board": "6♠5♠4♣K♥2♦",
+        "situation": "Straight mais alto possível no river, contra um UTG que pagou o turn, com SPR perto de 1.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 28bb no BB e o UTG tem 45bb (efetivo 28bb).\nO UTG abre o range mais apertado da mesa (cerca de 17%): pares, Ases suited, broadways e, de suited connectors, só T9s e 98s. Ele não tem 87 nem 73. Você defendeu com 8♦7♦ e fez straight no flop 6♠5♠4♣; ele deu check atrás. No turn K♥ você apostou o tamanho do pote e ele pagou. O river é o 2♦.",
+        "question": "O river é o 2♦. Qual é a sua ação?",
+        "options": ["Check", "Bet 5bb", "All-in"],
+        "correct": 2,
+        "analysis": {
+          "explanation": "All-in é a melhor: o seu straight de 8 é a melhor mão possível nesse board, e o UTG não pode ter 87. O range de abertura dele chega ao river com, no máximo, 15 combos de set (KK, 66, 55, 44 e 22) e 10 combos de straights menores (33 e A3 suited); o resto são overpairs, Kx que acertou o turn e draws de espadas que erraram. É um range capped: nenhuma mão dele ganha da sua. O seu range, depois de apostar o pote no turn, é polarizado, com straights e sets de um lado e draws que erraram do outro. Com vantagem de nuts, a aposta certa é a maior, e com o stack que sobra a maior aposta é o all-in, pouco acima do pote.\nCheck deixa o UTG dar check atrás com overpairs, Kx e sets, e você ganha só o que já está no pote. Bet 5bb é paga por mais mãos, mas cada call rende bem menos; contra um range que não tem nenhuma mão melhor que a sua, apostar pouco é deixar valor na mesa.",
+          "valueReasoning": "O valor vem das mãos do UTG que pagam: overpairs, Kx, sets e os straights menores. Quanto maior a aposta, mais você ganha de cada uma delas; algumas desistem do all-in e pagariam uma aposta pequena, mas os sets, os straights menores e parte dos overpairs e Kx pagam mesmo assim. Num jogo de river simplificado, com range perfeitamente polarizado, a conta mostra que apostar duas vezes o pote rende cerca de um quarto a mais do que apostar meio pote.",
+          "gto": "Qualitativo: com range polarizado e vantagem de nuts, o solver aposta grande com as mãos mais fortes; com SPR perto de 1 no river, isso quer dizer all-in. Check com a melhor mão possível deixa valor na mesa, porque o range do UTG tem muitas mãos que pagam e poucas que apostariam."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Raise 2.2bb", "HJ: Fold", "CO: Fold", "BTN: Fold", "SB: Fold", "BB (Você): Call"] },
+          { "name": "Flop (6♠5♠4♣)", "actions": ["BB: Check", "UTG: Check"] },
+          { "name": "Turn (K♥)", "actions": ["BB: Bet 5.9bb", "UTG: Call"] },
+          { "name": "River (2♦)", "actions": ["BB: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 45, "hero": false }, "HJ": { "stack": 39, "hero": false }, "CO": { "stack": 27, "hero": false },
+            "BTN": { "stack": 52, "hero": false }, "SB": { "stack": 34, "hero": false }, "BB": { "stack": 28, "hero": true }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "Você posta o big blind e o ante no BB com 8♦7♦." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "O UTG abre para 2.2bb." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 4.7, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 4.7, "narration": "CO dá fold." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "fold", "amount": 0, "pot": 4.7, "narration": "BTN dá fold." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "Você paga com 8♦7♦." },
+          { "street": "flop", "board": "6♠5♠4♣", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop 6♠5♠4♣: você fez straight." },
+          { "street": "flop", "board": "6♠5♠4♣", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "Você dá check para quem abriu." },
+          { "street": "flop", "board": "6♠5♠4♣", "actor": "UTG", "action": "check", "amount": 0, "pot": 5.9, "narration": "O UTG dá check atrás." },
+          { "street": "turn", "board": "6♠5♠4♣K♥", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Turn K♥." },
+          { "street": "turn", "board": "6♠5♠4♣K♥", "actor": "BB", "action": "bet", "amount": 5.9, "pot": 11.8, "narration": "Você aposta 5.9bb, o tamanho do pote." },
+          { "street": "turn", "board": "6♠5♠4♣K♥", "actor": "UTG", "action": "call", "amount": 5.9, "pot": 17.7, "narration": "O UTG paga." },
+          { "street": "river", "board": "6♠5♠4♣K♥2♦", "actor": null, "action": "deal", "amount": 0, "pot": 17.7, "narration": "River 2♦: nenhuma espada." },
+          { "street": "river", "board": "6♠5♠4♣K♥2♦", "actor": "BB", "action": "decision", "amount": 0, "pot": 17.7, "narration": "O que o range do UTG pode ter aqui, e de quanto apostar?" }
+        ],
+        "pot": "17.7bb",
+        "stack": "18.9bb"
+      },
+      {
+        "heroHand": "A♥Q♣",
+        "position": "CO",
+        "villainPosition": "BTN",
+        "board": "Q♥7♥3♠2♣8♦",
+        "situation": "Top pair com o A♥ diante de um overbet do BTN no river, depois que os corações não vieram.",
+        "narrative": "MTT 6-max, early stage, sem ante, conta em fichas. Você tem 100bb no CO e o BTN tem 118bb.\nO BTN pagou o seu open em posição. Suponha que ele pague com pares de 22 a JJ, Ax suited até AJ, KQ, KJ e KT suited, QJ e QT suited, J9s, JTs, suited connectors de 54 a T9, AJ e KQ offsuit. O flop Q♥7♥3♠ tem dois corações, e muitos flush draws do BTN pagam a c-bet. No turn 2♣ você deu check e pagou uma aposta de meio pote. No river 8♦ os corações não vieram; você deu check e o BTN apostou duas vezes o pote. Suponha também que ele só faça esse overbet com sets, two pair e flush draws que erraram.",
+        "question": "O BTN apostou 43.8bb no river. Qual é a sua ação?",
+        "options": ["Fold", "Call 43.8bb", "All-in"],
+        "correct": 0,
+        "analysis": {
+          "explanation": "Fold é a melhor: o call precisa de 40% de equity, e com top pair você só ganha dos bluffs. Contando os combos do range suposto: o value tem 14 combos (sets de 22, 33, 77 e 88, mais 87 suited); os bluffs são os flush draws de copas que terminaram sem par. Se o A♥ não estivesse com você, seriam 13 combos de bluff, 48.1% das mãos que apostam, e o call seria bom. Mas o A♥ está na sua mão: os 6 combos de A♥X♥ somem, sobram 7 bluffs para 14 de value, e o call ganha 33.3% das vezes, abaixo dos 40%.\nCall paga caro por uma mão que, contra esse range, é bluff-catcher com o blocker errado. All-in com 89.8bb só é pago pelo value e faz os bluffs desistirem: é a pior das três.",
+          "valueReasoning": "O valor de cada opção depende só da proporção de bluffs no range que aposta, porque A♥Q♣ ganha de todos os bluffs e perde para todo o value. O blocker muda essa proporção: segurar o A♥ tira do range do BTN justamente uma boa parte dos bluffs. Com 7 bluffs em 21 combos, o call perde em média; o fold não perde nada a partir daqui.",
+          "gto": "Qualitativo: em rivers em que o flush draw erra, o range de aposta grande de quem está em posição é polarizado (mãos muito fortes ou draws que erraram), e os bluffs saem dos draws. Para pagar, o solver prefere os bluff-catchers que não bloqueiam esses draws; segurar a carta mais alta do naipe pesa a favor do fold entre mãos de força parecida. Blocker desempata mãos parecidas, não salva uma ação ruim."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO (Você): Raise 2.5bb", "BTN: Call", "SB: Fold", "BB: Fold"] },
+          { "name": "Flop (Q♥7♥3♠)", "actions": ["CO: Bet 2.2bb", "BTN: Call"] },
+          { "name": "Turn (2♣)", "actions": ["CO: Check", "BTN: Bet 5.5bb", "CO: Call"] },
+          { "name": "River (8♦)", "actions": ["CO: Check", "BTN: Bet 43.8bb", "CO: ?"] }
+        ],
+        "table": {
+          "ante": 0,
+          "seats": {
+            "UTG": { "stack": 104, "hero": false }, "HJ": { "stack": 92, "hero": false }, "CO": { "stack": 100, "hero": true },
+            "BTN": { "stack": 118, "hero": false }, "SB": { "stack": 87, "hero": false }, "BB": { "stack": 110, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 0.5, "narration": "Early stage, ainda sem ante. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 1.5, "narration": "O BB posta 1bb. Você recebe A♥Q♣ no CO." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 1.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 1.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "raise", "amount": 2.5, "pot": 4, "narration": "Você abre para 2.5bb." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "call", "amount": 2.5, "pot": 6.5, "narration": "O BTN paga em posição." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 6.5, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "fold", "amount": 0, "pot": 6.5, "narration": "O BB dá fold." },
+          { "street": "flop", "board": "Q♥7♥3♠", "actor": null, "action": "deal", "amount": 0, "pot": 6.5, "narration": "Flop Q♥7♥3♠: top pair para você, e dois corações no board." },
+          { "street": "flop", "board": "Q♥7♥3♠", "actor": "CO", "action": "bet", "amount": 2.2, "pot": 8.7, "narration": "Você aposta 2.2bb, cerca de um terço do pote." },
+          { "street": "flop", "board": "Q♥7♥3♠", "actor": "BTN", "action": "call", "amount": 2.2, "pot": 10.9, "narration": "O BTN paga." },
+          { "street": "turn", "board": "Q♥7♥3♠2♣", "actor": null, "action": "deal", "amount": 0, "pot": 10.9, "narration": "Turn 2♣." },
+          { "street": "turn", "board": "Q♥7♥3♠2♣", "actor": "CO", "action": "check", "amount": 0, "pot": 10.9, "narration": "Você dá check." },
+          { "street": "turn", "board": "Q♥7♥3♠2♣", "actor": "BTN", "action": "bet", "amount": 5.5, "pot": 16.4, "narration": "O BTN aposta meio pote." },
+          { "street": "turn", "board": "Q♥7♥3♠2♣", "actor": "CO", "action": "call", "amount": 5.5, "pot": 21.9, "narration": "Você paga." },
+          { "street": "river", "board": "Q♥7♥3♠2♣8♦", "actor": null, "action": "deal", "amount": 0, "pot": 21.9, "narration": "River 8♦: os corações não vieram." },
+          { "street": "river", "board": "Q♥7♥3♠2♣8♦", "actor": "CO", "action": "check", "amount": 0, "pot": 21.9, "narration": "Você dá check." },
+          { "street": "river", "board": "Q♥7♥3♠2♣8♦", "actor": "BTN", "action": "bet", "amount": 43.8, "pot": 65.7, "narration": "O BTN aposta 43.8bb, duas vezes o pote." },
+          { "street": "river", "board": "Q♥7♥3♠2♣8♦", "actor": "CO", "action": "decision", "amount": 0, "pot": 65.7, "narration": "Quantos bluffs sobram no range dele, olhando a sua mão?" }
+        ],
+        "pot": "65.7bb",
+        "stack": "89.8bb"
+      },
+      {
+        "heroHand": "A♣9♣",
+        "position": "BTN",
+        "villainPosition": "BB",
+        "board": "9♠8♦3♣7♥",
+        "situation": "Top pair top kicker no turn que completa straights para o range que pagou o flop.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 35bb no BTN e o BB tem 40bb.\nVocê abriu com A♣9♣ e fez top pair com o melhor kicker no flop 9♠8♦3♣. Apostou pequeno e o BB pagou. Contra uma aposta pequena, o BB continua com quase tudo que acertou: pares, draws de straight como JT, T7, T6, 76 e 65, e Ases. O turn 7♥ completa JT, T6 e 65 e dá two pair a 87 e 97.",
+        "question": "O BB deu check no turn. Qual é a sua ação?",
+        "options": ["Check", "Bet 10bb", "All-in"],
+        "correct": 0,
+        "analysis": {
+          "explanation": "Check é a melhor: o turn mudou quem tem as mãos mais fortes. Numa simulação nossa, com ranges supostos, o range com que o BB pagou o flop chega ao turn com 67 combos de two pair ou melhor (18%), 36 deles straights; o seu range de abertura inteiro tem cerca de 10%. A♣9♣ ainda tem 68.2% contra todo o range do BB, mas essa equity vem das mãos que ele larga diante de uma aposta grande. Contra essas 67 combinações de two pair ou melhor, você tem 4.3%.\nBet 10bb, o tamanho do pote, faz desistir os 9x piores, os 8x e os draws fracos, e é paga por two pair, straights e draws fortes: você só aposta contra quem está na frente ou tem muitos outs. All-in com 30.8bb é a mesma aposta com mais fichas. O check mantém o pote do tamanho certo para um top pair e deixa você ganhar o showdown contra a parte pior do range dele.",
+          "valueReasoning": "Uma aposta grande só ganha valor quando mãos piores pagam. Aqui as piores largam e as melhores continuam, então a aposta perde contra o range que paga e ainda arrisca levar um raise. Com check, A♣9♣ chega ao river contra pares piores e draws que não completarem e decide com mais informação.",
+          "gto": "A heurística de segundo barrel é seguir apostando quando o turn melhora o seu range e frear quando completa os draws do adversário (raciocínio, não frequência medida: não há dado publicado de MTT para turns). O 7 completa straights e two pair do range que pagou o flop, então top pair vai para o grupo que dá check; apostar o pote ou all-in com ela não é linha razoável."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO: Fold", "BTN (Você): Raise 2.2bb", "SB: Fold", "BB: Call"] },
+          { "name": "Flop (9♠8♦3♣)", "actions": ["BB: Check", "BTN: Bet 2bb", "BB: Call"] },
+          { "name": "Turn (7♥)", "actions": ["BB: Check", "BTN: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 41, "hero": false }, "HJ": { "stack": 57, "hero": false }, "CO": { "stack": 30, "hero": false },
+            "BTN": { "stack": 35, "hero": true }, "SB": { "stack": 46, "hero": false }, "BB": { "stack": 40, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "O BB posta o big blind e o ante. Você recebe A♣9♣ no BTN." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 2.5, "narration": "CO dá fold." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "Você abre para 2.2bb." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "O BB paga." },
+          { "street": "flop", "board": "9♠8♦3♣", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop 9♠8♦3♣: top pair com o melhor kicker." },
+          { "street": "flop", "board": "9♠8♦3♣", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "O BB dá check." },
+          { "street": "flop", "board": "9♠8♦3♣", "actor": "BTN", "action": "bet", "amount": 2, "pot": 7.9, "narration": "Você aposta 2bb, cerca de um terço do pote." },
+          { "street": "flop", "board": "9♠8♦3♣", "actor": "BB", "action": "call", "amount": 2, "pot": 9.9, "narration": "O BB paga." },
+          { "street": "turn", "board": "9♠8♦3♣7♥", "actor": null, "action": "deal", "amount": 0, "pot": 9.9, "narration": "Turn 7♥: agora 9-8-7 estão no board." },
+          { "street": "turn", "board": "9♠8♦3♣7♥", "actor": "BB", "action": "check", "amount": 0, "pot": 9.9, "narration": "O BB dá check de novo." },
+          { "street": "turn", "board": "9♠8♦3♣7♥", "actor": "BTN", "action": "decision", "amount": 0, "pot": 9.9, "narration": "Quem esse turn ajudou mais?" }
+        ],
+        "pot": "9.9bb",
+        "stack": "30.8bb"
+      },
+      {
+        "heroHand": "T♣T♦",
+        "position": "HJ",
+        "villainPosition": "BB",
+        "board": "T♥9♥4♠2♣",
+        "situation": "Top set num board úmido no turn, com duas streets pela frente e SPR perto de 4.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 62bb no HJ e o BB tem 74bb.\nVocê fez top set com T♣T♦ no flop T♥9♥4♠, um board úmido: flush draws de copas, straight draws como QJ, J8 e 87, e two pair como T9. Você apostou cerca de dois terços do pote e o BB pagou. O turn 2♣ não completa nada: ainda não há flush nem straight possível. Restam duas streets, e o seu stack é cerca de quatro vezes o pote.",
+        "question": "O BB deu check no turn. Qual é a sua ação?",
+        "options": ["Check", "Bet 4bb", "Bet 14bb"],
+        "correct": 2,
+        "analysis": {
+          "explanation": "Bet 14bb é a melhor: o seu set é a melhor mão possível agora, e o board está cheio de draws que pagam. Numa simulação nossa, com um range de defesa do BB suposto, o range com que ele pagou o flop tem 21 combos de flush draw e quase 70 com algum draw de straight; T♣T♦ tem 93% contra ele. Com SPR 4 e duas streets, o tamanho geométrico é pote e pote: aposta do tamanho do pote agora e, se ele pagar, o resto do stack no river fica quase igual ao pote. É a aposta que leva todas as fichas ao meio até o river cobrando o máximo dos draws.\nCheck dá aos draws uma carta de graça e deixa o pote pequeno para o river. Bet 4bb dá aos flush draws e straight draws um preço barato para ver o river e deixa o seu stack grande demais em relação ao pote: no river você teria de apostar mais de duas vezes o pote para pôr tudo, e quase ninguém paga isso.",
+          "valueReasoning": "O valor vem dos draws e das mãos feitas piores (two pair, sets menores, top pair) que pagam. Com a aposta do tamanho do pote, cada draw paga caro para ver uma carta, e o pote do river fica do tamanho do seu stack. Com 4bb, os draws pagam barato e você ganha menos no total; com check, ganha zero no turn e ainda dá a carta de graça.",
+          "gto": "O tamanho geométrico (a mesma fração do pote em cada street até o all-in) com SPR 4 em duas streets é pote e pote, pela conta do geometric sizing. Num board úmido, com a melhor mão e muitos draws do outro lado, a direção do solver é apostar grande com sets; check e aposta pequena com essa mão abrem mão de valor e de proteção."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ (Você): Raise 2.2bb", "CO: Fold", "BTN: Fold", "SB: Fold", "BB: Call"] },
+          { "name": "Flop (T♥9♥4♠)", "actions": ["BB: Check", "HJ: Bet 4bb", "BB: Call"] },
+          { "name": "Turn (2♣)", "actions": ["BB: Check", "HJ: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 70, "hero": false }, "HJ": { "stack": 62, "hero": true }, "CO": { "stack": 48, "hero": false },
+            "BTN": { "stack": 39, "hero": false }, "SB": { "stack": 55, "hero": false }, "BB": { "stack": 74, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "O BB posta o big blind e o ante. Você recebe T♣T♦ no HJ." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "Você abre para 2.2bb." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "fold", "amount": 0, "pot": 4.7, "narration": "CO dá fold." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "fold", "amount": 0, "pot": 4.7, "narration": "BTN dá fold." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "O BB paga." },
+          { "street": "flop", "board": "T♥9♥4♠", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop T♥9♥4♠: top set num board úmido." },
+          { "street": "flop", "board": "T♥9♥4♠", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "O BB dá check." },
+          { "street": "flop", "board": "T♥9♥4♠", "actor": "HJ", "action": "bet", "amount": 4, "pot": 9.9, "narration": "Você aposta 4bb, cerca de dois terços do pote." },
+          { "street": "flop", "board": "T♥9♥4♠", "actor": "BB", "action": "call", "amount": 4, "pot": 13.9, "narration": "O BB paga." },
+          { "street": "turn", "board": "T♥9♥4♠2♣", "actor": null, "action": "deal", "amount": 0, "pot": 13.9, "narration": "Turn 2♣: não completa nada." },
+          { "street": "turn", "board": "T♥9♥4♠2♣", "actor": "BB", "action": "check", "amount": 0, "pot": 13.9, "narration": "O BB dá check." },
+          { "street": "turn", "board": "T♥9♥4♠2♣", "actor": "HJ", "action": "decision", "amount": 0, "pot": 13.9, "narration": "Duas streets pela frente. Qual tamanho leva o seu stack ao meio até o river?" }
+        ],
+        "pot": "13.9bb",
+        "stack": "55.8bb"
+      },
+      {
+        "heroHand": "7♠7♦",
+        "position": "CO",
+        "villainPosition": "BB",
+        "board": "K♥7♥2♣4♥",
+        "situation": "Set sem coração no turn que completa o flush, diante de uma aposta pequena do BB.",
+        "narrative": "MTT 6-max, mid-stage, big blind ante de 1bb, conta em fichas. Você tem 42bb no CO e o BB tem 49bb.\nVocê fez set de setes no flop K♥7♥2♣, apostou pequeno e o BB pagou. Contra essa aposta ele continua com Kx, pares, Ax e muitos flush draws de copas. O turn 4♥ põe o terceiro coração no board: toda mão do BB com dois corações virou flush, e as mãos com um coração ganharam draw. O BB, que antes só pagava, sai apostando um terço do pote.",
+        "question": "O BB apostou 3.3bb no turn. Qual é a sua ação?",
+        "options": ["Fold", "Call 3.3bb", "All-in"],
+        "correct": 1,
+        "analysis": {
+          "explanation": "Call 3.3bb é a melhor: o call precisa de 20% de equity, e o seu set passa disso até no pior caso. Contra só os flushes do BB, 7♠7♦ tem 22.6% (simulação nossa): dez cartas pareiam o board no river e te dão full house ou quadra, que batem flush (o último 7, mais três K, três 2 e três 4). Supondo que ele aposte com flushes, sets, two pair e qualquer mão com coração, a sua equity sobe para 59.9%; contra tudo que pagou o flop, 81.3%. O turn passou a vantagem de nuts para o BB, mas a aposta pequena te dá preço para continuar com uma mão que ainda está na frente de boa parte do range.\nFold larga uma mão que está na frente de muitas mãos que apostam e tem outs quando está atrás. All-in com 37.8bb num pote de 13.2bb é pago pelos flushes, que estão na frente, e faz desistir as mãos piores, que são justamente as que você queria manter.",
+          "valueReasoning": "O call ganha das muitas mãos piores que apostam (Kx com um coração, pares, draws) e, contra os flushes, ainda tem dez cartas que te põem na frente no river. O all-in muda isso: só fica quem já tem flush. O fold só seria certo contra uma aposta bem maior e um range feito só de flushes.",
+          "gto": "Qualitativo: quando o turn põe o terceiro coração no board, a vantagem de nuts passa para quem pagou o flop, e o agressor desacelera. Set sem coração diante de aposta pequena é call: tem equity suficiente até contra o topo do range, e um raise só manteria as mãos melhores. O all-in aqui não é linha razoável."
+        },
+        "streets": [
+          { "name": "Pré-Flop", "actions": ["UTG: Fold", "HJ: Fold", "CO (Você): Raise 2.2bb", "BTN: Fold", "SB: Fold", "BB: Call"] },
+          { "name": "Flop (K♥7♥2♣)", "actions": ["BB: Check", "CO: Bet 2bb", "BB: Call"] },
+          { "name": "Turn (4♥)", "actions": ["BB: Bet 3.3bb", "CO: ?"] }
+        ],
+        "table": {
+          "ante": 1,
+          "seats": {
+            "UTG": { "stack": 38, "hero": false }, "HJ": { "stack": 46, "hero": false }, "CO": { "stack": 42, "hero": true },
+            "BTN": { "stack": 55, "hero": false }, "SB": { "stack": 31, "hero": false }, "BB": { "stack": 49, "hero": false }
+          }
+        },
+        "replay": [
+          { "street": "preflop", "board": "", "actor": "SB", "action": "post", "amount": 0.5, "pot": 1.5, "narration": "Mid-stage, big blind ante na mesa. O SB posta 0.5bb." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "post", "amount": 1, "pot": 2.5, "narration": "O BB posta o big blind e o ante. Você recebe 7♠7♦ no CO." },
+          { "street": "preflop", "board": "", "actor": "UTG", "action": "fold", "amount": 0, "pot": 2.5, "narration": "UTG dá fold." },
+          { "street": "preflop", "board": "", "actor": "HJ", "action": "fold", "amount": 0, "pot": 2.5, "narration": "HJ dá fold." },
+          { "street": "preflop", "board": "", "actor": "CO", "action": "raise", "amount": 2.2, "pot": 4.7, "narration": "Você abre para 2.2bb." },
+          { "street": "preflop", "board": "", "actor": "BTN", "action": "fold", "amount": 0, "pot": 4.7, "narration": "BTN dá fold." },
+          { "street": "preflop", "board": "", "actor": "SB", "action": "fold", "amount": 0, "pot": 4.7, "narration": "O SB dá fold." },
+          { "street": "preflop", "board": "", "actor": "BB", "action": "call", "amount": 2.2, "pot": 5.9, "narration": "O BB paga." },
+          { "street": "flop", "board": "K♥7♥2♣", "actor": null, "action": "deal", "amount": 0, "pot": 5.9, "narration": "Flop K♥7♥2♣: set de setes, com dois corações no board." },
+          { "street": "flop", "board": "K♥7♥2♣", "actor": "BB", "action": "check", "amount": 0, "pot": 5.9, "narration": "O BB dá check." },
+          { "street": "flop", "board": "K♥7♥2♣", "actor": "CO", "action": "bet", "amount": 2, "pot": 7.9, "narration": "Você aposta 2bb, cerca de um terço do pote." },
+          { "street": "flop", "board": "K♥7♥2♣", "actor": "BB", "action": "call", "amount": 2, "pot": 9.9, "narration": "O BB paga." },
+          { "street": "turn", "board": "K♥7♥2♣4♥", "actor": null, "action": "deal", "amount": 0, "pot": 9.9, "narration": "Turn 4♥: terceiro coração no board." },
+          { "street": "turn", "board": "K♥7♥2♣4♥", "actor": "BB", "action": "bet", "amount": 3.3, "pot": 13.2, "narration": "O BB sai apostando 3.3bb, um terço do pote." },
+          { "street": "turn", "board": "K♥7♥2♣4♥", "actor": "CO", "action": "decision", "amount": 0, "pot": 13.2, "narration": "O board mudou de dono. Quanto o seu set ainda vale?" }
+        ],
+        "pot": "13.2bb",
+        "stack": "37.8bb"
+      }
+    ]
+  }
+}

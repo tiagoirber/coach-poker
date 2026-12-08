@@ -1,68 +1,78 @@
 # Poker Coach 90d
-> Comprimido em: 2026-12-06 | Sessão 8: só decisões, sem código — maquete de iPhone em artifact descartada; sim do Dia 1 (IA) auditada com erros de prosa; reescrita de todas as lições com o Fable registrada como pendência (não agora)
+> Comprimido em: 2026-12-08 | Sessão 9: estudo de GTO + mapa dos 91 dias; piloto da semana 1 (105 simulações com Opus, lições 2-7 corrigidas) gravado em produção; regra de push/fold corrigida para ~10bb e deploy feito; PR #18 aberto
 
 ## Objetivo do projeto
 Plataforma web de coaching de poker (MTT) com currículo de 91 dias: teoria, Feynman, quiz em 3 níveis, 3 simulações com replay animado, Treino e flashcards. Projeto solo em `https://poker-coach-ia.web.app`. O conteúdo está migrando da API do Claude para um banco pré-escrito.
 
 ## Stack e configurações
-- **Frontend**: HTML puro + Tailwind CDN 3.4.17 + Firebase compat 9.23 + DOMPurify 3.5.0. App instalável (`manifest.webmanifest`, `icons/`).
+- **Frontend**: HTML puro + Tailwind CDN 3.4.17 + Firebase compat 9.23 + DOMPurify 3.5.0. App instalável.
 - **Backend**: Node 22 + Express (ESM), Cloud Functions v2 `api` (`us-central1`, 256MiB, 120s, `maxInstances: 3`). O Hosting corta em 60s.
 - **Banco**: Firestore via Admin SDK, projeto `poker-coach-ia`.
-  - `users/{uid}` com as subcoleções `completedLessons`, `lessonStats` (com `seen`) e `flashcards`.
+  - `users/{uid}` com `completedLessons`, `lessonStats` (com `seen`) e `flashcards`.
   - `lessons/day_N`: cache antigo da IA.
-  - **`lessonBank/day_N`**: o banco pré-escrito.
-- **IA**, só nos dias fora do banco: Haiku 5.5 (`effort: low`) em teoria, quiz e Feynman; Sonnet 5.5 nas simulações (`thinking: between_tools`, cache de prompt); secret `CLAUDE_API_KEY`.
+  - **`lessonBank/day_N`**: o banco pré-escrito (dias 1-7 completos).
+- **IA**, só nos dias fora do banco (8-91): Haiku 5.5 em teoria, quiz e Feynman; Sonnet 5.5 nas simulações; secret `CLAUDE_API_KEY`.
 - **Testes**: Vitest, 236 testes; lint 0/0; o CI roda lint e testes.
 
 ## Estrutura de arquivos relevante
 ```
-content/lessons/day_NN.json  → teoria, keyPoints, tip, feynman{explanation,example,checklist}, quiz{easy,medium,hard}[5]
-content/sims/day_NN.json     → (Fase 2) sims{easy,medium,hard}[5], formato cru
+content/lessons/day_NN.json  → teoria, keyPoints, tip, feynman, quiz{easy,medium,hard}[5]
+content/sims/day_NN.json     → sims{easy,medium,hard}[5], formato cru (dias 1-7 prontos)
+content/mapa-gto.json        → especificação GTO dos 91 dias (o que cada lição ensina); legível em docs/mapa-gto-91-dias.md
+docs/reports/Teoria GTO para torneios de poker.md → estudo de GTO, base de todo o conteúdo (fontes em docs/research_notes/)
 backend/utils/contentBank.js → valida e monta o doc do banco (portão: contentBank.test.js)
-backend/utils/lessonBank.js  → getBank (cache de 10 min) + sorteio por aluno (pickLessonExercises, pickPracticeSim)
+backend/utils/lessonBank.js  → getBank (cache 10 min) + sorteio por aluno
 backend/utils/ranges.js      → RFI_RANGES canônicos + opensFrom
-backend/utils/handFacts.js   → draws reais do Hero contra o texto
 backend/scripts/seedLessonBank.js → node backend/scripts/seedLessonBank.js --days 1-7 [--dry-run]
-backend/routes/claude.js     → lesson, lesson-exercises, practice-hand, feynman (banco primeiro; IA na transição)
-frontend/js/lesson.js        → Feynman com gabarito e autoavaliação (feynmanModelHtml); chat removido
+backend/routes/claude.js     → rotas (banco primeiro; IA na transição); GTO_RULES na linha 321
 ```
+Ferramentas do piloto, **só no scratchpad da sessão** (somem num reboot): `/private/tmp/claude-501/s/707945909485/scratchpad/piloto/` com `validar.mjs` (validador por dia + "Conta exata"), `equity.mjs` (Monte Carlo), `BRIEF.md` (instruções do escritor), `REVISAO.md` (instruções do revisor), `exemplo-simulacao.json`.
 
 ## Decisões tomadas
-- **Sem API:** todo o conteúdo é escrito à mão em `content/`, com 5 variações por pergunta e por simulação, gravado por seed e sorteado por aluno, sem repetir até esgotar as 5.
-- **Feynman:** gabarito + checklist de autoavaliação, sem nota de IA.
-- **Chat:** removido.
-- **Treino:** vai sortear entre as 15 simulações do dia; o modo GERAL sorteia entre os dias concluídos.
-- **Teoria:** 1 versão fixa por dia.
-- **Ordem do trabalho:** perguntas primeiro, simulações depois, API desligada por último.
-- **Ranges canônicos:** UTG 17%, HJ 20%, CO 28%, BTN 44%, SB 40%; push/fold a partir de cerca de 15bb.
-- **Rotas:** mantêm o formato das respostas; só o `/feynman` mudou (`{feynman}`).
-- **Aritmética de poker:** sempre do servidor (pote recalculado, "Conta exata").
-- **Sem artifact do app (6 dez):** protótipo com moldura de iPhone descartado e apagado (roda isolado, sem Firebase/API/banco). Ajustes de iPhone se fazem no `frontend/` real, com plan mode.
+- **Sem API:** todo o conteúdo é escrito à mão em `content/`, com 5 variações por pergunta e por simulação, gravado por seed e sorteado por aluno.
+- **Base GTO:** o estudo em `docs/reports/` e o mapa `content/mapa-gto.json` orientam todas as lições.
+- **Push/fold só até ~10bb**; entre 10 e 20bb, mistura de min-raise, shove e limps. Corrigido nas lições, na regra da IA e nas descrições dos dias 22 e 72.
+- **Ranges de abertura** (17/20/28/44/40%) ficam como base conservadora, próxima do cash 100bb; em MTT com ante se abre mais.
+- **Método da semana 1:**
+  - um escritor (Opus) por dia, toda equity calculada, números de pote iguais à "Conta exata";
+  - resposta certa claramente melhor (spot misto não vira pergunta de resposta única);
+  - revisor independente por par de dias, depois seed.
+- **Modelo:** Opus. A reescrita com o Fable foi substituída pelo método da semana 1.
+- **Feynman** = gabarito + autoavaliação. **Treino** sorteia entre as 15 simulações do dia. **Chat** removido.
+- **Aritmética de poker** sempre do servidor (pote recalculado, "Conta exata").
 
 ## Regras e restrições
-- Não tocar em `auth.js`, `firestore.rules`, campos de `lessons/` e de progresso, `CURRICULUM`, `NO_REPLAY_DAYS` e `CASH_DAY`.
+- Não tocar em `auth.js`, `firestore.rules`, campos de `lessons/` e de progresso, ordem e números do `CURRICULUM`, `NO_REPLAY_DAYS` e `CASH_DAY`.
 - `lessonBank` nunca é editado à mão: mude `content/`, rode o teste e depois o seed.
-- Conteúdo: MTT, nunca cash (exceto o dia 91); sem frequências de solver inventadas; termos técnicos em inglês; nada de "trinca", "rio", "virada", "verificar", "reta".
-- Plan mode para 3+ arquivos ou golden path; parar a cada marco para aprovação; não commitar sem pedido.
-- O usuário se preocupa com o consumo de uso: em pausa, só deixar terminar o que está rodando.
+- Conteúdo:
+  - MTT, nunca cash (exceto o dia 91);
+  - sem frequências de solver inventadas;
+  - termos técnicos em inglês;
+  - proibidos "trinca", "rio", "virada", "verificar", "reta", "tábua";
+  - nas simulações, citar a ação, nunca a letra (na tela as opções não têm letra).
+- Plan mode para 3+ arquivos ou golden path; parar a cada marco; não commitar sem pedido.
+- O usuário se importa com o consumo. Rodar 7 agentes em paralelo bateu no limite de 5 horas: usar lotes menores e mostrar o custo antes.
 
 ## Estado atual
-- **No ar:** PRs #10 a #16, functions e hosting publicados; `lessonBank` com os dias 1 a 7 (teoria, Feynman, 5/5/5 perguntas).
-- **Dias 1 a 7:** teoria, Feynman e quiz vêm do banco; as simulações ainda vêm do Sonnet.
-- **Dias 8 a 91:** tudo pela IA.
-- **Plano:** `~/.claude/plans/twinkly-wandering-acorn-of-5e3b7e34-9b87-4bd3-b680-8b139eab9f6d.md`.
-- **Repositório:** código em `main`; branch `docs/fim-2026-12-03` só com docs. Untracked antigos que o OneDrive recria: `.github/workflows/deploy.yml`, `.github/workflows/index.html`, `test-api.mjs`, `worker.js`.
-- **Sessão 8:** nenhum código alterado; o MCP `claude-artifacts` conecta, o `chrome-devtools` deu timeout.
+- **No ar:**
+  - `lessonBank` com os dias 1-7 completos (teoria, Feynman, 105 perguntas, 105 simulações);
+  - functions e hosting publicados **a partir da branch** `feat/piloto-semana1-gto`, com a regra de ~10bb e as descrições novas dos dias 22 e 72.
+- **PR #18** aberto (CI passou), não mesclado: a `main` só fica igual à produção depois do merge.
+- **Dias 8-91:** tudo pela IA.
+- **Custo do piloto:** ~3,3 milhões de tokens de subagentes, sendo ~330 mil por escritor de um dia e ~250 mil por revisor de 2 dias.
+- **Untracked que o OneDrive recria** (não commitar): `.github/workflows/deploy.yml`, `.github/workflows/index.html`, `test-api.mjs`, `worker.js`.
 
 ## Pendências (em ordem de prioridade)
-1. **Usuário:** testar o Dia 1 no celular (lição completa, depois reabrir para ver perguntas novas) e aprovar o estilo e 4 pontos de estratégia:
-   - check com AK em board 7-6-5;
-   - push/fold a partir de cerca de 15bb, conferindo se combina com o dia 22;
-   - 3-bet do BB contra o BTN de cerca de 10bb;
-   - fold por ICM com Q♣T♦ na bolha.
-2. Com o OK no Dia 1: propor plano com a ferramenta Workflow (uma etapa por semana, revisor independente, seed por lote) e **mostrar o custo antes de rodar** (só com pedido explícito "use um workflow"); depois passar os textos por `humanizer`/`avoid-ai-writing` sem tocar em números e termos de poker. Cobre semanas 2 a 13 e dia 91.
-3. **Fase 2:** simulações (5 por nível × 91 dias), com piloto na semana 1; Treino sorteando do banco.
+1. **Usuário:** testar a semana 1 no celular (lição completa, reabrir para ver outras mãos, Treino), aprovar e mesclar o PR #18.
+2. **Com a aprovação (só depois):** refazer as semanas 2-13 e o dia 91 nos moldes da semana 1 (teoria, Feynman, quiz e 15 simulações por dia).
+   - Antes de rodar, mostrar o custo e propor o ritmo; Workflow só com pedido explícito.
+   - No brief, incluir as lições do piloto:
+     - o BB defende ~80% contra o BTN com ante;
+     - replay com 6+ passos, então first in pré-flop só cabe no BTN e no SB;
+     - citar a ação, não a letra;
+     - o revisor é indispensável.
+   - Depois, passar os textos por `humanizer`/`avoid-ai-writing`.
+3. **Pergunta em aberto ao usuário:** copiar as ferramentas do piloto (validador, calculadora, briefs) para o projeto, por exemplo `content/tools/`, antes que o scratchpad seja apagado.
 4. **Fase 3:** remover a IA e o secret `CLAUDE_API_KEY`, com confirmação do usuário.
-5. **Reescrever TODAS as lições com o modelo Fable** (teoria, simulações, perguntas, Feynman; dias 1-7 inclusive). Decisão de 6 dez: NÃO agora, só quando o usuário tiver tempo para acompanhar; não propor execução antes. Motivo: simulação do Dia 1 (IA) com erros de prosa (equity "~30%" vs 25.6% na carta, pote 32.4 vs 34.9bb, "quase 60%", `\n` literal, equity de 88 chutada). Ao retomar: encaixar com o item 2 (Workflow semanas 2-13) e definir o modelo exato.
-6. Tirar o repositório do OneDrive, onde já houve conflito renomeando `backend/scripts`, e rotacionar a chave da service account.
+5. Tirar o repositório do OneDrive e rotacionar a chave da service account.
 6. **Antigas:** CSP enforcing; logs `[proxy] req.ips` e `trust proxy`; apagar branches mescladas.

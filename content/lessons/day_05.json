@@ -1,19 +1,19 @@
 {
   "day": 5,
-  "theory": "C-bet (continuation bet) é a aposta no flop de quem deu o último raise pré-flop, aproveitando que o range dele costuma ser mais forte e que a maioria das mãos erra o flop.\nEla dá lucro de três jeitos: tira valor de mãos piores que pagam, faz mãos melhores desistirem e nega equity a draws e overcards. Uma mão sem par acerta pelo menos um par no flop só cerca de 1 vez em 3, por isso muitas c-bets levam o pote na hora.\nA textura decide a frequência e o tamanho. Em boards secos e altos (A♦8♣3♠, Q♠7♦2♣), quem abriu tem range advantage e nut advantage e pode apostar pequeno (≈ 1/3 do pote) com grande parte do range. Em boards baixos e conectados (7♠6♠5♦, 8♥7♥6♣), o range do BB conecta melhor, e o agressor aposta menos vezes, com tamanhos maiores e um range mais polarizado (mãos fortes e draws).\nEm posição a c-bet funciona melhor: você vê a ação do vilão antes de decidir e realiza mais equity no turn e no river. Contra dois ou mais oponentes, aposte menos vezes, porque a chance de alguém ter acertado o flop cresce a cada jogador e o bluff precisa que todos desistam.\nUm bluff precisa de fold em aposta ÷ (pote + aposta) das vezes para dar lucro sozinho. Apostar 1/3 do pote exige 25% de fold, 1/2 exige 33% e o pote inteiro exige 50%.\nExemplo: MTT, 40bb, ante de 1bb. Você abre 2.5bb no BTN, o BB paga e o pote no flop K♦7♣2♥ é de 6.5bb; uma c-bet de 2bb (perto de 1/3) precisa de só 2 ÷ 8.5 ≈ 24% de fold para um bluff dar lucro, e o BB acerta pouco esse board. Já no flop 8♥7♥6♣, com straights, two pair e muitos draws no range do BB, você dá check bem mais vezes e, quando aposta, usa um tamanho maior.",
+  "theory": "C-bet (continuation bet) é a aposta no flop de quem deu o último raise pré-flop, aproveitando que o range dele costuma ser mais forte e que a maioria das mãos erra o flop.\nEla dá lucro de três jeitos: tira valor de mãos piores que pagam, faz mãos melhores desistirem e nega equity a draws e overcards. Uma mão sem par acerta pelo menos um par no flop só cerca de 1 vez em 3, por isso muitas c-bets levam o pote na hora.\nA textura decide a frequência e o tamanho. Em boards secos e altos (A♦8♣3♠, Q♠7♦2♣), quem abriu tem range advantage e nut advantage e pode apostar pequeno (≈ 1/3 do pote) com grande parte do range. Em boards baixos e conectados (7♠6♠5♦, 8♥7♥6♣), o BB tem mais mãos muito fortes, como straights, sets e two pair (nut advantage), embora a equity dos dois ranges fique perto de 50%. Ali o agressor aposta bem menos vezes. O tamanho tende a ser maior, com um range mais polarizado (mãos fortes e draws), mas as fontes divergem nesse ponto e só concordam na frequência baixa.\nEm posição a c-bet funciona melhor: você vê a ação do vilão antes de decidir e realiza mais equity no turn e no river. Contra dois ou mais oponentes, aposte menos vezes, porque a chance de alguém ter acertado o flop cresce a cada jogador e o bluff precisa que todos desistam.\nUm bluff precisa de fold em aposta ÷ (pote + aposta) das vezes para dar lucro sozinho. Apostar 1/3 do pote exige 25% de fold, 1/2 exige 33% e o pote inteiro exige 50%.\nExemplo: MTT, 40bb, ante de 1bb. Você abre 2.5bb no BTN, o BB paga e o pote no flop K♦7♣2♥ é de 6.5bb; uma c-bet de 2bb (perto de 1/3) precisa de só 2 ÷ 8.5 ≈ 24% de fold para um bluff dar lucro, e o BB acerta pouco esse board. Já no flop 8♥7♥6♣, com straights, two pair e muitos draws no range do BB, você dá check bem mais vezes e, quando aposta, tende a usar um tamanho maior.",
   "keyPoints": [
     "C-bet: aposta no flop de quem deu o último raise pré-flop; funciona melhor em posição e contra um só oponente.",
     "Board seco e alto (A♦8♣3♠): aposte pequeno (≈ 1/3 do pote) com grande parte do range.",
-    "Board baixo e conectado (7♠6♠5♦): aposte menos vezes, com tamanho maior e range polarizado.",
+    "Board baixo e conectado (7♠6♠5♦): o BB tem mais mãos muito fortes; aposte menos vezes, com tendência a tamanho maior e range polarizado.",
     "Um bluff precisa de fold em aposta ÷ (pote + aposta): 1/3 do pote exige 25%, 1/2 exige 33% e o pote inteiro exige 50%."
   ],
-  "tip": "Antes de apostar no flop, responda a três perguntas: o board favorece quem, quantos oponentes há e quanto de fold o tamanho escolhido exige. Se o board favorece o BB ou o pote é multiway, dê mais check.",
+  "tip": "Antes de apostar no flop, responda a três perguntas: quem tem mais mãos fortes nesse board, quantos oponentes há e quanto de fold o tamanho escolhido exige. Se o BB tem mais mãos muito fortes ou o pote é multiway, dê mais check.",
   "feynman": {
-    "explanation": "C-bet é continuar a agressão no flop depois de dar o último raise pré-flop. Ela dá lucro porque o meu range costuma ser mais forte e a maioria das mãos erra o flop, então aposto por valor e também como bluff. Em boards secos e altos aposto pequeno e com frequência; em boards baixos e conectados, que ajudam o BB, aposto menos e com tamanho maior. Um bluff precisa de fold em aposta ÷ (pote + aposta) das vezes, e a c-bet funciona melhor em posição e contra um só oponente.",
+    "explanation": "C-bet é continuar a agressão no flop depois de dar o último raise pré-flop. Ela dá lucro porque o meu range costuma ser mais forte e a maioria das mãos erra o flop, então aposto por valor e também como bluff. Em boards secos e altos aposto pequeno e com frequência; em boards baixos e conectados, onde o BB tem mais mãos muito fortes, aposto menos vezes, em geral com tamanho maior. Um bluff precisa de fold em aposta ÷ (pote + aposta) das vezes, e a c-bet funciona melhor em posição e contra um só oponente.",
     "example": "Abro 2.5bb no CO com 40bb (ante de 1bb) e o BB paga: pote de 6.5bb. No flop A♠8♦3♣ aposto 2bb por valor com A♥Q♣ e também como bluff com K♦J♦, que só precisa de 2 ÷ 8.5 ≈ 24% de fold. No flop 7♠6♠5♦ dou check com K♦J♦, porque o range do BB tem muitos straights, two pair e draws.",
     "checklist": [
       "Definiu c-bet como a aposta no flop de quem deu o último raise pré-flop",
-      "Explicou que a textura muda a frequência e o tamanho (seco e alto: pequeno e frequente; baixo e conectado: menos vezes e maior)",
+      "Explicou que a textura muda a frequência e o tamanho (seco e alto: pequeno e frequente; baixo e conectado: menos vezes, com tendência a tamanho maior)",
       "Citou posição e número de oponentes (em posição e heads-up a c-bet funciona melhor)",
       "Mostrou a conta do fold que um bluff precisa: aposta ÷ (pote + aposta)",
       "Usou um exemplo com pote e aposta que fecham"
@@ -63,7 +63,7 @@
           "D) A♦9♣4♠"
         ],
         "correct": 3,
-        "explanation": "D está certa: é um board alto e seco, em que o BTN tem mais Ases fortes (AK, AQ) e o BB acerta pouco. A, B e C são boards baixos ou médios e conectados, que acertam o range do BB; neles o BTN aposta menos vezes e com tamanho maior."
+        "explanation": "D está certa: é um board alto e seco, em que o BTN tem mais Ases fortes (AK, AQ) e o BB acerta pouco. A, B e C são boards baixos ou médios e conectados, que dão ao BB mais straights, sets e two pair; neles o BTN aposta menos vezes e, quando aposta, tende a usar tamanho maior."
       },
       {
         "question": "Por que a c-bet funciona melhor em posição do que fora de posição?",
@@ -93,12 +93,12 @@
         "question": "MTT, 30bb, ante de 1bb. Você abre 2.2bb no CO com A♥K♦ e o BB paga. O flop vem 7♠6♠5♦ (pote de 5.9bb) e o BB dá check. Qual é o plano mais sensato?",
         "options": [
           "A) C-bet de 1/3 com todo o range, como num board seco",
-          "B) Check com frequência: o board acerta o range do BB, e AK sem par e sem draw forte (só um backdoor de flush) prefere ver o turn de graça com 6 outs de overcards",
+          "B) Check com frequência: o BB tem mais mãos muito fortes nesse board, e AK sem par e sem draw ganha pouco apostando e pode melhorar no turn de graça",
           "C) All-in de 27.8bb para proteger as overcards",
           "D) C-bet do tamanho do pote com todo o range, porque o BB raramente tem straight"
         ],
         "correct": 1,
-        "explanation": "B está certa: em 7♠6♠5♦ o BB tem 98, 84, 43, two pair e muitos draws, e A♥K♦ não tem Espadas nem straight draw (só o backdoor de Ouros com K♦ e 5♦); o check realiza a equity das overcards sem arriscar fichas. A usa o plano de board seco num board que favorece o BB; C arrisca o stack inteiro com A-high; D erra o range do BB, que defende muitas mãos baixas e conectadas."
+        "explanation": "B está certa: em 7♠6♠5♦ o BB tem mais mãos muito fortes (98, 84, 43, sets e two pair) e muitos draws, embora a equity dos ranges fique perto de 50%, e A♥K♦ não tem Espadas, straight draw nem backdoor de flush (só o K♦ e o 5♦ são de Ouros: mesmo com turn e river de Ouros, seriam quatro). Parear o A ou o K no turn não garante a mão, porque perde para straights, sets e two pair, então essas cartas não são outs limpos. O check é a linha padrão e realiza a equity de AK sem crescer o pote; uma aposta ocasional com AK também é defensável. A erra por apostar o range inteiro como num board seco; C arrisca o stack inteiro com A-high; D erra o range do BB, que defende muitas mãos baixas e conectadas."
       },
       {
         "question": "MTT, 60bb, ante de 1bb. Você abre 2.2bb no HJ com K♣J♣; o BTN e o BB pagam. O flop vem T♦7♥3♠ e o BB dá check. Qual é a melhor jogada?",

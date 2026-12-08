@@ -19,7 +19,7 @@ Configurado via `.claude/settings.local.json`. Troca automática:
 
 ## 1. Visão geral
 
-Plataforma web de coaching de poker com IA para um currículo estruturado de 90 dias. O usuário estuda teoria, faz consolidação Feynman, responde quizzes progressivos e pratica simulações de mãos — tudo com conteúdo gerado sob demanda pela API do Claude (Anthropic). Projeto solo em desenvolvimento ativo, deployado publicamente em `https://poker-coach-ia.web.app` (sem usuários reais além do autor por enquanto).
+Plataforma web de coaching de poker para um currículo estruturado de 90 dias. O usuário estuda teoria, faz consolidação Feynman, responde quizzes progressivos e pratica simulações de mãos. O conteúdo está migrando da geração sob demanda pela API do Claude (Anthropic) para um **banco de lições pré-escrito** (`content/` → Firestore `lessonBank`), sem API — ver §12. Projeto solo em desenvolvimento ativo, deployado publicamente em `https://poker-coach-ia.web.app` (sem usuários reais além do autor por enquanto).
 
 ## 2. Stack e comandos exatos
 
@@ -27,7 +27,8 @@ Plataforma web de coaching de poker com IA para um currículo estruturado de 90 
 - Frontend: HTML puro + Tailwind CSS (CDN) + Firebase Client SDK (compat v9)
 - Backend: Node.js 22 + Express, servido via Firebase Cloud Functions v2 (timeout 120s)
 - Banco: Firestore (sem ORM — SDK direto)
-- IA: Anthropic Claude — `claude-haiku-5-5` (`output_config.effort: 'low'`) para tudo: lições, chat, treino infinito e Feynman. Um único `callClaude` em `backend/routes/claude.js`, com structured outputs (`output_config.format` json_schema) em toda resposta JSON e raciocínio desligado nas simulações (`noThinking`). Uma **revisora de fatos** (2ª chamada curta, `reviewFacts` em `claude.js`) confere contas e fatos de poker na teoria e no quiz.
+- Conteúdo: **banco de lições** escrito à mão em `content/` (5 variações por pergunta/simulação), validado por `backend/utils/contentBank.js` e gravado em `lessonBank/day_N`; as rotas servem do banco quando o dia existe.
+- IA (só para os dias que ainda não estão no banco — transição): `claude-haiku-5-5` (`effort: 'low'`) para teoria, quiz e Feynman; **simulações no `claude-sonnet-5-5`** (`thinking: between_tools`, cache de prompt no bloco estável do system). Um único `callClaude` em `backend/routes/claude.js`, structured outputs em todo JSON, **revisora de fatos** (`reviewFacts`) na teoria e no quiz e checagem de draws contra as cartas reais (`handFacts.js`). Chat removido.
 - Hosting: Firebase Hosting → `https://poker-coach-ia.web.app`
 - Secrets: Firebase Secret Manager (`CLAUDE_API_KEY`)
 
@@ -41,7 +42,11 @@ npx firebase deploy --only hosting             # só frontend (mais rápido)
 npx firebase deploy --only functions           # só backend (Cloud Function)
 npx firebase deploy --only functions,hosting   # tudo
 
-npm test                                       # Vitest — backend/**/*.test.js
+# Banco de lições: valida content/ e grava em lessonBank (Firestore de PRODUÇÃO)
+node backend/scripts/seedLessonBank.js --days 1-7 --dry-run   # só valida
+node backend/scripts/seedLessonBank.js --days 1-7             # grava
+
+npm test                                       # Vitest — backend/**/*.test.js (inclui todo content/)
 npm run lint                                   # ESLint flat config v9
 # Typecheck: não há (JavaScript puro, sem TypeScript)
 ```
@@ -56,7 +61,7 @@ backend/
   config/firebase.js      → Firebase Admin SDK
   middleware/auth.js      → verificação de token Firebase com checkRevoked (NÃO TOCAR)
   routes/
-    claude.js             → /api/claude/lesson, /lesson-exercises, /chat, /practice-hand, /feynman
+    claude.js             → /api/claude/lesson, /lesson-exercises, /practice-hand, /feynman (banco primeiro, IA na transição)
     progress.js           → me, complete, attempt, history (?day=N), leaderboard
     users.js              → perfil (/me cria na 1ª vez), CRUD admin, roles, bloqueio, prazo
     flashcards.js         → revisão espaçada no Firestore (list, review, import)
@@ -68,9 +73,24 @@ backend/
     pokerLanguage.js      → POKER_VOCAB_RULES (regra única) + normalização/validação
     pokerFacts.js         → POKER_FACTS_RULES (outs, pot odds) + applyFixes/applyCorrectFixes da revisora
     extractJson.js        → parse robusto do JSON da IA
+    contentBank.js        → monta e valida content/ (5 variações, replay legal, draws reais, range de abertura) → doc do lessonBank
+    lessonBank.js         → lê lessonBank/day_N (cache 10 min) e sorteia variações não vistas por aluno (lessonStats.seen)
+    ranges.js             → RFI_RANGES canônicos por posição (UTG 17%, HJ 20%, CO 28%, BTN 44%, SB 40%) + opensFrom
+    handFacts.js          → draws reais do Hero (flush/gutshot/open-ended/nut) contra o texto
+  scripts/seedLessonBank.js → valida tudo e grava lessonBank (nada é gravado se um dia falhar)
+content/
+  lessons/day_NN.json     → teoria, keyPoints, tip, feynman{explanation, example, checklist}, quiz{easy,medium,hard}[5]
+  sims/day_NN.json        → sims{easy,medium,hard}[5] no formato cru (o pipeline recalcula pote e "Conta exata")
+  mapa-gto.json           → especificação GTO dos 91 dias (objetivo, teoria, contas, prática por nível, cuidados); não vai para o banco
+  tools/                  → método de escrita: validar.mjs (validador por dia + "Conta exata"), equity.mjs (Monte Carlo), BRIEF.md (escritor), REVISAO.md (revisor), exemplo-simulacao.json
+docs/
+  reports/Teoria GTO para torneios de poker.md → estudo de GTO (base do conteúdo; fontes em docs/research_notes/)
+  mapa-gto-91-dias.md     → versão legível de content/mapa-gto.json
 frontend/
   index.html              → página de login/auth
   404.html                → redirect automático para /
+  manifest.webmanifest    → app instalável (ícone, tema, abre no dashboard)
+  icons/                  → icon.svg + PNG 180/192/512 (♠ dourado)
   css/tokens.css          → cores, tipo, alvo de toque, foco e movimento reduzido (usar var(--...), nunca hex novo)
   css/glass.css           → estilos customizados (glassmorphism)
   css/replay.css          → visual da mesa animada (prefixo rp-)
@@ -99,9 +119,9 @@ firestore.rules           → regras de segurança (NÃO TOCAR sem avisar)
 | # | Funcionalidade | Como validar manualmente |
 |---|---------------|--------------------------|
 | 1 | **Login / autenticação Firebase** | Abrir `poker-coach-ia.web.app`, fazer login com Google → deve redirecionar para o dashboard. |
-| 2 | **Geração de lição pela IA** | Abrir qualquer lição → teoria em ≤ 20s na 1ª geração do dia (inclui a revisora de fatos; depois vem do cache em ~1s); quiz e simulações em ≤ 55s (corte do Hosting em 60s), sem erro "formato inválido". |
-| 3 | **Cache de lições** | Teoria: sempre do cache global `lessons/day_X` (revisita relê o mesmo texto). Exercícios: 1ª visita do navegador busca o cache ou gera; a partir da 2ª gera novos (forceNew). Nenhuma visita exibe erro de rede. |
-| 4 | **Progressão vertical bloqueada** | Feynman exige 40+ caracteres em cada resposta e mostra a avaliação da IA (avança mesmo se a IA falhar); Quiz Fácil bloqueado até Feynman; Quiz Médio até Quiz Fácil; e assim até Treinamento Infinito. |
+| 2 | **Carregamento da lição** | Dia no banco: teoria e quiz em ~1s, sem IA. Dia fora do banco: teoria em ≤ 20s na 1ª geração (depois do cache em ~1s); quiz e simulações em ≤ 55s (corte do Hosting em 60s), sem erro "formato inválido". |
+| 3 | **Banco e cache de lições** | Dia no banco: cada visita sorteia 1 pergunta (e 1 simulação, quando houver) por nível que o aluno ainda não viu; reabrir a lição mostra outras. Dia fora do banco: teoria do cache `lessons/day_X`; exercícios novos a partir da 2ª visita (forceNew). Nenhuma visita exibe erro de rede. |
+| 4 | **Progressão vertical bloqueada** | Feynman exige 40+ caracteres em cada resposta; no banco mostra o gabarito + checklist de autoavaliação, fora dele a avaliação da IA (avança sempre); Quiz Fácil bloqueado até Feynman; Quiz Médio até Quiz Fácil; e assim até Treinamento Infinito. |
 | 5 | **Marcar lição como concluída** | "Concluir Lição" só aparece depois da Simulação Difícil respondida (o servidor também exige, 409) → salva no Firestore com o resumo de acertos, mostra celebração com XP, atualiza dashboard. |
 | 6 | **Dashboard com currículo e progresso** | Acessar dashboard → 90 dias por semana, dias concluídos marcados, XP e streak corretos. |
 
@@ -112,6 +132,8 @@ firestore.rules           → regras de segurança (NÃO TOCAR sem avisar)
 - **Campos dos documentos Firestore** — coleção `lessons/day_X` e coleção de progresso. Mudar chaves quebra cache e histórico existente.
 - **`CURRICULUM` em `frontend/js/curriculum.js`** — alterar ordem ou números dos dias quebra o progresso salvo. Título, categoria e XP do servidor saem daqui.
 - **`NO_REPLAY_DAYS` e `CASH_DAY` em `backend/utils/curriculum.js`** — dias 86/87 sem replay; dia 91 é cash.
+- **`lessonBank/day_N` no Firestore** — derivado de `content/`; nunca editar à mão: mude o JSON em `content/`, rode o teste e o seed.
+- **`RFI_RANGES` em `backend/utils/ranges.js`** — o conteúdo inteiro e o validador dependem dessas listas; mudar exige revisar `content/`.
 - **Arquivos `.env`, `.env.local`, `firebase-service-account.json`** — nunca ler em voz alta, nunca commitar, nunca logar conteúdo.
 
 ## 6. Convenções de código
@@ -187,6 +209,20 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 
 ## 12. Estado atual e próximos passos
 
+**Banco de lições sem API (sessão 7, 29 nov – 3 dez 2026) — EM ANDAMENTO.** Decisão do usuário: parar de depender da API do Claude. Todo o conteúdo é escrito à mão em `content/lessons/day_NN.json` (teoria, Feynman, quiz) e `content/sims/day_NN.json` (simulações), com 5 variações por pergunta/simulação, validado por `backend/utils/contentBank.js` (o `contentBank.test.js` é o portão), gravado em `lessonBank/day_N` por `node backend/scripts/seedLessonBank.js --days X-Y [--dry-run]` e sorteado por aluno (`users/{uid}/lessonStats/day_N.seen`, sem repetir até esgotar as 5). Rotas servem do banco quando o dia existe; os outros dias continuam na IA (transição). Feynman do banco = gabarito + autoavaliação; chat removido; Treino sorteia entre as 15 sims do dia. Ranges de abertura canônicos em `backend/utils/ranges.js` (UTG 17%, HJ 20%, CO 28%, BTN 44%, SB 40%), base conservadora; push/fold só até ~10bb (corrigido em 8 dez; antes dizia 15bb). Dias fora do banco: simulações no Sonnet 5.5 com cache de prompt. Plano original: `~/.claude/plans/twinkly-wandering-acorn-of-5e3b7e34-9b87-4bd3-b680-8b139eab9f6d.md`. No banco de produção: dias 1-7 completos (teoria, Feynman, 105 perguntas e 105 simulações).
+- **Antes do banco, na mesma sessão (PRs #10-#15, no ar)**: mão e posição do Hero sorteadas no servidor e distintas entre as 3 simulações (o Haiku repetia QQ/AQ); "trinca" proibida (set/trips); replay empilhado até 899px; ícone do app (manifest + apple-touch-icon); regra de nuts (nut flush draw só com o Ás do naipe); simulações passaram para o Sonnet 5.5 (custo medido ≈ US$ 0,11 por lição nas 3 sims, ≈ US$ 0,07 com cache quente; Treino ≈ US$ 0,035/mão); `handFacts.js` confere flush draw/gutshot/open-ended/nut citados contra as cartas reais e pede troca só do trecho errado (`fixDrawClaims`).
+- **Bugs corrigidos que não devem voltar**: o `\b` do JavaScript não entende acento — `\brio\b` reprovava "necessário"/"adversário" (`pokerLanguage.js` agora usa limites Unicode); a lista de ranges dada aos autores não fechava com as porcentagens (agora `ranges.js` é a fonte única, testada por contagem de combos).
+- **Autoria do conteúdo** (método da semana 1): um escritor por dia segue o mapa (`content/mapa-gto.json`) e o estudo de GTO; toda equity sai da calculadora, todo número de pote bate com a "Conta exata", e a resposta certa tem de ser claramente melhor (spot misto não vira pergunta de resposta única); o teste `contentBank.test.js` é obrigatório; um revisor independente (contexto limpo) confere contas, cartas, resposta única e coerência com `ranges.js` antes do seed. Evitar palavras do glossário proibido (verificar, virada, rio, reta, tábua...).
+
+**Piloto GTO da semana 1 (sessão 9, 8 dez 2026) — PR #18 aberto, já no ar.** Estudo de GTO em `docs/reports/Teoria GTO para torneios de poker.md` (fontes em `docs/research_notes/`) e mapa do que cada dia deve ensinar em `content/mapa-gto.json` (legível em `docs/mapa-gto-91-dias.md`). Com base nele: 105 simulações dos dias 1-7 em `content/sims/` (Opus, um escritor por dia, revisor independente por par de dias) e correções nas lições 2-7 (push/fold só até ~10bb, ranges como base conservadora, nut advantage, outs de overcards não limpos, backdoor inexistente no dia 5, range de shove na pergunta do Q♣T♦). Seed dos dias 1-7 gravado em produção. Regra da IA (`GTO_RULES` em `claude.js`) e descrições dos dias 22 e 72 corrigidas para push/fold até ~10bb; deploy de functions e hosting feito **a partir da branch** (a `main` só fica igual à produção quando o PR #18 for mesclado).
+
+**Pendências do banco de lições (em ordem):**
+1. **Você**: testar no celular a semana 1 nova (dias 1 a 7: teoria → Feynman → quiz → 3 simulações do banco → concluir; reabrir a lição para ver outras mãos; usar o Treino, que agora sorteia entre as 15 do dia). Aprovar o estilo e a qualidade, e mesclar o PR #18. Os 4 pontos de estratégia que estavam pendentes foram resolvidos pelo estudo (veredito no relatório).
+2. **Com a aprovação da semana 1 (só depois dela): refazer todas as semanas (2 a 13 e dia 91) nos moldes da semana 1** (decisão do usuário, 8 dez 2026): teoria, Feynman, quiz e 15 simulações por dia, com `content/mapa-gto.json` como especificação; escritor Opus por dia com brief, validador e calculadora de equity; revisor independente; seed por lote. **Mostrar o custo e propor o ritmo antes de rodar**; Workflow só com pedido explícito ("use um workflow"). Custo medido no piloto: ~330 mil tokens por escritor (só simulações) e ~250 mil por revisor de 2 dias, ~3,3 milhões no total; os dias novos também precisam de teoria e quiz. 7 agentes em paralelo bateram no limite de 5 horas da conta: rodar em lotes menores. Para o brief, lições do piloto: o BB defende largo com ante (~80% contra o BTN), e um escritor usou ~51%; o replay exige 6+ passos, então decisão first in pré-flop só cabe no BTN e no SB; a explicação das simulações cita a ação, nunca a letra (na tela as opções não têm letra); o revisor achou erros que o validador não pega (flush impossível, quadra chamada de full house, combos contados com a carta do turn). Ferramentas e briefs do piloto em `content/tools/` (`node content/tools/validar.mjs N`, `node content/tools/equity.mjs ...`); o `BRIEF.md` já traz essas lições. Depois do conteúdo, passar os textos pelas skills `humanizer`/`avoid-ai-writing` sem tocar em números nem termos de poker.
+3. Fase 3: com os 91 dias no banco, remover a IA (código e secret `CLAUDE_API_KEY`) — pedir confirmação antes.
+4. Tirar o repositório do OneDrive: em 3 dez o OneDrive renomeou `backend/scripts` para `backend/scripts 2` no meio do trabalho (restaurado do git).
+5. A reescrita com o Fable (decisão de 6 dez) foi substituída pelo item 2: em 8 dez o usuário escolheu o Opus para o piloto e pediu para refazer tudo nos moldes da semana 1. As falhas que a motivaram (equity chutada, pote da prosa divergente da carta, `\n` literal) são barradas pelo método do piloto.
+
 **Narração por voz no replay (28 nov 2026, depois da sessão 6)**: `speech.js` usa `speechSynthesis` (grátis, sem backend); escolhe a melhor voz pt-BR (Natural > Premium > Google; feminina), o passo seguinte vem quando a fala termina (temporizador de reserva se o `onend` não vier), botão 🔊/🔇 e tecla M silenciam sem parar a mão, seletor de voz quando há 2+, e a voz cala ao sair da etapa. Sem voz pt-BR/sem suporte/mudo → replay por temporizador como antes. `frontend/js/**/*.test.js` entrou no Vitest. Qualidade da voz depende do aparelho; `speak()` é o ponto de troca por voz neural na nuvem (Google Chirp/ElevenLabs).
 
 **Última sessão (28 nov 2026 — sessão 6): UX, visual e conteúdo, publicada.** PR #6 (auditoria) mesclado e no ar; depois, branch `feat/ux-fundacao` (tudo em um PR). 178 testes, lint 0/0, golden paths 31/31 no browser (Chrome headless), Lighthouse mobile 100/100/100 em login, dashboard, lição, flashcards e perfil (antes 81-89 de acessibilidade, 75-90 de SEO).
@@ -224,3 +260,7 @@ Se `npm` não estiver disponível (computador do trabalho), registrar explicitam
 - Firestore usa `set({...},{merge:true})` — docs antigos continuam compatíveis. `completedLessons` ganhou `results`; `lessonStats` e `flashcards` são subcoleções novas (cliente não lê direto; `firestore.rules` inalterado).
 - Progressão linear e bloqueada; Feynman avança mesmo se a avaliação da IA falhar.
 - O replay funciona sem voz (golden path): voz é um acréscimo, nunca condição para avançar.
+- Conteúdo pré-escrito > IA: `content/` é a fonte da verdade, versionada no git; `lessonBank` é só o espelho gravado pelo seed (docs com `bankVersion`; sem ele a rota ignora o doc).
+- Sorteio por aluno: `lessonStats/day_N.seen` guarda as chaves vistas (`"easy:2"`); só recomeça quando as 5 variações do nível foram vistas.
+- Formato das respostas das rotas mantido (frontend quase sem mudança); só `/feynman` mudou (`{feynman}` no banco) e `/chat` saiu.
+- Sem artifact/maquete do app (6 dez 2026): protótipo com moldura de iPhone feito pelo plugin de artifacts e descartado (roda isolado, sem Firebase/API/banco, manutenção em dobro). O app real já é responsivo e instalável; ajuste de iPhone se faz no `frontend/`, com plan mode.

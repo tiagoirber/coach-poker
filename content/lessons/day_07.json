@@ -1,15 +1,15 @@
 {
   "day": 7,
-  "theory": "A semana 1 junta seis peças para responder à mesma pergunta, qual jogada tem o maior EV: pot odds, ranges de abertura, posição, textura de board, c-bet e o controle mental para aplicar tudo isso.\nPot odds: a equity necessária é call ÷ (pote + aposta + call), e você a compara com a equity da sua mão, estimada pelos outs com a regra do 2 e do 4. Atalhos: aposta de 1/3 do pote exige 20%, 1/2 exige 25%, 3/4 exige 30% e pot-size exige 33%.\nOs ranges de abertura (RFI) ficam mais largos perto do botão: cerca de 17% no UTG, 20% no HJ, 28% no CO, 44% no BTN e 40% no SB. Quanto menos jogadores faltam agir, menor a chance de alguém acordar com uma mão forte, e do CO e do BTN você joga a maior parte dos potes em posição. Em posição você age por último em cada street e decide já sabendo o que o vilão fez.\nA textura do board diz quem tem vantagem de range: boards secos e altos, como K♠7♦2♣, favorecem quem abriu, que pode dar c-bet pequena com grande parte do range. Boards baixos e conectados, como 7♥6♥5♠, favorecem o BB, que defende muitas mãos baixas; ali quem abriu aposta menos vezes, com tamanho maior e range mais polarizado.\nExemplo: você abre A♠Q♦ no CO para 2.2bb, só o BB paga e o flop vem Q♣8♦3♠. O board é seco e alto, favorece o seu range, e você tem top pair em posição: c-bet pequena, de cerca de 1/3 do pote. Do lado do BB, pagar 1/3 do pote exige só 20% de equity, por isso ele continua com muitas mãos, e você planeja o turn já sabendo disso.\nNada disso funciona em tilt: separe decisão de resultado, use a rotina de reset (respirar, nomear a emoção, voltar à jogada certa) e respeite o stop-loss definido antes da sessão. Ao revisar as mãos da semana, pergunte primeiro se a decisão foi boa com a informação que você tinha e só depois olhe o resultado.",
+  "theory": "A semana 1 junta seis peças para responder à mesma pergunta, qual jogada tem o maior EV: pot odds, ranges de abertura, posição, textura de board, c-bet e o controle mental para aplicar tudo isso.\nPot odds: a equity necessária é call ÷ (pote + aposta + call), e você a compara com a equity da sua mão, estimada pelos outs com a regra do 2 e do 4. Atalhos: aposta de 1/3 do pote exige 20%, 1/2 exige 25%, 3/4 exige 30% e pot-size exige 33%.\nOs ranges de abertura (RFI) ficam mais largos perto do botão: cerca de 17% no UTG, 20% no HJ, 28% no CO, 44% no BTN e 40% no SB. Esses números são uma base conservadora, próxima do cash com 100bb; em MTT com ante se abre mais, sobretudo no CO, no BTN e no SB. Quanto menos jogadores faltam agir, menor a chance de alguém acordar com uma mão forte, e do CO e do BTN você joga a maior parte dos potes em posição. Em posição você age por último em cada street e decide já sabendo o que o vilão fez.\nA textura do board diz quem tem vantagem de range: boards secos e altos, como K♠7♦2♣, favorecem quem abriu, que pode dar c-bet pequena com grande parte do range. Boards baixos e conectados, como 7♥6♥5♠, dão ao BB, que defende muitas mãos baixas, mais mãos muito fortes (two pair, sets e straights): é a nut advantage, que não significa necessariamente mais equity. Ali quem abriu aposta menos vezes e, como tendência, com tamanho maior e range mais polarizado.\nExemplo: você abre A♠Q♦ no CO para 2.2bb, só o BB paga e o flop vem Q♣8♦3♠. O board é seco e alto, favorece o seu range, e você tem top pair em posição: c-bet pequena, de cerca de 1/3 do pote. Do lado do BB, pagar 1/3 do pote exige só 20% de equity, por isso ele continua com muitas mãos, e você planeja o turn já sabendo disso.\nNada disso funciona em tilt: separe decisão de resultado, use a rotina de reset (respirar, nomear a emoção, voltar à jogada certa) e respeite o stop-loss definido antes da sessão. Ao revisar as mãos da semana, pergunte primeiro se a decisão foi boa com a informação que você tinha e só depois olhe o resultado.",
   "keyPoints": [
     "Equity necessária = call ÷ (pote + aposta + call): 1/3 do pote exige 20%, 1/2 exige 25%, 3/4 exige 30% e pot-size exige 33%.",
-    "RFI abre mais perto do botão: UTG ≈ 17%, HJ ≈ 20%, CO ≈ 28%, BTN ≈ 44% e SB ≈ 40%.",
-    "Board seco e alto favorece quem abriu (c-bet pequena e frequente); baixo e conectado favorece o BB (c-bet mais rara, maior e polarizada).",
+    "RFI abre mais perto do botão: UTG ≈ 17%, HJ ≈ 20%, CO ≈ 28%, BTN ≈ 44% e SB ≈ 40%, uma base conservadora; em MTT com ante se abre mais.",
+    "Board seco e alto favorece quem abriu (c-bet pequena e frequente); no baixo e conectado o BB tem mais mãos muito fortes (c-bet mais rara, tendendo a maior e polarizada).",
     "Em posição você age por último; e qualquer conta só vale se a decisão for tomada fora do tilt."
   ],
   "tip": "Escolha três mãos da sua última sessão e responda para cada uma: qual era a minha posição, quem o board favorecia, qual era a equity necessária e eu estava no A-game?",
   "feynman": {
-    "explanation": "Em cada mão eu junto as peças da semana: abro o range certo para a minha posição e, no pós-flop, leio a textura do board para saber quem tem vantagem e se a c-bet deve ser pequena e frequente ou maior e mais rara. Quando enfrento uma aposta, comparo a equity necessária (call ÷ pote final, já com o meu call) com a equity da minha mão. E só confio nessas decisões se estiver calmo, julgando a decisão e não o resultado.",
+    "explanation": "Em cada mão eu junto as peças da semana: abro o range certo para a minha posição e, no pós-flop, leio a textura do board para saber quem tem vantagem e se a c-bet deve ser pequena e frequente ou mais rara (e, como tendência, maior). Quando enfrento uma aposta, comparo a equity necessária (call ÷ pote final, já com o meu call) com a equity da minha mão. E só confio nessas decisões se estiver calmo, julgando a decisão e não o resultado.",
     "example": "Abro K♠J♠ no BTN para 2.2bb e só o BB paga. O flop K♦7♣2♥ é seco e alto, favorece o meu range e eu tenho top pair em posição: c-bet de 1/3 do pote. Se no turn o BB apostar metade do pote, preciso de 25% de equity (0.5 ÷ 2) para pagar, e top pair contra o range dele costuma ter mais que isso; se eu tiver acabado de levar um bad beat, faço a mesma conta antes de agir.",
     "checklist": [
       "Relacionou o range de abertura com a posição",
@@ -106,10 +106,10 @@
           "A) c-bet de 1/3 do pote: quem abriu aposta em todo flop",
           "B) c-bet de 1/3 do pote: duas overcards sempre têm equity suficiente para apostar",
           "C) Shove do stack inteiro para não deixar o BB realizar a equity dos draws",
-          "D) Check: o board baixo e conectado favorece o range do BB, e A♣K♦ sem par e sem draw ganha pouco apostando"
+          "D) Check: neste board o BB tem mais mãos muito fortes, e A♣K♦, sem par e sem draw, pode ver o turn de graça em posição"
         ],
         "correct": 3,
-        "explanation": "D está certa: o 7♥6♥5♠ conecta com as mãos baixas que o BB defende (como 98, 86 e 54), e A♣K♦, sem par e sem Copas, prefere ver o turn de graça em posição. A ignora a textura; B confunde ter alguma equity com ter motivo para apostar; C arrisca o stack inteiro num pote pequeno e só recebe call de mãos que já estão à frente ou têm muita equity."
+        "explanation": "D está certa: o check é a linha padrão. O 7♥6♥5♠ dá ao BB mais mãos muito fortes (98, 84 e 43 já fizeram straight, além de two pair e sets), mesmo sem dar a ele uma vantagem clara de equity, e A♣K♦, sem par e sem Copas, vê o turn de graça em posição. Apostar AK aqui às vezes não é erro; A e B estão erradas pelas razões que dão: A ignora a textura, porque quem abriu não aposta em todo flop, e B confunde ter alguma equity com ter motivo para apostar. C arrisca o stack inteiro num pote pequeno e só recebe call de mãos que já estão à frente ou têm muita equity."
       },
       {
         "question": "MTT, 35bb. O BB acabou de ganhar de você com um bad beat. Na mão seguinte, todos dão fold até você no BTN com 7♣2♦ e você sente vontade de abrir para “atacar” o BB. Qual é a decisão?",
@@ -139,12 +139,12 @@
         "question": "MTT, 40bb. Você abre no BTN e só o BB paga. Compare dois flops: K♠7♦2♣ e 8♥7♥6♠. Qual plano de c-bet é coerente com a textura?",
         "options": [
           "A) c-bet pequena com grande parte do range nos dois flops, porque quem abriu tem a iniciativa",
-          "B) No K♠7♦2♣, c-bet pequena com grande parte do range; no 8♥7♥6♠, apostar menos vezes, com tamanho maior e range mais polarizado",
+          "B) No K♠7♦2♣, c-bet pequena com grande parte do range; no 8♥7♥6♠, apostar menos vezes e, como tendência, com tamanho maior e range mais polarizado",
           "C) No K♠7♦2♣, c-bet grande para proteger o K; no 8♥7♥6♠, c-bet pequena com todo o range",
           "D) Check nos dois flops, porque o BB age primeiro e tem vantagem de posição"
         ],
         "correct": 1,
-        "explanation": "B está certa: o K♠7♦2♣ é seco e alto e favorece o range de quem abriu, então uma aposta pequena com muitas mãos basta; o 8♥7♥6♠ conecta com as mãos baixas que o BB defende, então o BTN aposta menos e, quando aposta, usa tamanho maior com mãos fortes e draws. A ignora que a textura muda quem tem vantagem; C inverte os dois planos; D erra a posição, pois quem age primeiro (o BB) está fora de posição."
+        "explanation": "B está certa: o K♠7♦2♣ é seco e alto e favorece o range de quem abriu, então uma aposta pequena com muitas mãos basta; no 8♥7♥6♠ o BB tem mais mãos muito fortes (two pair, sets e straights), então o BTN aposta menos vezes. A frequência menor é o ponto firme; o tamanho maior e polarizado é uma tendência, e há soluções que apostam pequeno nesses boards. A ignora que a textura muda quem tem vantagem; C inverte os dois planos; D erra a posição, pois quem age primeiro (o BB) está fora de posição."
       },
       {
         "question": "MTT, big blind ante de 1bb, 40bb. No BB, você enfrenta um open de 2.5bb, com fold do SB. A equity necessária para pagar é a mesma contra um open do UTG ou do BTN. Por que, mesmo assim, o BB defende bem mais mãos contra o BTN?",
@@ -166,7 +166,7 @@
           "D) O erro foi só no preço: 20bb para um pote final de 50bb exigem 20% de equity, e a mão tinha mais que isso"
         ],
         "correct": 2,
-        "explanation": "C está certa: flush draw precisa de quatro cartas do naipe entre mão e board, e aqui são só três; contra top pair, os outs são os 3 Ases e as 3 Damas, 6 × 4 = 24% (os backdoors somam pouco), abaixo dos 20 ÷ 50 = 40%. A conta 15 outs que não existem; B ainda supõe um flush draw que não existe; D erra a divisão, pois 20 ÷ 50 = 40%."
+        "explanation": "C está certa: flush draw precisa de quatro cartas do naipe entre mão e board, e aqui são só três; contra top pair, os outs são no máximo os 3 Ases e as 3 Damas, 6 × 4 = 24% (os backdoors somam pouco), abaixo dos 20 ÷ 50 = 40%; contra two pair ou set nem esses são limpos, porque parear o Ás ou a Dama não ganha. A conta 15 outs que não existem; B ainda supõe um flush draw que não existe; D erra a divisão, pois 20 ÷ 50 = 40%."
       },
       {
         "question": "Você abriu no CO, só o BB pagou, e no flop K♠7♦2♣ você dá c-bet de 1/3 do pote com Q♥J♥, sem par e só com backdoor de straight. Sem contar o que a sua mão ganha quando ele paga, com que frequência o BB precisa dar fold para a aposta dar lucro imediato? E quanta equity o BB precisa para pagar?",

@@ -1,0 +1,2509 @@
+{
+  "versao": 1,
+  "base": "docs/reports/Teoria GTO para torneios de poker.md",
+  "premissas": {
+    "formato": "MTT 6-max com big blind ante de 1bb (dia 91 é cash)",
+    "pushFold": "boa simplificação até ~10bb; de 10 a 20bb há mistura de min-raise, shove e limp",
+    "rfi": "backend/utils/ranges.js, base conservadora de ~100bb",
+    "todaPerguntaDeclara": [
+      "formato",
+      "ante",
+      "stacks",
+      "range do vilão",
+      "se a conta é em fichas ou ICM"
+    ],
+    "antesDeEscrever": "conferir no relatório o nível de cada número (exato, aproximação ou só trecho de busca)"
+  },
+  "dias": [
+    {
+      "day": 1,
+      "week": 1,
+      "title": "Pot Odds & Equity",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Decidir um call comparando a equity necessária com a equity da mão.",
+      "teoria": [
+        "Equity necessária = call ÷ pote final; para uma aposta de s vezes o pote, s/(1+2s)",
+        "Outs e regra do 2 e do 4 como estimativa",
+        "Dinheiro morto melhora o preço",
+        "Equity realization: fora de posição a mão realiza menos"
+      ],
+      "contas": [
+        "Aposta de 1/3, 1/2, 3/4 e pot pede 20%, 25%, 30% e 33,3%",
+        "Flush draw (9 outs): 19,1% no turn, 19,6% no river, 35,0% vendo as duas",
+        "BB contra open de 2x com big blind ante: 18,2%"
+      ],
+      "pratica": {
+        "easy": "Calcular a equity necessária",
+        "medium": "Contar outs limpos e comparar",
+        "hard": "BB pré-flop com ante, descontando a realização"
+      },
+      "cuidado": [
+        "35% só vale vendo as duas cartas sem pagar de novo",
+        "Out que não ganha a mão não conta"
+      ]
+    },
+    {
+      "day": 2,
+      "week": 1,
+      "title": "Ranges Pré-Flop (RFI)",
+      "category": "PREFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Saber o que abrir de cada posição e por que o range cresce até o BTN.",
+      "teoria": [
+        "RFI: abrir com raise quando todos deram fold",
+        "Base do app (~100bb): UTG 17%, HJ 20%, CO 28%, BTN 44%, SB 40%, conservadora",
+        "Ante cria dinheiro morto e permite abrir mais, sobretudo CO, BTN e SB",
+        "Stack curto encolhe o open e troca mãos especulativas por cartas altas"
+      ],
+      "contas": [
+        "Open de 2,2bb precisa de 46,8% de folds com 2,5bb mortos; sem ante, 59,5%",
+        "1.326 combos: par 6, suited 4, offsuit 12"
+      ],
+      "pratica": {
+        "easy": "Abrir ou dar fold com mão clara",
+        "medium": "A mesma mão em posições diferentes",
+        "hard": "Efeito do ante e do stack no range"
+      },
+      "cuidado": [
+        "CORRIGIR a lição publicada: push/fold até ~10bb, não 15bb",
+        "Pergunta de fold no CO, BTN e SB só com mão claramente fora"
+      ]
+    },
+    {
+      "day": 3,
+      "week": 1,
+      "title": "Vantagem de Posição",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Explicar por que agir por último aumenta o EV e ajustar range e tamanho.",
+      "teoria": [
+        "Em posição há mais informação, controle do pote e realização de equity",
+        "O SB joga sem posição no pós-flop",
+        "3-bet de cerca de 3x o open em posição e 4x fora",
+        "A defesa fica perto do MDF em posição e abaixo dele fora"
+      ],
+      "contas": [
+        "Contra open de 2,2bb: 3x são cerca de 6,6bb e 4x cerca de 9bb"
+      ],
+      "pratica": {
+        "easy": "Quem tem posição",
+        "medium": "A mesma mão em posição e fora",
+        "hard": "Tamanho de 3-bet contra call"
+      },
+      "cuidado": [
+        "O tamanho do 3-bet é múltiplo do open, não um número fixo"
+      ]
+    },
+    {
+      "day": 4,
+      "week": 1,
+      "title": "Textura de Board",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Classificar o board e dizer quem ele favorece.",
+      "teoria": [
+        "Seco, úmido, pareado, monotone, conectado",
+        "Range advantage pede apostar mais vezes; nut advantage pede apostar maior",
+        "Ranges e posição pesam antes da textura",
+        "Board que já permite straight é o pior para a c-bet"
+      ],
+      "contas": [
+        "Par na mão acerta set ou melhor no flop 11,8% das vezes",
+        "Mão suited pega flush draw no flop 10,9% das vezes"
+      ],
+      "pratica": {
+        "easy": "Classificar o board",
+        "medium": "Dizer quem tem nut advantage",
+        "hard": "Escolher frequência e tamanho"
+      },
+      "cuidado": [
+        "'Favorece o BB' quer dizer que ele tem mais mãos muito fortes, não sempre mais equity"
+      ]
+    },
+    {
+      "day": 5,
+      "week": 1,
+      "title": "Fundamentos da C-Bet",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Decidir se, quanto e com o quê fazer c-bet.",
+      "teoria": [
+        "MTT 40bb: BTN aposta ~75% contra o BB e ~50% contra o SB",
+        "Fora de posição o agressor desacelera (CO contra BTN, ~25%)",
+        "Pareado ou desconectado: aposta pequena e frequente",
+        "Straight possível ou multiway: apostar menos"
+      ],
+      "contas": [
+        "Bluff puro precisa de s/(1+s) de folds: 1/3 pede 25%, 1/2 pede 33%, pot pede 50%"
+      ],
+      "pratica": {
+        "easy": "Folds necessários",
+        "medium": "A-8-3 contra 7-6-5",
+        "hard": "Fora de posição e multiway"
+      },
+      "cuidado": [
+        "CORRIGIR a lição publicada: os 6 outs de overcards não são limpos",
+        "Não ensinar que apostar AK em 7-6-5 é erro"
+      ]
+    },
+    {
+      "day": 6,
+      "week": 1,
+      "title": "Mental Game: Fim do Tilt",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Reconhecer o tilt e ter um protocolo para sair dele.",
+      "teoria": [
+        "Decisão boa não é o mesmo que resultado bom",
+        "Gatilhos: bad beat, injustiça, ego, cansaço",
+        "Rotina de reset",
+        "Limites e pausas decididos antes da sessão"
+      ],
+      "contas": [
+        "AA contra uma mão qualquer ganha cerca de 85%: perde 1 em cada 7"
+      ],
+      "pratica": {
+        "easy": "Identificar o tilt",
+        "medium": "O que fazer depois de um bad beat",
+        "hard": "Decisão de mesa sob emoção, com conta"
+      },
+      "cuidado": [
+        "Sem GTO aqui",
+        "CORRIGIR: na pergunta do QTo, dizer que o chip leader dá shove com 40% a 50% das mãos"
+      ]
+    },
+    {
+      "day": 7,
+      "week": 1,
+      "title": "Revisão Semana 1",
+      "category": "MENTAL",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Juntar preço, range, posição e c-bet numa mão inteira.",
+      "teoria": [
+        "Ordem das perguntas: preço, ranges, posição, board",
+        "Revisão dos dias 1 a 5"
+      ],
+      "contas": [
+        "Tabela de equity necessária por tamanho"
+      ],
+      "pratica": {
+        "easy": "Uma conta",
+        "medium": "Duas ideias juntas",
+        "hard": "Mão do pré-flop ao flop"
+      },
+      "cuidado": [
+        "Aplicar os mesmos ajustes dos dias 2 e 5"
+      ]
+    },
+    {
+      "day": 8,
+      "week": 2,
+      "title": "Mecânica de 3-Bet",
+      "category": "PREFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Montar um 3-bet linear ou polarizado e escolher o tamanho.",
+      "teoria": [
+        "Linear: das melhores mãos para baixo; polarizado: premiums mais bluffs",
+        "Bluffs com blockers, como A5s e K9s",
+        "3x em posição, 4x fora",
+        "Stack curto troca call e 3-bet pequeno por shove"
+      ],
+      "contas": [
+        "Um Ás na mão reduz AA de 6 para 3 combos e AK de 16 para 12"
+      ],
+      "pratica": {
+        "easy": "Reconhecer o 3-bet de value",
+        "medium": "Escolher o bluff com blocker",
+        "hard": "Posição e stack juntos"
+      },
+      "cuidado": [
+        "Não há lista pública de solver MTT: ensinar direção, sem frequências"
+      ]
+    },
+    {
+      "day": 9,
+      "week": 2,
+      "title": "Jogando dos Blinds",
+      "category": "PREFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Defender o BB pelo preço e entender o jogo do SB.",
+      "teoria": [
+        "Com ante o BB paga barato e defende muitas mãos",
+        "Suited, conectadas e posição ajudam a realizar equity",
+        "Contra UTG o BB defende menos que contra BTN",
+        "O SB, em MTT, joga muitas mãos e várias por limp"
+      ],
+      "contas": [
+        "Preço contra 2x: 18,2% com big blind ante e 22,2% sem",
+        "Contra 2,2x com ante: 20,3%"
+      ],
+      "pratica": {
+        "easy": "Calcular o preço",
+        "medium": "Contra UTG ou contra BTN",
+        "hard": "Call ou 3-bet"
+      },
+      "cuidado": [
+        "A descrição fala em 'defesa com MDF': pré-flop o que manda é preço mais realização"
+      ]
+    },
+    {
+      "day": 10,
+      "week": 2,
+      "title": "Donk Betting",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Entender por que quase nunca se lidera e quando faz sentido.",
+      "teoria": [
+        "O BB que pagou tem menos de 45% de equity na maioria dos flops",
+        "Donk bet média de 2%, perto de 7% em flops conectados com straight possível",
+        "Concentra-se em flops baixos",
+        "Multiway o SB lidera mais, perto de 10%"
+      ],
+      "contas": [
+        "Dados de MTT para o BB; multiway é amostra a 100bb"
+      ],
+      "pratica": {
+        "easy": "Quem é o agressor",
+        "medium": "Em qual flop a donk existe",
+        "hard": "Lead ou check-raise"
+      },
+      "cuidado": [
+        "O padrão é check; não ensinar donk para 'descobrir onde está'"
+      ]
+    },
+    {
+      "day": 11,
+      "week": 2,
+      "title": "Check-Raising no Flop",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver",
+        "conta exata"
+      ],
+      "objetivo": "Escolher mãos de check-raise para value e semi-bluff.",
+      "teoria": [
+        "Sets e two pair do BB em boards baixos",
+        "Semi-bluff com draws que melhoram quando pagos",
+        "Contra c-bet maior há menos raise",
+        "Board monotone dá mãos fortes ao BB"
+      ],
+      "contas": [
+        "Pote 100, aposta 60, raise para 200: precisa de 55,6% de folds sem equity"
+      ],
+      "pratica": {
+        "easy": "Value ou bluff",
+        "medium": "Folds necessários no raise",
+        "hard": "Qual draw usar"
+      },
+      "cuidado": [
+        "Sem frequência única: depende do board e do tamanho enfrentado"
+      ]
+    },
+    {
+      "day": 12,
+      "week": 2,
+      "title": "Probes no Turn",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Decidir quando apostar no turn depois do check do agressor.",
+      "teoria": [
+        "Check do agressor ainda guarda mãos médias e bluffs",
+        "Blanks e turns que completam straight favorecem o BB; o Ás é o pior",
+        "Range linear aposta pequeno",
+        "Range polarizado pode usar overbet ou check"
+      ],
+      "contas": [
+        "Exemplo em T-7-2: no turn de Ás aparece overbet de ~250% do pote ou check"
+      ],
+      "pratica": {
+        "easy": "O que é probe bet",
+        "medium": "Qual turn é bom",
+        "hard": "Tamanho conforme o formato do range"
+      },
+      "cuidado": [
+        "Fontes são de cash 100bb: dizer isso na lição"
+      ]
+    },
+    {
+      "day": 13,
+      "week": 2,
+      "title": "Implied Odds",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Calcular quanto é preciso ganhar depois para um call valer.",
+      "teoria": [
+        "Implied odds e reverse implied odds",
+        "Dependem do stack atrás",
+        "Draw escondido recebe mais",
+        "Stack curto quase elimina implied odds"
+      ],
+      "contas": [
+        "Pote 10, aposta 10, 9 outs com uma carta: faltam ganhar ~22bb quando acertar",
+        "Set no flop: 11,8%"
+      ],
+      "pratica": {
+        "easy": "Reconhecer implied odds",
+        "medium": "Calcular quanto falta ganhar",
+        "hard": "Stack insuficiente ou draw dominado"
+      },
+      "cuidado": [
+        "Regras do tipo '15 vezes o call' são de bolso, não GTO"
+      ]
+    },
+    {
+      "day": 14,
+      "week": 2,
+      "title": "Revisão Semana 2",
+      "category": "MENTAL",
+      "evidencia": [
+        "direção de solver",
+        "conta exata"
+      ],
+      "objetivo": "Analisar mãos com 3-bet, check-raise, donk e probe.",
+      "teoria": [
+        "Revisão dos dias 8 a 13",
+        "Quem é o agressor e quem tem posição em cada street"
+      ],
+      "contas": [
+        "Preço, alpha do raise e implied odds"
+      ],
+      "pratica": {
+        "easy": "Identificar a linha",
+        "medium": "Escolher a ação e o motivo",
+        "hard": "Mão de três streets"
+      },
+      "cuidado": [
+        "Respostas devem ter motivo claro, não frequência inventada"
+      ]
+    },
+    {
+      "day": 15,
+      "week": 3,
+      "title": "Delayed C-Bet",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Usar o check no flop para apostar melhor no turn.",
+      "teoria": [
+        "Check protege o range de check",
+        "Mãos médias e alguns bluffs seguem no range",
+        "Bons turns: os que melhoram o seu range ou dão equity",
+        "Delayed c-bet não é desistência"
+      ],
+      "contas": [
+        "Bluff no turn: mesma conta s/(1+s)"
+      ],
+      "pratica": {
+        "easy": "O que é delayed c-bet",
+        "medium": "Escolher o turn",
+        "hard": "Mão para apostar contra mão para dar check"
+      },
+      "cuidado": [
+        "Fontes de cash 100bb; sem frequência de MTT"
+      ]
+    },
+    {
+      "day": 16,
+      "week": 3,
+      "title": "Barreling no Turn",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver",
+        "conta exata"
+      ],
+      "objetivo": "Escolher os turns em que vale continuar apostando.",
+      "teoria": [
+        "Seguir quando o turn melhora o seu range ou dá equity ao bluff",
+        "Frear quando completa os draws do vilão",
+        "Quanto mais tarde a street, menor a fração de bluffs",
+        "Semi-bluff precisa de menos folds"
+      ],
+      "contas": [
+        "Shove de pot: com 20% de equity precisa de 28,6% de folds; bluff puro, 50%",
+        "Três apostas de pot: value de 29,6% no flop, 44,4% no turn, 66,7% no river"
+      ],
+      "pratica": {
+        "easy": "Turn bom ou ruim",
+        "medium": "Folds necessários no semi-bluff",
+        "hard": "Planejar flop e turn"
+      },
+      "cuidado": [
+        "Heurística qualitativa: não há frequência de turn em MTT"
+      ]
+    },
+    {
+      "day": 17,
+      "week": 3,
+      "title": "Blockers e Combinatória",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Contar combos e usar blockers como desempate.",
+      "teoria": [
+        "Par 6, suited 4, offsuit 12 combos",
+        "Cartas conhecidas removem combos",
+        "Bom bluff bloqueia os calls e deixa os folds",
+        "Bom bluff-catcher bloqueia o value"
+      ],
+      "contas": [
+        "AA cai de 6 para 3 e AK de 16 para 12 com um Ás visto",
+        "Com uma carta do par no board, sobram 3 combos de set"
+      ],
+      "pratica": {
+        "easy": "Contar combos",
+        "medium": "Remoção pelo board",
+        "hard": "Escolher entre dois bluffs"
+      },
+      "cuidado": [
+        "Blocker desempata mãos parecidas, não salva ação ruim"
+      ]
+    },
+    {
+      "day": 18,
+      "week": 3,
+      "title": "Value Betting no River",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Extrair valor de mãos que ganham mais da metade quando pagas.",
+      "teoria": [
+        "No river em posição, apostar vale se ganha mais de 50% quando paga",
+        "Tamanho conforme o que o vilão consegue pagar",
+        "River que completa straight exige mão mais forte para thin value",
+        "Contra range de nuts ou ar, o check pode render mais"
+      ],
+      "contas": [
+        "Ganho da aposta = frequência de call × (2 × equity quando paga − 1) × aposta"
+      ],
+      "pratica": {
+        "easy": "Value ou showdown",
+        "medium": "Thin value em blank",
+        "hard": "River que completa draw"
+      },
+      "cuidado": [
+        "A regra dos 50% supõe que não há raise"
+      ]
+    },
+    {
+      "day": 19,
+      "week": 3,
+      "title": "Bluff Catching",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Decidir o call no river com mão que só ganha de bluff.",
+      "teoria": [
+        "O call vale se a fração de bluffs passa de s/(1+2s)",
+        "MDF é do range inteiro, não de uma mão",
+        "Blockers escolhem quais bluff-catchers pagam",
+        "Contra quem blefa pouco, dar mais fold"
+      ],
+      "contas": [
+        "Meio pote pede 25% de bluffs; pot pede 33,3%"
+      ],
+      "pratica": {
+        "easy": "Calcular o preço",
+        "medium": "Estimar combos de bluff",
+        "hard": "Escolher o melhor bluff-catcher"
+      },
+      "cuidado": [
+        "'Linha inconsistente' é leitura de adversário, não GTO"
+      ]
+    },
+    {
+      "day": 20,
+      "week": 3,
+      "title": "Overbets e Polarização",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Reconhecer quando apostar mais que o pote.",
+      "teoria": [
+        "Pede range polarizado, nut advantage e vilão capped",
+        "Geometric sizing divide o stack em frações iguais",
+        "Aposta maior comporta mais bluffs"
+      ],
+      "contas": [
+        "150% do pote: 37,5% de bluffs e alpha de 60%; 200%: 40% e 66,7%",
+        "Jogo de river meio nuts, meio ar: pot rende 7,5 de 10bb; 2x pot, 8,33"
+      ],
+      "pratica": {
+        "easy": "Quem está capped",
+        "medium": "Calcular a proporção de bluffs",
+        "hard": "Overbet ou aposta média"
+      },
+      "cuidado": [
+        "Ótimo para ranges perfeitamente polarizados, que são raros"
+      ]
+    },
+    {
+      "day": 21,
+      "week": 3,
+      "title": "Revisão Semana 3",
+      "category": "MENTAL",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Jogar mãos do flop ao river com um plano.",
+      "teoria": [
+        "Revisão dos dias 15 a 20",
+        "Cada street estreita os ranges"
+      ],
+      "contas": [
+        "Proporções de value e bluff por street"
+      ],
+      "pratica": {
+        "easy": "Uma street",
+        "medium": "Plano de duas streets",
+        "hard": "Mão completa com blockers"
+      },
+      "cuidado": [
+        "Declarar stack, posição e range do vilão em cada mão"
+      ]
+    },
+    {
+      "day": 22,
+      "week": 4,
+      "title": "Estratégia 20-30 BBs",
+      "category": "PREFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Jogar com 20 a 30bb: open pequeno, re-steal e SPR baixo.",
+      "teoria": [
+        "Não é faixa de push/fold: open de 2 a 2,1bb",
+        "Pares pequenos saem das primeiras posições",
+        "Re-steal all-in contra open largo",
+        "SPR baixo: top pair pesa muito mais"
+      ],
+      "contas": [
+        "SPR no flop com open de 2,3bb e call do BB: 6,2 com 40bb e 2,9 com 20bb"
+      ],
+      "pratica": {
+        "easy": "O que muda no open",
+        "medium": "Quando o re-steal faz sentido",
+        "hard": "Pós-flop com SPR ~3"
+      },
+      "cuidado": [
+        "A descrição 'push/fold intermediário' contradiz a pesquisa: push/fold fica razoável até ~10bb"
+      ]
+    },
+    {
+      "day": 23,
+      "week": 4,
+      "title": "Estratégia de Bolha",
+      "category": "ICM",
+      "evidencia": [
+        "ICM"
+      ],
+      "objetivo": "Pressionar ou se proteger na bolha conforme o stack.",
+      "teoria": [
+        "Bubble factor: o que se perde ÷ o que se ganha em dinheiro",
+        "O stack médio diante de quem o cobre é quem mais sofre",
+        "O líder pressiona, mas também sofre contra o segundo",
+        "Stack curto pode precisar arriscar"
+      ],
+      "contas": [
+        "Equity necessária = BF/(BF+1); BF 1,6 pede 61,5% sem dinheiro morto"
+      ],
+      "pratica": {
+        "easy": "Quem deve apertar",
+        "medium": "Converter BF em equity",
+        "hard": "Shove ou call com três stacks diferentes"
+      },
+      "cuidado": [
+        "'O líder pode tudo' é mito",
+        "Dizer prêmios, stacks e range do vilão"
+      ]
+    },
+    {
+      "day": 24,
+      "week": 4,
+      "title": "Introdução ao ICM",
+      "category": "ICM",
+      "evidencia": [
+        "ICM"
+      ],
+      "objetivo": "Calcular ICM com poucos jogadores e explicar o resultado.",
+      "teoria": [
+        "Fichas não valem dinheiro de forma linear",
+        "Malmuth-Harville: 1º pela fatia das fichas, depois repete",
+        "A ficha perdida vale mais que a ganha",
+        "O modelo ignora posição, blinds e habilidade"
+      ],
+      "contas": [
+        "Stacks 5.000/2.500/1.500/1.000, prêmios 50/30/20: 37,28 / 27,73 / 20,45 / 14,54"
+      ],
+      "pratica": {
+        "easy": "Ler as equities",
+        "medium": "Calcular a chance de 1º",
+        "hard": "Comparar antes e depois de um all-in"
+      },
+      "cuidado": [
+        "O líder tem 50% das fichas e só 37% do dinheiro"
+      ]
+    },
+    {
+      "day": 25,
+      "week": 4,
+      "title": "Defesa de Blinds com Antes",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Usar o ante para defender mais e melhor.",
+      "teoria": [
+        "O ante baixa o preço do BB",
+        "A defesa fica muito larga, principalmente contra o BTN",
+        "Mãos suited e conectadas realizam melhor",
+        "Com ~10bb a defesa encolhe"
+      ],
+      "contas": [
+        "18,2% com ante contra 22,2% sem",
+        "Realizando 70%, é preciso cerca de 26% de equity bruta"
+      ],
+      "pratica": {
+        "easy": "Preço com e sem ante",
+        "medium": "Qual mão realiza melhor",
+        "hard": "Defesa por stack"
+      },
+      "cuidado": [
+        "Os percentuais de defesa vêm de fonte sem solver identificado: ensinar a direção"
+      ]
+    },
+    {
+      "day": 26,
+      "week": 4,
+      "title": "Estratégia de Mesa Final",
+      "category": "ICM",
+      "evidencia": [
+        "ICM"
+      ],
+      "objetivo": "Ajustar a agressão pelo stack relativo e pelos saltos de prêmio.",
+      "teoria": [
+        "BF muda com o par de jogadores",
+        "No pós-flop, apostas grandes viram pequenas e calls marginais viram fold",
+        "Quem cobre ganha liberdade",
+        "Stack curto tem BF menor"
+      ],
+      "contas": [
+        "Mesa de 8: 2º (37bb) contra líder (41bb) tem BF 2,06 e pede 67%; contra o short, ~53%"
+      ],
+      "pratica": {
+        "easy": "Quem sofre mais",
+        "medium": "Fichas contra dinheiro",
+        "hard": "Pós-flop com ICM"
+      },
+      "cuidado": [
+        "Números de um exemplo específico, não valem para toda mesa final"
+      ]
+    },
+    {
+      "day": 27,
+      "week": 4,
+      "title": "Flatting vs 3-Bet/Jam",
+      "category": "PREFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Escolher entre call, 3-bet e shove pelo stack.",
+      "teoria": [
+        "Stack curto e ICM reduzem o call",
+        "O BB é a exceção por causa do preço",
+        "Shove nega a realização do vilão",
+        "Fundo, o call em posição volta"
+      ],
+      "contas": [
+        "BTN 15bb contra open early, sem ICM: call 6,6% e shove 8,5%"
+      ],
+      "pratica": {
+        "easy": "Qual ação some com stack curto",
+        "medium": "BB contra SB ou BTN",
+        "hard": "Efeito do ICM"
+      },
+      "cuidado": [
+        "Não há ranges de re-jam publicados que a pesquisa tenha achado"
+      ]
+    },
+    {
+      "day": 28,
+      "week": 4,
+      "title": "Revisão Semana 4",
+      "category": "MENTAL",
+      "evidencia": [
+        "ICM"
+      ],
+      "objetivo": "Resolver spots de ICM com premiação declarada.",
+      "teoria": [
+        "Revisão dos dias 22 a 27",
+        "Sempre separar a conta em fichas da conta em dinheiro"
+      ],
+      "contas": [
+        "BF/(BF+1) e exemplo de quatro jogadores"
+      ],
+      "pratica": {
+        "easy": "Identificar a pressão",
+        "medium": "Equity necessária",
+        "hard": "Mesa final completa"
+      },
+      "cuidado": [
+        "Sem prêmios e stacks no enunciado não há resposta única"
+      ]
+    },
+    {
+      "day": 29,
+      "week": 5,
+      "title": "Player Profiling",
+      "category": "MENTAL",
+      "evidencia": [
+        "exploração"
+      ],
+      "objetivo": "Classificar o adversário e escolher o desvio da linha base.",
+      "teoria": [
+        "Tight ou loose, passivo ou agressivo",
+        "GTO é o ponto de partida",
+        "Desviar só com evidência",
+        "Todo desvio abre um contra-exploit"
+      ],
+      "contas": [
+        "VPIP e PFR descrevem o estilo; amostra pequena engana"
+      ],
+      "pratica": {
+        "easy": "Classificar o perfil",
+        "medium": "Escolher o ajuste",
+        "hard": "Ajuste com pouca informação"
+      },
+      "cuidado": [
+        "Sem amostra, voltar à linha base"
+      ]
+    },
+    {
+      "day": 30,
+      "week": 5,
+      "title": "Exploitando Nits",
+      "category": "PREFLOP",
+      "evidencia": [
+        "exploração",
+        "conta exata"
+      ],
+      "objetivo": "Ganhar dos jogadores muito tight.",
+      "teoria": [
+        "Roubar mais os blinds deles",
+        "Dar mais fold quando agridem",
+        "Menos thin value",
+        "Bluff funciona mais quando eles dão fold demais"
+      ],
+      "contas": [
+        "Open de 2,2bb lucra por si se o fold passa de 46,8% (com big blind ante)"
+      ],
+      "pratica": {
+        "easy": "Reconhecer o nit",
+        "medium": "Quando roubar",
+        "hard": "Contra o 3-bet dele"
+      },
+      "cuidado": [
+        "3-bet de nit costuma ser forte: não pagar por inércia"
+      ]
+    },
+    {
+      "day": 31,
+      "week": 5,
+      "title": "Exploitando Fish",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "exploração"
+      ],
+      "objetivo": "Ganhar de quem paga demais.",
+      "teoria": [
+        "Value bet maior e mais fino",
+        "Blefar muito menos",
+        "Isolar limps com mãos que dominam",
+        "Pot grande com mão forte"
+      ],
+      "contas": [
+        "Se o fold dele fica abaixo de s/(1+s), o bluff puro perde"
+      ],
+      "pratica": {
+        "easy": "Reconhecer a calling station",
+        "medium": "Tamanho de value",
+        "hard": "Quando ainda vale blefar"
+      },
+      "cuidado": [
+        "A descrição 'nunca blefar' exagera: blefar muito menos"
+      ]
+    },
+    {
+      "day": 32,
+      "week": 5,
+      "title": "Exploitando Maniacs",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "exploração"
+      ],
+      "objetivo": "Lidar com quem aposta e aumenta demais.",
+      "teoria": [
+        "Ampliar os bluff-catchers",
+        "Dar check com mãos fortes para ele blefar",
+        "Blefar menos",
+        "Com ICM, a variância custa dinheiro"
+      ],
+      "contas": [
+        "Se ele blefa mais que s/(1+2s), o call lucra"
+      ],
+      "pratica": {
+        "easy": "Reconhecer o maniac",
+        "medium": "Call ou raise",
+        "hard": "Maniac na bolha"
+      },
+      "cuidado": [
+        "Trapping em board com muitos draws entrega cartas de graça"
+      ]
+    },
+    {
+      "day": 33,
+      "week": 5,
+      "title": "Reads e Tells",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)",
+        "exploração"
+      ],
+      "objetivo": "Usar padrões de aposta e comportamento sem se enganar.",
+      "teoria": [
+        "Padrão de tamanho informa mais que gestos",
+        "Tempo de ação é pista fraca",
+        "Confirmar com showdown",
+        "Uma pista ajusta, não substitui a conta"
+      ],
+      "contas": [
+        "Sem contas próprias"
+      ],
+      "pratica": {
+        "easy": "Reconhecer um padrão",
+        "medium": "Pesar a pista",
+        "hard": "Pista contra preço"
+      },
+      "cuidado": [
+        "A pesquisa não cobriu tells: sem números"
+      ]
+    },
+    {
+      "day": 34,
+      "week": 5,
+      "title": "Table Selection",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Escolher o torneio certo.",
+      "teoria": [
+        "Em MTT a mesa é sorteada: escolhe-se o torneio",
+        "Field, estrutura de blinds, rake e buy-in",
+        "Horário e fadiga",
+        "Late registration muda o stack em blinds"
+      ],
+      "contas": [
+        "Rake percentual = taxa ÷ buy-in total"
+      ],
+      "pratica": {
+        "easy": "Comparar rake",
+        "medium": "Comparar estruturas",
+        "hard": "Montar a grade"
+      },
+      "cuidado": [
+        "O título fala em mesa; o conteúdo precisa falar de torneio"
+      ]
+    },
+    {
+      "day": 35,
+      "week": 5,
+      "title": "Revisão Semana 5",
+      "category": "MENTAL",
+      "evidencia": [
+        "exploração"
+      ],
+      "objetivo": "Aplicar perfis e ajustes em mãos.",
+      "teoria": [
+        "Revisão dos dias 29 a 34",
+        "Linha base primeiro, desvio depois"
+      ],
+      "contas": [
+        "Folds necessários contra cada perfil"
+      ],
+      "pratica": {
+        "easy": "Perfil",
+        "medium": "Ajuste",
+        "hard": "Mão completa contra um perfil"
+      },
+      "cuidado": [
+        "Dizer no enunciado o que se sabe do vilão"
+      ]
+    },
+    {
+      "day": 36,
+      "week": 6,
+      "title": "4-Bet e 5-Bet",
+      "category": "PREFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Decidir 4-bet e 5-bet pelo stack e pelos blockers.",
+      "teoria": [
+        "4-bet de value e bluffs com blockers, como Ax suited",
+        "Em posição o 4-bet pode ser menor",
+        "Stack médio transforma o 4-bet em shove",
+        "5-bet quase sempre é all-in"
+      ],
+      "contas": [
+        "Open 2,2, 3-bet do BB para 8, 4-bet para 18: bluff sem equity precisa de 57,5% de folds"
+      ],
+      "pratica": {
+        "easy": "Value contra bluff",
+        "medium": "Folds necessários",
+        "hard": "Stack que muda a ação"
+      },
+      "cuidado": [
+        "Sem fonte de qualidade para ranges de 4-bet: não apresentar lista como GTO"
+      ]
+    },
+    {
+      "day": 37,
+      "week": 6,
+      "title": "Squeeze Play",
+      "category": "PREFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Fazer squeeze com tamanho e mãos certos.",
+      "teoria": [
+        "O caller deixa dinheiro morto",
+        "Quem só pagou costuma estar capped",
+        "Mais callers, tamanho maior",
+        "Stack curto: shove"
+      ],
+      "contas": [
+        "Open 2,2 e um call, BB aumenta para 10bb: precisa de 56,6% de folds sem equity"
+      ],
+      "pratica": {
+        "easy": "O que é squeeze",
+        "medium": "Folds necessários",
+        "hard": "Mão e stack certos"
+      },
+      "cuidado": [
+        "Sem fonte de ranges de squeeze"
+      ]
+    },
+    {
+      "day": 38,
+      "week": 6,
+      "title": "Steals e Resteal",
+      "category": "PREFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Roubar blinds e devolver o roubo na hora certa.",
+      "teoria": [
+        "O ante torna o steal mais lucrativo",
+        "Quanto mais perto do BTN, mais steal",
+        "Re-steal contra quem abre largo",
+        "Blockers ajudam o re-steal"
+      ],
+      "contas": [
+        "Open de 2,2bb: 46,8% de folds com ante, 59,5% sem"
+      ],
+      "pratica": {
+        "easy": "Folds necessários",
+        "medium": "Posição do steal",
+        "hard": "Re-steal por stack"
+      },
+      "cuidado": [
+        "A defesa real do adversário manda mais que a conta mínima"
+      ]
+    },
+    {
+      "day": 39,
+      "week": 6,
+      "title": "Limp-Raise e Limp-Call",
+      "category": "PREFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Saber quando o limp faz parte de uma boa estratégia.",
+      "teoria": [
+        "No SB de MTT o limp é comum",
+        "Com ~14bb um solver usa limp até no UTG, com AA e KK",
+        "Range de limp precisa de mãos fortes para se proteger",
+        "Limp-raise e limp-call têm mãos diferentes"
+      ],
+      "contas": [
+        "UTG 14bb num estudo: limp 4,6% e min-raise 7,5%"
+      ],
+      "pratica": {
+        "easy": "Quando o limp existe",
+        "medium": "Proteger o range",
+        "hard": "Limp-raise ou limp-call"
+      },
+      "cuidado": [
+        "A conclusão 'limp é ruim fora do SB' é de cash 100bb: não aplicar a stack curto"
+      ]
+    },
+    {
+      "day": 40,
+      "week": 6,
+      "title": "Multi-Way Pré-Flop",
+      "category": "PREFLOP",
+      "evidencia": [
+        "direção de solver",
+        "conta exata"
+      ],
+      "objetivo": "Ajustar o pré-flop quando há vários jogadores.",
+      "teoria": [
+        "Com 3 ou mais não há garantia GTO",
+        "Mãos que fazem nuts sobem de valor",
+        "O preço melhora e a realização piora",
+        "Squeeze maior"
+      ],
+      "contas": [
+        "BB contra open 2,2 e um call, com ante: 14,8%"
+      ],
+      "pratica": {
+        "easy": "Preço multiway",
+        "medium": "Qual mão ganha valor",
+        "hard": "Call, squeeze ou fold"
+      },
+      "cuidado": [
+        "Preço bom não salva mão dominada"
+      ]
+    },
+    {
+      "day": 41,
+      "week": 6,
+      "title": "Ajustes por Stack Depth",
+      "category": "MATH",
+      "evidencia": [
+        "direção de solver",
+        "conta exata"
+      ],
+      "objetivo": "Mudar a estratégia conforme o stack.",
+      "teoria": [
+        "O SPR define quanto uma mão média pode investir",
+        "Fundo, suited e conectadas valem mais",
+        "Curto, cartas altas e shove",
+        "Geometric sizing"
+      ],
+      "contas": [
+        "SPR 4 em duas streets: pot e pot",
+        "SPR 6,2 com 40bb e 2,9 com 20bb"
+      ],
+      "pratica": {
+        "easy": "Calcular SPR",
+        "medium": "Que mão sobe ou desce",
+        "hard": "Plano de apostas pelo stack"
+      },
+      "cuidado": [
+        "Não usar o range de 100bb com 20bb"
+      ]
+    },
+    {
+      "day": 42,
+      "week": 6,
+      "title": "Revisão Semana 6",
+      "category": "MENTAL",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Revisar o pré-flop avançado.",
+      "teoria": [
+        "Revisão dos dias 36 a 41",
+        "Stack e posição antes da mão"
+      ],
+      "contas": [
+        "Alpha de 4-bet, squeeze e steal"
+      ],
+      "pratica": {
+        "easy": "Uma ação",
+        "medium": "Ação e tamanho",
+        "hard": "Mão com stack e posição variáveis"
+      },
+      "cuidado": [
+        "Sem listas de solver inventadas"
+      ]
+    },
+    {
+      "day": 43,
+      "week": 7,
+      "title": "C-Bet em Multi-Way",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Apostar menos e melhor em pote multiway.",
+      "teoria": [
+        "O agressor dá check mais vezes",
+        "Apostas grandes quase somem",
+        "A defesa se divide entre os jogadores",
+        "Bluff precisa de equity"
+      ],
+      "contas": [
+        "Estudo 100bb: check 11% mais vezes; pot-size cai de 18% para 1,3%"
+      ],
+      "pratica": {
+        "easy": "Mais ou menos c-bet",
+        "medium": "Qual mão aposta",
+        "hard": "Board e posição multiway"
+      },
+      "cuidado": [
+        "Amostra pequena de um estudo; dizer a premissa"
+      ]
+    },
+    {
+      "day": 44,
+      "week": 7,
+      "title": "Range Advantage no Flop",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Identificar quem tem vantagem de range e de nuts.",
+      "teoria": [
+        "Range advantage: mais equity no conjunto",
+        "Nut advantage: mais mãos muito fortes",
+        "Podem estar com jogadores diferentes",
+        "Assento do agressor muda a força do range"
+      ],
+      "contas": [
+        "Exemplo 7-6-5 (range de call suposto): CO 49,7% e BB com mais straights"
+      ],
+      "pratica": {
+        "easy": "Definir os dois",
+        "medium": "Quem tem cada um",
+        "hard": "Converter em frequência e tamanho"
+      },
+      "cuidado": [
+        "A simulação usa um range suposto: declarar"
+      ]
+    },
+    {
+      "day": 45,
+      "week": 7,
+      "title": "Tamanhos de Aposta no Flop",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver",
+        "conta exata"
+      ],
+      "objetivo": "Escolher o tamanho da aposta no flop.",
+      "teoria": [
+        "Pequeno em board seco ou pareado",
+        "Maior e polarizado quando há straight possível, como tendência",
+        "Em pote 3-bet em posição os tamanhos caem",
+        "Overbet pede nut advantage"
+      ],
+      "contas": [
+        "Alpha e MDF por tamanho"
+      ],
+      "pratica": {
+        "easy": "Tamanho em board seco",
+        "medium": "Pote 3-bet",
+        "hard": "Dois tamanhos no mesmo board"
+      },
+      "cuidado": [
+        "Fontes divergem sobre o tamanho em boards baixos conectados"
+      ]
+    },
+    {
+      "day": 46,
+      "week": 7,
+      "title": "Slow Playing",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Saber quando o check com mão forte rende mais.",
+      "teoria": [
+        "Check protege o range de check",
+        "Vale quando você bloqueia o que pagaria",
+        "Board seco aceita mais slow play",
+        "Board com draws pede aposta"
+      ],
+      "contas": [
+        "Compare o EV das duas linhas, não o medo"
+      ],
+      "pratica": {
+        "easy": "O que é slow play",
+        "medium": "Board bom ou ruim",
+        "hard": "Slow play contra range polarizado"
+      },
+      "cuidado": [
+        "Não é regra para toda mão forte"
+      ]
+    },
+    {
+      "day": 47,
+      "week": 7,
+      "title": "Semi-Bluffs no Flop",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Usar draws para pressionar com a conta certa.",
+      "teoria": [
+        "Semi-bluff ganha pelo fold e pela equity",
+        "Quanto mais equity, menos folds precisa",
+        "Nem todo draw deve apostar",
+        "Blockers e backdoors desempatam"
+      ],
+      "contas": [
+        "Shove de pot: 35% de equity já lucra sem fold; 20% precisa de 28,6%",
+        "Flush draw: 35,0% vendo turn e river"
+      ],
+      "pratica": {
+        "easy": "Contar outs",
+        "medium": "Folds necessários",
+        "hard": "Apostar, pagar ou desistir"
+      },
+      "cuidado": [
+        "A conta de shove supõe all-in; com stack atrás muda"
+      ]
+    },
+    {
+      "day": 48,
+      "week": 7,
+      "title": "Board Coverage e Equity",
+      "category": "MATH",
+      "evidencia": [
+        "direção de solver",
+        "conta exata"
+      ],
+      "objetivo": "Ter mãos que acertam boards diferentes.",
+      "teoria": [
+        "Cobertura evita ficar capped",
+        "Suited connectors cobrem boards médios",
+        "Cobertura vale mais com stack fundo",
+        "Range muito estreito fica previsível"
+      ],
+      "contas": [
+        "Combos por categoria no board"
+      ],
+      "pratica": {
+        "easy": "O que é cobertura",
+        "medium": "Onde o range não acerta",
+        "hard": "Ajuste de range"
+      },
+      "cuidado": [
+        "Direção conceitual, sem frequência medida"
+      ]
+    },
+    {
+      "day": 49,
+      "week": 7,
+      "title": "Revisão Semana 7",
+      "category": "MENTAL",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Revisar flops e frequências.",
+      "teoria": [
+        "Revisão dos dias 43 a 48",
+        "Ranges, posição, board, SPR, jogadores"
+      ],
+      "contas": [
+        "Alpha, MDF e combos"
+      ],
+      "pratica": {
+        "easy": "Ler o flop",
+        "medium": "Frequência e tamanho",
+        "hard": "Spot multiway ou 3-bet"
+      },
+      "cuidado": [
+        "Frequências sempre como aproximação"
+      ]
+    },
+    {
+      "day": 50,
+      "week": 8,
+      "title": "Turn Card Analysis",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Classificar o turn e ver quem ele ajuda.",
+      "teoria": [
+        "Blank, completa draw, pareia, overcard",
+        "O turn muda nuts e equity",
+        "Sua história no flop limita o range",
+        "SPR decide o que ainda cabe"
+      ],
+      "contas": [
+        "Exemplo T-7-2: o Ás é o pior turn para o BB"
+      ],
+      "pratica": {
+        "easy": "Classificar o turn",
+        "medium": "Quem melhorou",
+        "hard": "Nova frequência e tamanho"
+      },
+      "cuidado": [
+        "Exemplo de cash 100bb"
+      ]
+    },
+    {
+      "day": 51,
+      "week": 8,
+      "title": "Second Barrel Strategy",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Decidir o segundo barrel.",
+      "teoria": [
+        "Continuar com value forte e bluffs com equity",
+        "Dar check com mãos médias",
+        "Turn que dá nuts ao vilão freia",
+        "Planejar o river antes"
+      ],
+      "contas": [
+        "Proporção de value maior que no flop"
+      ],
+      "pratica": {
+        "easy": "Apostar ou dar check",
+        "medium": "Qual bluff continua",
+        "hard": "Plano até o river"
+      },
+      "cuidado": [
+        "Sem frequência de turn específica de MTT"
+      ]
+    },
+    {
+      "day": 52,
+      "week": 8,
+      "title": "Turn Check-Raise",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver",
+        "conta exata"
+      ],
+      "objetivo": "Usar o check-raise no turn com o range certo.",
+      "teoria": [
+        "Range polarizado: nuts e draws fortes",
+        "SPR baixo transforma em all-in",
+        "Bloquear o value do vilão ajuda",
+        "Linha mais rara que no flop"
+      ],
+      "contas": [
+        "Folds necessários = risco ÷ (risco + pote antes do raise)"
+      ],
+      "pratica": {
+        "easy": "Value ou bluff",
+        "medium": "Folds necessários",
+        "hard": "SPR e blockers"
+      },
+      "cuidado": [
+        "Sem dado de frequência: dizer que é qualitativo"
+      ]
+    },
+    {
+      "day": 53,
+      "week": 8,
+      "title": "Pot Control no Turn",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Frear com mãos médias pelo motivo certo.",
+      "teoria": [
+        "Range condensado prefere check",
+        "Showdown value tem valor",
+        "Check em posição controla o pote",
+        "Check não é rendição"
+      ],
+      "contas": [
+        "Apostar por value só com mais de 50% quando paga, sem raise"
+      ],
+      "pratica": {
+        "easy": "Que mão é média",
+        "medium": "Apostar ou dar check",
+        "hard": "Check e decisão no river"
+      },
+      "cuidado": [
+        "Medo não é critério: comparar o EV"
+      ]
+    },
+    {
+      "day": 54,
+      "week": 8,
+      "title": "Float Play",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Pagar no flop para tomar o pote depois, com plano.",
+      "teoria": [
+        "Float pede posição",
+        "Backdoor draws e overcards dão equity",
+        "Plano: o que fazer no turn",
+        "Em posição a defesa fica perto do MDF"
+      ],
+      "contas": [
+        "Contra 1/3 do pote o MDF é 75%; contra meio pote, 66,7%"
+      ],
+      "pratica": {
+        "easy": "O que é float",
+        "medium": "Escolher a mão",
+        "hard": "Turn depois do float"
+      },
+      "cuidado": [
+        "MDF não é cota por mão"
+      ]
+    },
+    {
+      "day": 55,
+      "week": 8,
+      "title": "Flush e Straight Draws",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Jogar flush e straight draws no turn com preço correto.",
+      "teoria": [
+        "Contar outs limpos",
+        "Pagar pelo preço ou por implied odds",
+        "Semi-bluff como alternativa",
+        "Draw ao nuts contra draw dominado"
+      ],
+      "contas": [
+        "Com uma carta: 4 outs 8,7%; 8 outs 17,4%; 9 outs 19,6%; 15 outs 32,6% (no river)"
+      ],
+      "pratica": {
+        "easy": "Contar outs",
+        "medium": "Preço contra equity",
+        "hard": "Draw com board pareado"
+      },
+      "cuidado": [
+        "Com board pareado há outs que não ganham"
+      ]
+    },
+    {
+      "day": 56,
+      "week": 8,
+      "title": "Revisão Semana 8",
+      "category": "MENTAL",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Resolver spots de turn.",
+      "teoria": [
+        "Revisão dos dias 50 a 55",
+        "O turn define o que o river pode ser"
+      ],
+      "contas": [
+        "Preço, semi-bluff e combos"
+      ],
+      "pratica": {
+        "easy": "Classificar",
+        "medium": "Decidir",
+        "hard": "Planejar o river"
+      },
+      "cuidado": [
+        "Declarar SPR e ranges"
+      ]
+    },
+    {
+      "day": 57,
+      "week": 9,
+      "title": "River Bet Sizing Avançado",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Escolher o tamanho no river pela composição do range.",
+      "teoria": [
+        "Polarizado aposta grande",
+        "Linear ou médio aposta pequeno",
+        "Thin value pede tamanho que mãos piores paguem",
+        "Geometric sizing planeja desde o flop"
+      ],
+      "contas": [
+        "Tabela de value : bluff por tamanho"
+      ],
+      "pratica": {
+        "easy": "Grande ou pequeno",
+        "medium": "Proporção de bluffs",
+        "hard": "Dois tamanhos no mesmo spot"
+      },
+      "cuidado": [
+        "Convenção: 'linear' é das melhores para baixo"
+      ]
+    },
+    {
+      "day": 58,
+      "week": 9,
+      "title": "Frequência de Blefe no River",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Separar a defesa (MDF) da frequência de bluff.",
+      "teoria": [
+        "MDF é de quem defende: 1/(1+s)",
+        "Fração de bluffs é de quem aposta: s/(1+2s)",
+        "Alpha: folds que o bluff puro precisa",
+        "MDF muda com equity e valor de check dos bluffs"
+      ],
+      "contas": [
+        "Meio pote: MDF 66,7% e 25% de bluffs; pot: 50% e 33,3%"
+      ],
+      "pratica": {
+        "easy": "Qual número usar",
+        "medium": "Calcular value : bluff",
+        "hard": "Quando o MDF não vale"
+      },
+      "cuidado": [
+        "A descrição 'a regra do MDF' mistura os dois lados: ajustar o texto"
+      ]
+    },
+    {
+      "day": 59,
+      "week": 9,
+      "title": "River Check-Raise Bluff",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Usar o check-raise de bluff no river com critério.",
+      "teoria": [
+        "Linha rara",
+        "Pede blockers do value do vilão",
+        "Sua linha precisa conter value",
+        "Contra quem não dá fold, não fazer"
+      ],
+      "contas": [
+        "Pote 100, aposta 60, raise para 200: 55,6% de folds"
+      ],
+      "pratica": {
+        "easy": "Folds necessários",
+        "medium": "Escolher o blocker",
+        "hard": "A história é coerente?"
+      },
+      "cuidado": [
+        "Sem frequência de solver"
+      ]
+    },
+    {
+      "day": 60,
+      "week": 9,
+      "title": "Triple Barrel Bluffs",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Blefar em três streets com história coerente.",
+      "teoria": [
+        "Mãos sem showdown value",
+        "Equity no flop e turn, blocker no river",
+        "Mais bluffs cedo, menos no river",
+        "Desistir também é plano"
+      ],
+      "contas": [
+        "Apostando pot: value de 29,6%, 44,4% e 66,7% por street"
+      ],
+      "pratica": {
+        "easy": "Candidato a bluff",
+        "medium": "Seguir no turn",
+        "hard": "Triple barrel ou desistir"
+      },
+      "cuidado": [
+        "A regra um terço, metade, dois terços vale só para tamanhos grandes"
+      ]
+    },
+    {
+      "day": 61,
+      "week": 9,
+      "title": "Thin Value no River",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Apostar fino sem se expor.",
+      "teoria": [
+        "Mais de 50% quando paga",
+        "Tamanho pequeno amplia o call",
+        "Blank facilita o thin value",
+        "Fora de posição o raise pesa"
+      ],
+      "contas": [
+        "Pagam 10 combos: ganhando de 6, aposta vale; de 4, não"
+      ],
+      "pratica": {
+        "easy": "Value ou check",
+        "medium": "Escolher o tamanho",
+        "hard": "Thin value fora de posição"
+      },
+      "cuidado": [
+        "Contar combos que pagam, não os que existem"
+      ]
+    },
+    {
+      "day": 62,
+      "week": 9,
+      "title": "Jam Lines no River",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Saber quando o all-in no river rende mais.",
+      "teoria": [
+        "Range polarizado e nut advantage",
+        "Vilão capped",
+        "Bluffs com blockers",
+        "O ICM reduz o all-in"
+      ],
+      "contas": [
+        "Pot 10, 40bb atrás, 40% de nuts: pot no turn e pot no river rendem 9,0bb; um shove único, 7,2bb"
+      ],
+      "pratica": {
+        "easy": "Quando shovar",
+        "medium": "Proporção de bluffs",
+        "hard": "Shove ou aposta menor"
+      },
+      "cuidado": [
+        "O exemplo é de um jogo simplificado"
+      ]
+    },
+    {
+      "day": 63,
+      "week": 9,
+      "title": "Revisão Semana 9",
+      "category": "MENTAL",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Resolver spots completos de river.",
+      "teoria": [
+        "Revisão dos dias 57 a 62",
+        "Contar combos de value e bluff"
+      ],
+      "contas": [
+        "Tabela de alpha, MDF e value : bluff"
+      ],
+      "pratica": {
+        "easy": "Preço",
+        "medium": "Combos",
+        "hard": "Decisão com blockers"
+      },
+      "cuidado": [
+        "Ranges declarados no enunciado"
+      ]
+    },
+    {
+      "day": 64,
+      "week": 10,
+      "title": "Introdução ao GTO",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Explicar o que é GTO e o que ele não garante.",
+      "teoria": [
+        "Equilíbrio de Nash e exploitability",
+        "Não perder em média só vale com dois jogadores e soma zero",
+        "Em MTT é uma linha base aproximada",
+        "Pedra, papel e tesoura como imagem"
+      ],
+      "contas": [
+        "Jogo de river: o vilão paga metade, 1/3 das apostas é bluff e você leva 7,5 de 10bb"
+      ],
+      "pratica": {
+        "easy": "Definições",
+        "medium": "O jogo de river",
+        "hard": "Onde a garantia some"
+      },
+      "cuidado": [
+        "No-limit hold'em não está resolvido"
+      ]
+    },
+    {
+      "day": 65,
+      "week": 10,
+      "title": "Frequency-Based Thinking",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Pensar em range e frequência, não em uma mão.",
+      "teoria": [
+        "Estratégia é a regra para todas as mãos",
+        "Frequências escondem a mão",
+        "Alpha e MDF ligam os dois lados",
+        "Aleatorizar na prática"
+      ],
+      "contas": [
+        "MDF e alpha somam 100%"
+      ],
+      "pratica": {
+        "easy": "Range ou mão",
+        "medium": "Frequência de defesa",
+        "hard": "Montar o range de aposta"
+      },
+      "cuidado": [
+        "Frequência exata importa menos que a direção"
+      ]
+    },
+    {
+      "day": 66,
+      "week": 10,
+      "title": "Mixed Strategies",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Entender por que o solver mistura ações.",
+      "teoria": [
+        "Ações misturadas têm o mesmo EV",
+        "A mistura deixa o vilão indiferente",
+        "O empate é com a alternativa, não com zero",
+        "Ação de 0% com EV menor é o erro real"
+      ],
+      "contas": [
+        "Jogo de river: bluff vale o mesmo que desistir; call, o mesmo que fold"
+      ],
+      "pratica": {
+        "easy": "Por que misturar",
+        "medium": "Qual erro custa",
+        "hard": "Calcular a indiferença"
+      },
+      "cuidado": [
+        "GTO não lucra com todo erro do vilão"
+      ]
+    },
+    {
+      "day": 67,
+      "week": 10,
+      "title": "GTO vs Exploitative",
+      "category": "MENTAL",
+      "evidencia": [
+        "exploração",
+        "direção de solver"
+      ],
+      "objetivo": "Decidir quando sair do equilíbrio.",
+      "teoria": [
+        "Equilíbrio protege; exploit ganha mais",
+        "Desvio pede evidência",
+        "Risco de contra-exploit",
+        "Com ICM, o erro do vilão pode custar a você"
+      ],
+      "contas": [
+        "Exemplo ICM: GTO perde ~US$ 354 contra calling station e ganha ~US$ 58 contra nit"
+      ],
+      "pratica": {
+        "easy": "Seguir ou desviar",
+        "medium": "Direção do desvio",
+        "hard": "Exploit sob ICM"
+      },
+      "cuidado": [
+        "Número de um experimento específico"
+      ]
+    },
+    {
+      "day": 68,
+      "week": 10,
+      "title": "Usando Solvers",
+      "category": "MATH",
+      "evidencia": [
+        "direção de solver"
+      ],
+      "objetivo": "Ler a saída de um solver sem se enganar.",
+      "teoria": [
+        "CFR em linguagem simples",
+        "O solver resolve a árvore e os ranges que recebeu",
+        "Precisão vale só para o pedaço resolvido",
+        "Frequência na tela pode ignorar remoção de cartas"
+      ],
+      "contas": [
+        "0,3% de um pote de 5,5bb são 0,017bb"
+      ],
+      "pratica": {
+        "easy": "O que é uma solução",
+        "medium": "Erro de leitura",
+        "hard": "Solução errada para o spot"
+      },
+      "cuidado": [
+        "Texto genérico para qualquer solver, não só PioSolver"
+      ]
+    },
+    {
+      "day": 69,
+      "week": 10,
+      "title": "Node Locking",
+      "category": "MATH",
+      "evidencia": [
+        "exploração",
+        "direção de solver"
+      ],
+      "objetivo": "Entender node locking e seus riscos.",
+      "teoria": [
+        "Travar a frequência do vilão num ponto",
+        "O solver responde com o exploit máximo",
+        "Travamento errado gera resposta errada",
+        "Usar só com amostra"
+      ],
+      "contas": [
+        "Se o vilão dá fold acima do alpha, todo bluff lucra"
+      ],
+      "pratica": {
+        "easy": "O que é node locking",
+        "medium": "Efeito de um travamento",
+        "hard": "Quando não confiar"
+      },
+      "cuidado": [
+        "A pesquisa não leu fonte específica: pesquisar antes de escrever"
+      ]
+    },
+    {
+      "day": 70,
+      "week": 10,
+      "title": "Revisão Semana 10",
+      "category": "MENTAL",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Aplicar GTO em spots.",
+      "teoria": [
+        "Revisão dos dias 64 a 69",
+        "Linha base, evidência, desvio"
+      ],
+      "contas": [
+        "Indiferença, MDF, alpha"
+      ],
+      "pratica": {
+        "easy": "Conceito",
+        "medium": "Aplicação",
+        "hard": "Exploit justificado"
+      },
+      "cuidado": [
+        "Não tratar frequência como lei"
+      ]
+    },
+    {
+      "day": 71,
+      "week": 11,
+      "title": "ICM Avançado",
+      "category": "ICM",
+      "evidencia": [
+        "ICM"
+      ],
+      "objetivo": "Ver quando chip EV e $EV divergem.",
+      "teoria": [
+        "Risk premium",
+        "BF muda com cada adversário",
+        "No pós-flop as apostas encolhem",
+        "FGS corrige só em parte"
+      ],
+      "contas": [
+        "Mesa de 4: BF 2,91 pede 74,4%; 1,80 pede 64,2%; 1,29 pede 56,4%"
+      ],
+      "pratica": {
+        "easy": "Fichas ou dinheiro",
+        "medium": "Equity por adversário",
+        "hard": "Pós-flop sob ICM"
+      },
+      "cuidado": [
+        "ICM ignora posição e blinds futuros"
+      ]
+    },
+    {
+      "day": 72,
+      "week": 11,
+      "title": "Nash em Push/Fold",
+      "category": "ICM",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Usar a tabela Nash de push/fold sabendo o que ela cobre.",
+      "teoria": [
+        "Equilíbrio do jogo restrito a all-in ou fold",
+        "Boa simplificação até ~10bb",
+        "Quem shova usa mais mãos que quem paga, de 5bb para cima",
+        "Ante alarga os dois ranges"
+      ],
+      "contas": [
+        "10bb sem ante: SB shova 58,4% e BB paga 37,3%"
+      ],
+      "pratica": {
+        "easy": "Ler a tabela",
+        "medium": "Shove e call",
+        "hard": "Quando a tabela não vale"
+      },
+      "cuidado": [
+        "A tabela livre é heads-up, sem big blind ante e sem ICM",
+        "A descrição diz 'abaixo de 15bb': avisar na lição",
+        "Conferir a licença antes de publicar a tabela"
+      ]
+    },
+    {
+      "day": 73,
+      "week": 11,
+      "title": "ICM em Satélites",
+      "category": "ICM",
+      "evidencia": [
+        "ICM"
+      ],
+      "objetivo": "Jogar satélite, onde sobreviver vale a vaga.",
+      "teoria": [
+        "Prêmios iguais mudam tudo",
+        "Acumular depois da vaga garantida quase não paga",
+        "Fold de AA pode ser correto",
+        "Quem cobre pressiona"
+      ],
+      "contas": [
+        "3 vagas, 4 jogadores, stacks 5.000/2.500/1.500/1.000, vaga 100: 95,88 / 85,07 / 68,91 / 50,14"
+      ],
+      "pratica": {
+        "easy": "O que muda no satélite",
+        "medium": "Quem deve arriscar",
+        "hard": "Fold de mão forte"
+      },
+      "cuidado": [
+        "Só vale com vaga e stacks declarados"
+      ]
+    },
+    {
+      "day": 74,
+      "week": 11,
+      "title": "Acumulação vs Sobrevivência",
+      "category": "ICM",
+      "evidencia": [
+        "ICM"
+      ],
+      "objetivo": "Equilibrar acumular e sobreviver sem regra cega.",
+      "teoria": [
+        "ICM existe desde cedo, pequeno",
+        "A pressão cresce perto dos saltos",
+        "Stack grande acumula também no final",
+        "Stack curto às vezes precisa arriscar"
+      ],
+      "contas": [
+        "Sit-and-go de 10: pagar all-in na primeira mão já pede 54%"
+      ],
+      "pratica": {
+        "easy": "Fase do torneio",
+        "medium": "Equity necessária",
+        "hard": "Decisão por stack"
+      },
+      "cuidado": [
+        "'Acumule cedo, sobreviva tarde' simplifica demais"
+      ]
+    },
+    {
+      "day": 75,
+      "week": 11,
+      "title": "Bankroll Management",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Proteger o bankroll da variância de torneio.",
+      "teoria": [
+        "MTT tem variância alta",
+        "Bankroll separado do dinheiro da vida",
+        "Regra de descer de buy-in",
+        "Registrar resultados"
+      ],
+      "contas": [
+        "ROI = (prêmios − buy-ins) ÷ buy-ins"
+      ],
+      "pratica": {
+        "easy": "Calcular ROI",
+        "medium": "Escolher o buy-in",
+        "hard": "Downswing e limite"
+      },
+      "cuidado": [
+        "Número de buy-ins recomendado exige fonte: pesquisar antes de afirmar"
+      ]
+    },
+    {
+      "day": 76,
+      "week": 11,
+      "title": "Deal Making",
+      "category": "ICM",
+      "evidencia": [
+        "ICM"
+      ],
+      "objetivo": "Negociar um deal sabendo quanto vale o seu stack.",
+      "teoria": [
+        "Chip chop favorece o líder",
+        "ICM chop segue as equities",
+        "Quem joga melhor pode recusar",
+        "Combinar o que fica para o 1º"
+      ],
+      "contas": [
+        "Prêmios 50/30/20: ICM 37,28 / 27,73 / 20,45 / 14,54; proporcional às fichas 50 / 25 / 15 / 10"
+      ],
+      "pratica": {
+        "easy": "Ler uma proposta",
+        "medium": "Comparar os dois métodos",
+        "hard": "Aceitar ou jogar"
+      },
+      "cuidado": [
+        "Regras de deal variam por casa e site"
+      ]
+    },
+    {
+      "day": 77,
+      "week": 11,
+      "title": "Revisão Semana 11",
+      "category": "MENTAL",
+      "evidencia": [
+        "ICM"
+      ],
+      "objetivo": "Resolver spots de ICM avançado.",
+      "teoria": [
+        "Revisão dos dias 71 a 76",
+        "Prêmios, stacks e ranges sempre declarados"
+      ],
+      "contas": [
+        "BF e equities"
+      ],
+      "pratica": {
+        "easy": "Fichas ou dinheiro",
+        "medium": "Equity necessária",
+        "hard": "Final com deal ou satélite"
+      },
+      "cuidado": [
+        "Não misturar chip EV e $EV na mesma resposta"
+      ]
+    },
+    {
+      "day": 78,
+      "week": 12,
+      "title": "Gestão de Downswings",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Atravessar um downswing sem estragar o jogo.",
+      "teoria": [
+        "Variância não é prova de erro",
+        "Revisar decisões, não resultados",
+        "Ajustar volume e buy-in",
+        "Saber pedir ajuda"
+      ],
+      "contas": [
+        "Perder 4 coinflips seguidos tem 6,25% de chance"
+      ],
+      "pratica": {
+        "easy": "Variância ou erro",
+        "medium": "Plano de ação",
+        "hard": "Decisão sob pressão"
+      },
+      "cuidado": [
+        "Sem GTO aqui"
+      ]
+    },
+    {
+      "day": 79,
+      "week": 12,
+      "title": "Mindfulness e Flow State",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Manter atenção em sessões longas.",
+      "teoria": [
+        "Pausas programadas",
+        "Respiração e retorno à decisão",
+        "Sono e alimentação",
+        "Menos mesas quando a atenção cai"
+      ],
+      "contas": [
+        "Sem contas próprias"
+      ],
+      "pratica": {
+        "easy": "Reconhecer distração",
+        "medium": "Escolher a pausa",
+        "hard": "Sessão longa na mesa final"
+      },
+      "cuidado": [
+        "Não prometer 'flow' como técnica garantida"
+      ]
+    },
+    {
+      "day": 80,
+      "week": 12,
+      "title": "Estudo vs Volume",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Dividir o tempo entre estudar e jogar.",
+      "teoria": [
+        "Objetivo de estudo por semana",
+        "Revisar o que se jogou",
+        "Um tema por vez",
+        "Medir progresso por decisões"
+      ],
+      "contas": [
+        "Sem proporção universal"
+      ],
+      "pratica": {
+        "easy": "Montar o plano",
+        "medium": "Priorizar um leak",
+        "hard": "Ajustar o plano"
+      },
+      "cuidado": [
+        "Qualquer divisão em percentual é sugestão, não regra"
+      ]
+    },
+    {
+      "day": 81,
+      "week": 12,
+      "title": "Hand History Review",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)",
+        "conta exata"
+      ],
+      "objetivo": "Revisar mãos com um roteiro.",
+      "teoria": [
+        "Anotar formato, ante, stacks, ranges e fichas ou ICM",
+        "Decidir antes de olhar o resultado",
+        "Priorizar potes grandes e dúvidas",
+        "Comparar com solver quando houver"
+      ],
+      "contas": [
+        "Equity necessária e combos em cada revisão"
+      ],
+      "pratica": {
+        "easy": "O que anotar",
+        "medium": "Achar o erro",
+        "hard": "Revisão completa"
+      },
+      "cuidado": [
+        "Não julgar pela carta que veio"
+      ]
+    },
+    {
+      "day": 82,
+      "week": 12,
+      "title": "Leaks Mais Comuns",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "exploração",
+        "conta exata"
+      ],
+      "objetivo": "Identificar os vazamentos mais prováveis.",
+      "teoria": [
+        "Pagar demais no river",
+        "Dar fold demais no BB com ante",
+        "C-bet automática em qualquer board",
+        "Ignorar stack e ICM"
+      ],
+      "contas": [
+        "Preço do BB: 18,2%; bluff-catch de pot: 33,3%"
+      ],
+      "pratica": {
+        "easy": "Reconhecer o leak",
+        "medium": "Corrigir",
+        "hard": "Priorizar entre dois"
+      },
+      "cuidado": [
+        "Não há ranking medido de leaks: apresentar como checklist"
+      ]
+    },
+    {
+      "day": 83,
+      "week": 12,
+      "title": "Construindo uma Rotina",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Montar uma rotina de dia de poker.",
+      "teoria": [
+        "Aquecimento, sessão, encerramento",
+        "Limites antes de começar",
+        "Registro curto",
+        "Descanso"
+      ],
+      "contas": [
+        "Sem contas próprias"
+      ],
+      "pratica": {
+        "easy": "Ordenar a rotina",
+        "medium": "Imprevisto",
+        "hard": "Ajustar a rotina"
+      },
+      "cuidado": [
+        "Sem GTO aqui"
+      ]
+    },
+    {
+      "day": 84,
+      "week": 12,
+      "title": "Revisão Semana 12",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Escolher os próprios leaks e um plano.",
+      "teoria": [
+        "Revisão dos dias 78 a 83",
+        "Um leak, uma métrica, um prazo"
+      ],
+      "contas": [
+        "Contas dos temas escolhidos"
+      ],
+      "pratica": {
+        "easy": "Nomear o leak",
+        "medium": "Plano",
+        "hard": "Acompanhar"
+      },
+      "cuidado": [
+        "Autoavaliação, não diagnóstico"
+      ]
+    },
+    {
+      "day": 85,
+      "week": 13,
+      "title": "Teoria dos Jogos",
+      "category": "MATH",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Usar melhor resposta, dominância e metagame.",
+      "teoria": [
+        "Estratégia, payoff e melhor resposta",
+        "Dominância",
+        "Equilíbrio e exploração",
+        "Ajuste e contra-ajuste"
+      ],
+      "contas": [
+        "Pedra, papel e tesoura e o jogo de river"
+      ],
+      "pratica": {
+        "easy": "Definições",
+        "medium": "Melhor resposta",
+        "hard": "Ciclo de exploit"
+      },
+      "cuidado": [
+        "Com 3 ou mais jogadores o equilíbrio não protege"
+      ]
+    },
+    {
+      "day": 86,
+      "week": 13,
+      "title": "Poker Heads-Up",
+      "category": "PREFLOP",
+      "evidencia": [
+        "direção de solver",
+        "conta exata"
+      ],
+      "objetivo": "Jogar heads-up, onde os ranges alargam muito.",
+      "teoria": [
+        "O SB é o botão: age primeiro pré-flop e por último depois",
+        "Ranges muito mais largos",
+        "Sem bounty, a garantia do GTO volta no heads-up final",
+        "Push/fold Nash com stack curto"
+      ],
+      "contas": [
+        "10bb sem ante: SB shova 58,4% e BB paga 37,3%"
+      ],
+      "pratica": {
+        "easy": "Ordem de ação",
+        "medium": "Defesa do BB",
+        "hard": "Stack curto"
+      },
+      "cuidado": [
+        "Este dia não tem replay animado"
+      ]
+    },
+    {
+      "day": 87,
+      "week": 13,
+      "title": "Short Deck Hold'em",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata"
+      ],
+      "objetivo": "Entender o que muda com 36 cartas.",
+      "teoria": [
+        "Saem as cartas 2 a 5",
+        "Equities e outs mudam",
+        "Ordem das mãos muda conforme a regra da casa",
+        "A-6-7-8-9 pode formar straight"
+      ],
+      "contas": [
+        "630 combos: 54 de pares, 144 suited, 432 offsuit"
+      ],
+      "pratica": {
+        "easy": "Regras",
+        "medium": "Outs",
+        "hard": "Mão forte relativa"
+      },
+      "cuidado": [
+        "Não pesquisado: confirmar regras e equities antes de escrever",
+        "Este dia não tem replay animado"
+      ]
+    },
+    {
+      "day": 88,
+      "week": 13,
+      "title": "Live Poker Adjustments",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Adaptar o jogo ao poker ao vivo.",
+      "teoria": [
+        "Ritmo mais lento",
+        "Mais limps e potes multiway são comuns",
+        "Regras de anúncio e fichas",
+        "Paciência e imagem de mesa"
+      ],
+      "contas": [
+        "Preço multiway do dia 40"
+      ],
+      "pratica": {
+        "easy": "Regras de mesa",
+        "medium": "Ajuste de range",
+        "hard": "Spot multiway ao vivo"
+      },
+      "cuidado": [
+        "São tendências, sem números"
+      ]
+    },
+    {
+      "day": 89,
+      "week": 13,
+      "title": "Construindo seu Estilo",
+      "category": "MENTAL",
+      "evidencia": [
+        "exploração",
+        "direção de solver"
+      ],
+      "objetivo": "Juntar linha base e exploração num estilo próprio.",
+      "teoria": [
+        "Base sólida antes de desviar",
+        "Escolher poucos tamanhos",
+        "Desvios documentados",
+        "Rever periodicamente"
+      ],
+      "contas": [
+        "Contas dos blocos anteriores"
+      ],
+      "pratica": {
+        "easy": "Linha base",
+        "medium": "Desvio justificado",
+        "hard": "Mão com duas linhas possíveis"
+      },
+      "cuidado": [
+        "Estilo não justifica ação claramente pior"
+      ]
+    },
+    {
+      "day": 90,
+      "week": 13,
+      "title": "Mindset de Elite",
+      "category": "MENTAL",
+      "evidencia": [
+        "boa prática (sem GTO)"
+      ],
+      "objetivo": "Fechar o curso com hábitos que sustentam o jogo.",
+      "teoria": [
+        "Processo acima de resultado",
+        "Honestidade na revisão",
+        "Aprendizado contínuo",
+        "Cuidado consigo"
+      ],
+      "contas": [
+        "Revisão das contas essenciais"
+      ],
+      "pratica": {
+        "easy": "Princípios",
+        "medium": "Aplicação",
+        "hard": "Mão final integradora"
+      },
+      "cuidado": [
+        "Não afirmar traços de 'elite' sem fonte"
+      ]
+    },
+    {
+      "day": 91,
+      "week": 14,
+      "title": "Cash Game — Diferenças do Torneio",
+      "category": "POSTFLOP",
+      "evidencia": [
+        "conta exata",
+        "direção de solver"
+      ],
+      "objetivo": "Entender o que muda do torneio para o cash.",
+      "teoria": [
+        "Rake e ausência de ICM",
+        "Stacks de 100bb ou mais",
+        "Sem ante, o BB defende bem menos",
+        "Pode recarregar"
+      ],
+      "contas": [
+        "Solver 6-max 100bb com rake: UTG 17,1% e BTN 41,5%"
+      ],
+      "pratica": {
+        "easy": "Diferenças",
+        "medium": "Preço sem ante",
+        "hard": "Mão deep"
+      },
+      "cuidado": [
+        "Única lição de cash do currículo"
+      ]
+    }
+  ]
+}

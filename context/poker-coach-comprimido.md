@@ -26,7 +26,7 @@ backend/utils/ranges.js      → RFI_RANGES canônicos + opensFrom
 backend/scripts/seedLessonBank.js → node backend/scripts/seedLessonBank.js --days 1-7 [--dry-run]
 backend/routes/claude.js     → rotas (banco primeiro; IA na transição); GTO_RULES na linha 321
 ```
-Ferramentas do piloto, **só no scratchpad da sessão** (somem num reboot): `/private/tmp/claude-501/s/707945909485/scratchpad/piloto/` com `validar.mjs` (validador por dia + "Conta exata"), `equity.mjs` (Monte Carlo), `BRIEF.md` (instruções do escritor), `REVISAO.md` (instruções do revisor), `exemplo-simulacao.json`.
+Ferramentas do método em `content/tools/`: `validar.mjs` (validador por dia + "Conta exata"), `equity.mjs` (Monte Carlo), `BRIEF.md` (instruções do escritor, com as lições do piloto), `REVISAO.md` (instruções do revisor), `exemplo-simulacao.json`. Rodar da raiz: `node content/tools/validar.mjs N`.
 
 ## Decisões tomadas
 - **Sem API:** todo o conteúdo é escrito à mão em `content/`, com 5 variações por pergunta e por simulação, gravado por seed e sorteado por aluno.
@@ -72,7 +72,6 @@ Ferramentas do piloto, **só no scratchpad da sessão** (somem num reboot): `/pr
      - citar a ação, não a letra;
      - o revisor é indispensável.
    - Depois, passar os textos por `humanizer`/`avoid-ai-writing`.
-3. **Pergunta em aberto ao usuário:** copiar as ferramentas do piloto (validador, calculadora, briefs) para o projeto, por exemplo `content/tools/`, antes que o scratchpad seja apagado.
-4. **Fase 3:** remover a IA e o secret `CLAUDE_API_KEY`, com confirmação do usuário.
-5. Tirar o repositório do OneDrive e rotacionar a chave da service account.
-6. **Antigas:** CSP enforcing; logs `[proxy] req.ips` e `trust proxy`; apagar branches mescladas.
+3. **Fase 3:** remover a IA e o secret `CLAUDE_API_KEY`, com confirmação do usuário.
+4. Tirar o repositório do OneDrive e rotacionar a chave da service account.
+5. **Antigas:** CSP enforcing; logs `[proxy] req.ips` e `trust proxy`; apagar branches mescladas.

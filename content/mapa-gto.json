@@ -620,7 +620,7 @@
         "hard": "Pós-flop com SPR ~3"
       },
       "cuidado": [
-        "A descrição 'push/fold intermediário' contradiz a pesquisa: push/fold fica razoável até ~10bb"
+        "Não é faixa de push/fold: push/fold fica razoável só até ~10bb"
       ]
     },
     {
@@ -1986,7 +1986,7 @@
       },
       "cuidado": [
         "A tabela livre é heads-up, sem big blind ante e sem ICM",
-        "A descrição diz 'abaixo de 15bb': avisar na lição",
+        "Acima de ~10bb a tabela vira simplificação: avisar na lição",
         "Conferir a licença antes de publicar a tabela"
       ]
     },

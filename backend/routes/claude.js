@@ -318,7 +318,7 @@ function randomHeroSeed(avoid = []) {
   return { hand, position };
 }
 
-const GTO_RULES = `Coerência com GTO (obrigatória): o Hero só abre (first in) com mãos do range de abertura da posição, 6-max, aprox.: ${Object.entries(RFI_RANGES).map(([pos, r]) => `${pos} ≈ ${rangePercent(r)}% (${r})`).join('; ')}; BB defende largo contra raise. Mãos como 64o, 72o ou K5o NUNCA abrem. Tamanhos padrão: open 2-2.5bb (3bb do SB), 3-bet ≈ 3x o open em posição e ≈ 4x fora de posição. Com stacks de cerca de 15bb ou menos use push/fold. A resposta marcada como correta e a explicação seguem o que o GTO recomenda para a mão e o spot; se a mão do Hero não pertence ao spot descrito, mude o spot (defesa, fold), não o range.`;
+const GTO_RULES = `Coerência com GTO (obrigatória): o Hero só abre (first in) com mãos do range de abertura da posição, 6-max, aprox.: ${Object.entries(RFI_RANGES).map(([pos, r]) => `${pos} ≈ ${rangePercent(r)}% (${r})`).join('; ')}; BB defende largo contra raise. Mãos como 64o, 72o ou K5o NUNCA abrem. Tamanhos padrão: open 2-2.5bb (3bb do SB), 3-bet ≈ 3x o open em posição e ≈ 4x fora de posição. Push/fold (só all-in ou fold) é uma boa simplificação até cerca de 10bb; entre 10bb e 20bb a estratégia mistura min-raise, shove e alguns limps, então não trate esses stacks como push/fold puro. A resposta marcada como correta e a explicação seguem o que o GTO recomenda para a mão e o spot; se a mão do Hero não pertence ao spot descrito, mude o spot (defesa, fold), não o range.`;
 
 // O prompt da simulação é dividido para cache: a parte estável (regras, GTO,
 // replay, exemplo) vai no system com cache_control; o que muda por chamada

@@ -215,7 +215,7 @@ O que cada lição precisa conter. Gerado a partir de `content/mapa-gto.json`; a
 - **Teoria:** Não é faixa de push/fold: open de 2 a 2,1bb; Pares pequenos saem das primeiras posições; Re-steal all-in contra open largo; SPR baixo: top pair pesa muito mais.
 - **Contas:** SPR no flop com open de 2,3bb e call do BB: 6,2 com 40bb e 2,9 com 20bb.
 - **Fácil:** O que muda no open. **Médio:** Quando o re-steal faz sentido. **Difícil:** Pós-flop com SPR ~3.
-- **Cuidado:** A descrição 'push/fold intermediário' contradiz a pesquisa: push/fold fica razoável até ~10bb.
+- **Cuidado:** Não é faixa de push/fold: push/fold fica razoável só até ~10bb.
 
 ### Dia 23: Estratégia de Bolha
 
@@ -679,7 +679,7 @@ O que cada lição precisa conter. Gerado a partir de `content/mapa-gto.json`; a
 - **Teoria:** Equilíbrio do jogo restrito a all-in ou fold; Boa simplificação até ~10bb; Quem shova usa mais mãos que quem paga, de 5bb para cima; Ante alarga os dois ranges.
 - **Contas:** 10bb sem ante: SB shova 58,4% e BB paga 37,3%.
 - **Fácil:** Ler a tabela. **Médio:** Shove e call. **Difícil:** Quando a tabela não vale.
-- **Cuidado:** A tabela livre é heads-up, sem big blind ante e sem ICM; A descrição diz 'abaixo de 15bb': avisar na lição; Conferir a licença antes de publicar a tabela.
+- **Cuidado:** A tabela livre é heads-up, sem big blind ante e sem ICM; Acima de ~10bb a tabela vira simplificação: avisar na lição; Conferir a licença antes de publicar a tabela.
 
 ### Dia 73: ICM em Satélites
 

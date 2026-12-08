@@ -109,7 +109,7 @@
           "D) All-in de 100bb"
         ],
         "correct": 2,
-        "explanation": "C está certa: fora de posição o 3-bet costuma ser maior, cerca de 4x o open (2.5 × 4 = 10bb), para o BTN pagar por um preço pior e levar menos vantagem de posição para o flop. A dá ao BTN um preço ótimo para pagar e jogar em posição; B é o tamanho típico de quem dá 3-bet em posição; D arrisca 100bb para ganhar um pote de 4bb e só é pago por mãos melhores ou parecidas."
+        "explanation": "C está certa: fora de posição o 3-bet costuma ser maior, cerca de 4x o open (2.5 × 4 = 10bb), para o BTN pagar por um preço pior e levar menos vantagem de posição para o flop. O que vale é o múltiplo, não os 10bb: contra um open de 2.2bb, os mesmos 4x dão cerca de 9bb. A dá ao BTN um preço ótimo para pagar e jogar em posição; B é o tamanho típico de quem dá 3-bet em posição; D arrisca 100bb para ganhar um pote de 4bb e só é pago por mãos melhores ou parecidas."
       },
       {
         "question": "MTT, perto da bolha. Você tem 11bb no CO e todos antes de você deram fold. Por que a vantagem de posição pós-flop pesa bem menos com esse stack?",

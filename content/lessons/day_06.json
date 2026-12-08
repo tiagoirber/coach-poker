@@ -147,15 +147,15 @@
         "explanation": "B está certa: o pote antes da decisão é 1 (ante) + 0.5 (SB) + 1 (BB) + 18 (CO) = 20.5bb; você completa 17bb, o pote final fica em 37.5bb e 17 ÷ 37.5 ≈ 45%; o EV do call é 0.38 × 37.5 − 17 ≈ −2.75bb. A decide pela vontade de recuperar fichas, não pela conta; C acerta o fold, mas divide pelo pote antes do call; D esquece de descontar os 17bb que você paga."
       },
       {
-        "question": "Bolha de um MTT: o próximo a cair sai sem prêmio, e dois jogadores do torneio têm cerca de 2bb. Você tem 12bb no BB com Q♣T♦; o chip leader da mesa, que cobre você, dá shove do BTN e o SB dá fold. Em fichas (sem ICM), o call teria EV positivo, e você sente medo de cair. Qual é a leitura correta?",
+        "question": "Bolha de um MTT: o próximo a cair sai sem prêmio, e dois jogadores do torneio têm cerca de 2bb. Você tem 12bb no BB com Q♣T♦; o chip leader da mesa, que cobre você e nessa situação dá shove com cerca de 40% a 50% das mãos, dá shove do BTN e o SB dá fold. Em fichas (sem ICM), o call teria EV positivo, e você sente medo de cair. Qual é a leitura correta?",
         "options": [
           "A) Call: o call é lucrativo em fichas, e o ICM não muda decisões de call",
           "B) Call: dar fold aqui seria deixar o medo decidir a jogada",
-          "C) Fold: com dois stacks de 2bb perto de cair, perder este all-in custa mais em prêmio do que as fichas ganhas valem; essa cautela vem do ICM, não do medo",
+          "C) Fold: na bolha, perder este all-in custa mais em prêmio do que as fichas ganhas valem; essa cautela vem do ICM, não do medo",
           "D) Fold: você está sem sorte neste torneio e deve esperar uma mão melhor"
         ],
         "correct": 2,
-        "explanation": "C está certa: na bolha, as fichas que você perde valem mais do que as que você ganha, e sobreviver enquanto stacks menores caem tem muito valor; é um fold de ICM, mesmo com EV positivo em fichas. A ignora o ICM, que pesa justamente em calls de all-in na bolha; B confunde cautela matemática com medo; D decide pela sensação de azar, que não muda nenhuma conta."
+        "explanation": "C está certa: contra um range de 40% a 50%, Q♣T♦ tem cerca de 44% a 48% de equity e o call pede cerca de 43%, então em fichas o call ganha pouco. Na bolha, as fichas que você perde valem mais do que as que você ganha, e basta um bubble factor acima de cerca de 1.05 a 1.2 para o fold ficar melhor; é um fold de ICM, mesmo com EV positivo em fichas. A ignora o ICM, que pesa justamente em calls de all-in na bolha; B confunde cautela matemática com medo; D decide pela sensação de azar, que não muda nenhuma conta."
       },
       {
         "question": "Antes da sessão, você definiu um stop-loss de 5 buy-ins de $20 ($100). Você já caiu de 4 torneios de $20 ($80 de perda) e está irritado. Um amigo sugere um torneio de $50 “para recuperar tudo de uma vez”. Qual é a decisão correta?",

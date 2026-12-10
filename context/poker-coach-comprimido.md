@@ -1,61 +1,51 @@
 # Poker Coach 90d
-> Comprimido em: 2026-11-28 | Sessão 6: UX, visual e conteúdo (tokens, cartão de decisão, teoria em blocos, dashboard, revisora de fatos) publicada; golden paths 31/31; Lighthouse mobile 100
+> Comprimido em: 2026-11-28 | Sessão 6: auditoria publicada (PR #6), UX/visual/conteúdo com revisora de fatos (PR #7) e narração por voz no replay (PR #8) — tudo mesclado e no ar
 
 ## Objetivo do projeto
-Plataforma web de coaching de poker com IA. Currículo de 91 dias (teoria, Feynman avaliado pela IA, quizzes, 3 simulações com replay animado, Treino ∞, flashcards) gerado sob demanda pela API Claude. Projeto solo em `https://poker-coach-ia.web.app`.
+Plataforma web de coaching de poker com IA. Currículo de 91 dias (teoria, Feynman avaliado pela IA, quizzes, 3 simulações com replay animado e narração por voz, Treino ∞, flashcards) gerado sob demanda pela API Claude. Projeto solo em `https://poker-coach-ia.web.app`.
 
 ## Stack e configurações
-- **Frontend**: HTML puro + Tailwind Play CDN 3.4.17 + Firebase compat 9.23 (app/auth, com SRI) + DOMPurify 3.5.0 (SRI)
+- **Frontend**: HTML puro + Tailwind Play CDN 3.4.17 + Firebase compat 9.23 (SRI) + DOMPurify 3.5.0 (SRI); módulos ES em `frontend/js`
 - **Backend**: Node 22 + Express (ESM), Cloud Functions v2 `api` (`us-central1`, 256MiB, timeout 120s, `maxInstances: 3`); Hosting reescreve `/api/**` e corta em 60s
-- **Banco**: Firestore via Admin SDK. `users/{uid}` + subcoleções `completedLessons`, `lessonStats`, `flashcards`; `lessons/day_N` (cache global)
-- **IA**: `claude-haiku-5-5`, `effort: 'low'`, structured outputs (`output_config.format` json_schema) em todo JSON; simulações com `thinking: disabled`; timeout 55s
-- **Testes**: Vitest + supertest, 155 testes. Lint 0/0. CI roda lint + testes
+- **Banco**: Firestore (Admin SDK). `users/{uid}` + `completedLessons`, `lessonStats`, `flashcards`; `lessons/day_N` (cache global)
+- **IA**: `claude-haiku-5-5`, effort low, structured outputs em todo JSON; simulações com `thinking: disabled`; timeout 55s; revisora de fatos (2ª chamada, 10s)
+- **Voz**: `speechSynthesis` do navegador (grátis, sem backend)
+- **Testes**: Vitest (backend + `frontend/js/**/*.test.js`), 199 testes; lint 0/0; CI roda os dois
+- **Deploy**: `npx firebase deploy --only functions,hosting`; repo `tiagoirber/coach-poker`; `gh` instalado em `~/.local/bin`
 
-## Estrutura relevante
+## Estrutura de arquivos relevante
 ```
-backend/
-  middleware/auth.js      → verifyIdToken(token, true), requireAdmin, requireActiveAccess
-  routes/claude.js        → lesson, lesson-exercises (4 chamadas paralelas), practice-hand ({day,level}|{mode:'geral'}), feynman, chat
-  routes/progress.js      → me (streak decai na leitura), complete ({day}; exige sim.hard), attempt, history, leaderboard
-  routes/users.js         → /me cria perfil (prazo 7 dias), admin revoga sessão ao bloquear/trocar role/prazo
-  routes/flashcards.js    → list, review (agenda no servidor), import (migração do localStorage)
-  utils/curriculum.js     → parseDay, getTopic, NO_REPLAY_DAYS {86,87}, CASH_DAY 91
-  utils/lessonSchema.js   → schemas + validadores; seatsToArray; normalizeAnalysis (valueReasoning → ev)
-  utils/lessonStats.js    → recordAttempt, summarizeStats, pickReviewDay
-  utils/replay.js         → validateReplay + checkBetting (legalidade) + recomputePots + decisionMath + optionsProblem
-  utils/pokerLanguage.js  → POKER_VOCAB_RULES (regra única) + normalize/validate
-frontend/js/curriculum.js → CURRICULUM + XP_BY_CATEGORY (dados puros, lidos pelo backend)
+backend/routes/claude.js      → lesson, lesson-exercises, practice-hand, feynman, chat; reviewFacts, generateQuiz (retry), generateSim
+backend/utils/pokerFacts.js   → POKER_FACTS_RULES + applyFixes/applyCorrectFixes da revisora
+backend/utils/lessonSchema.js → schemas + validadores (inclui FACT_REVIEW_SCHEMA)
+backend/utils/replay.js       → checkBetting, recomputePots, decisionMath, optionsProblem, fixCallAmounts
+frontend/css/tokens.css       → cores/tipo/toque/foco/movimento (usar var(--...))
+frontend/js/speech.js         → toSpeech, pickVoice, getNarrator (mudo/voz no localStorage)
+frontend/js/handReplay.js     → replay animado + narração por voz
+frontend/js/lesson.js         → lição (teoria em blocos, cartão de situação, atalhos, feedback por acerto)
+frontend/js/dashboard.js      → próxima lição em destaque, currículo por semana
 ```
 
 ## Decisões tomadas
-- Cliente manda só `day`; título/categoria/XP vêm do currículo no servidor.
-- Teoria sempre do cache global; exercícios novos (forceNew) a partir da 2ª visita do navegador.
-- Exercícios só vão ao cache com as 3 simulações válidas e com replay (exceto dias 86/87).
-- Aritmética de poker é do servidor: pote recalculado (com `table.ante`), stack do Hero e "Conta exata" prefixada em `analysis.ev`.
-- Replay rejeitado se ilegal (bet após check-check, check enfrentando aposta, call com valor errado, board errado); opções conferidas contra a decisão; 1 nova tentativa se houver tempo.
-- Sem conteúdo de fallback: sem saldo na Anthropic → 503.
-- Conta nova: 7 dias de acesso; admin estende.
-- Vocabulário: substantivos técnicos em inglês, verbos em português liberados; set ≠ trips.
+- Servidor é a fonte do currículo; cliente manda só `day`. Aritmética de poker é do servidor.
+- Cache global `lessons/day_X`: só guarda conteúdo revisado; revisão que falha/estoura/não acha trecho → entrega sem cachear.
+- Revisora troca só trechos exatos (`realError`) e corrige o índice da resposta do quiz (`correctFixes`); modelo rápido às vezes inventa erro, por isso os filtros.
+- Quiz com nível vazio → tenta de novo uma vez (antes dava 502).
+- Visual: refinar a identidade verde+ouro; sem hex novo em `style=""`; texto >= 12px, contraste >= 4,5:1, toque 44px.
+- Voz: a fala conduz o ritmo do replay (reserva por temporizador); mudo não para a mão; replay funciona sem voz.
+- Teoria em blocos: 1º parágrafo curto = destaque, `Exemplo:` vira cartão (convenção de texto, sem mudar campos do Firestore).
 
-## Medições ao vivo (sessão 5)
-- Teoria 5-10s; fase 2 15-23s; Treino ∞ 12-23s. Última rodada: 6/6 simulações com replay legal.
-- Com raciocínio ligado as simulações passavam de 55s (por isso `noThinking`).
+## Regras e restrições
+- Golden paths 1-6 não regridem. Não tocar sem avisar: `backend/middleware/auth.js`, `firestore.rules`, `firebase.json`, `package.json`, `.env*`, `firebase-service-account.json`, campos de `lessons/day_X`, `CURRICULUM`, `NO_REPLAY_DAYS`/`CASH_DAY`.
+- Sem commit automático fora de pedido; nunca push direto em `main`; sem dependência nova sem perguntar.
 
-## Pendências (em ordem)
-1. Revisar o diff, commitar, PR. Tirar o repo do OneDrive e rotacionar a chave da service account.
-2. Testar no browser os golden paths (login Google/email, lição completa, revisita, flashcards, admin, console sem CSP).
-3. Deploy; rodar `DELETE /api/users/lessons/cache` uma vez.
-4. Logs: `[replay] inválido`, `[ia] opções rejeitadas`, `[ia] nova tentativa`; `[proxy] req.ips` → ajustar `trust proxy`.
-5. CSP Report-Only → enforcing com console limpo.
-6. Futuro: `firebase-admin` 14 (7 moderadas restantes), build do Tailwind, emulator do Firestore.
+## Estado atual
+- Produção (functions + hosting) com tudo da sessão 6. Golden paths 31/31 (Chrome headless), Lighthouse mobile 100 em login, dashboard, lição, flashcards, perfil.
+- Voz: testada no Chrome do Mac (Luciana); qualidade percebida depende do aparelho e só o usuário avalia.
+- Medido: teoria 6-18s na 1ª geração (cache ~1s); fase 2 (quiz + 3 sims) 21-27s.
 
-## Sessão 6 (resumo)
-- `css/tokens.css` único; cartão de situação na decisão; replay com mesa limitada e ticks viram barra no toque; teoria em blocos (`Exemplo:` vira cartão); dashboard com "próxima lição" e semanas em `<details>`; feedback por acerto, atalhos 1-6/Enter.
-- `reviewFacts` (claude.js) + `pokerFacts.js`: trechos exatos a trocar (`realError`) e `correctFixes` no quiz; sem revisão → entrega e não cacheia. Teoria 6-18s na 1ª geração.
-- Conserto: quiz com nível vazio agora tenta de novo; teoria tinha ficado sem botão para o Feynman desde o #3.
-- Pendências: testar em produção, tirar o repo do OneDrive + rotacionar chave, olhar logs `[fatos]`, CSP enforcing, limpar branches.
-
-## Narração por voz (pós-sessão 6)
-- `frontend/js/speech.js` (voz do navegador, grátis): `toSpeech` converte cartas/valores/posições para fala; `pickVoice` ranqueia vozes pt-BR; `getNarrator` compartilhado (mudo/voz no localStorage `rp_voice_muted`/`rp_voice_name`).
-- `handReplay.js`: a fala conduz o ritmo; reserva por temporizador; 🔊/🔇 e tecla M; cala ao sair da etapa. 199 testes, E2E 31/31, Lighthouse da lição 100.
-- Qualidade depende do aparelho (Mac: Luciana; Edge: vozes Natural; Chrome: Google). Troca futura por voz neural = trocar `speak()`.
+## Pendências (em ordem de prioridade)
+1. Você: testar em produção (login Google, cadastro por e-mail, lição completa, voz no celular); tirar o repo do OneDrive e rotacionar a chave da service account.
+2. Logs de produção: `[fatos]`, `[ia] quiz rejeitado`, `[replay] inválido`; `[proxy] req.ips` para ajustar `trust proxy`.
+3. CSP Report-Only → enforcing com console limpo; apagar branches mescladas.
+4. Futuro: voz neural na nuvem se a do navegador soar robótica; `firebase-admin` 14; build do Tailwind; emulator do Firestore.
